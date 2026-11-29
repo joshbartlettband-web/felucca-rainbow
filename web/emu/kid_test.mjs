@@ -41,7 +41,7 @@ const shot = (name) => {
   fs.writeFileSync(`${outDir}/kid_${name}.ppm`, Buffer.concat([Buffer.from("P6 240 240 255\n"), b]));
 };
 const WHITE = 0xFFFF;
-const NF = 96;                                                               // the friends (kid_art.h KID_N), the secret one last
+const NF = 101;                                                              // the friends (kid_art.h KID_N), the secret one last
 const NFP = NF - 1;                                                          // (the ones PRESETS shows before the 50 stars)
 const KID_Y = (step) => 54 - 3 * step;
 const FXB = [B.FX, B.SCL, B.ENV, B.LFO, B.EDIT, B.GLO];
@@ -195,6 +195,37 @@ check("MASTER all the way up stays at about half (no friend peaks over 0.3)", pm
   const b = grown(-1), bn = sounds(); grown(1);
   check(`..and one under C: "${b}", half an octave at most (${bn}, from ${c0})`, bn === c0 - 1);
 }
+// THE DANCE SQUAD's own moves: Wobble jiggles after a note, Pom-Pom hops much higher, Boombox thumps (wider) on a note,
+// Stretch is tall for a high key and short for a low one, the Disco Moth's mirror-ball wings glint by themselves
+{
+  const box = () => { const b = ex.web_kid_box(); return { y: b & 255, h: (b >> 8) & 255, w: (b >> 16) & 255, wig: b >>> 24 }; };
+  const hopOf = (f) => {                                                      // how high it hops on a note
+    ex.web_kid_friend_set(f); render(2500);
+    const rest = box().y;
+    let top = rest;
+    ex.web_keys(1 << 12); for (let i = 0; i < 25; i++) { render(15); top = Math.min(top, box().y); }
+    ex.web_keys(0); render(800);
+    return rest - top;
+  };
+  const duck = hopOf(0), pom = hopOf(98);
+  ex.web_kid_friend_set(95); render(2500);
+  ex.web_keys(1 << 12); render(60); const jig = box().wig; ex.web_keys(0); render(1500); const still = box().wig;
+  ex.web_kid_friend_set(97); render(2500);
+  const w0 = box().w; ex.web_keys(1 << 12); render(30); const w1 = box().w; ex.web_keys(0); render(800);
+  ex.web_kid_friend_set(99); render(2500);
+  const h0 = box().h;
+  ex.web_keys(1 << 26); render(400); const hi = box().h; ex.web_keys(0); render(800);
+  ex.web_keys(1 << 0); render(400); const lo = box().h; ex.web_keys(0); render(1500); const back = box().h;
+  ex.web_kid_friend_set(96); render(2500);
+  const snap = () => new Uint16Array(mem.buffer, ex.web_screen(), 240 * 240).slice(0, 182 * 240);
+  const a = snap(); render(600); const b = snap();
+  let glint = 0; for (let i = 0; i < a.length; i++) glint += a[i] !== b[i];
+  check(`DANCE SQUAD: Pom-Pom hops ${pom} px (Ducky ${duck}); Wobble jiggles (${jig}, then ${still}); Boombox thumps (${w0} -> ${w1} wide)`,
+        pom > duck * 1.5 && jig > 0 && still === 0 && w1 > w0);
+  check(`..Stretch: ${hi} tall for a high key, ${lo} for a low one, ${back} let go (${h0} at rest); the Disco Moth glints (${glint} px)`,
+        hi > h0 * 1.2 && lo < h0 * 0.8 && back === h0 && glint > 200);
+  ex.web_kid_friend_set(0); render(2500);
+}
 // LOW BATTERY: at the band's top right only when low: one bar, a red bar; none, an empty battery blinking red. Two bars
 // or more, or USB power: nothing there
 {
@@ -224,7 +255,7 @@ const card3 = ex.web_kid_card(); render(7500);
 check(`ALGORITHM: its card shows (${card1}), goes at a key (${card2}), and after 7 s (${ex.web_kid_card()})`,
       card1 === 2 && card2 === 0 && card3 === 1 && ex.web_kid_card() === 0);
 // 3 FRIENDS: every friend sings the whole chord, the mono ones too (their legato is for 1 FRIEND); a drum friend, one drum
-const DRUMS = new Set([12, 46, 47, 48, 49, 90]), thin = [], chordLv = [];
+const DRUMS = new Set([12, 46, 47, 48, 49, 90, 97]), thin = [], chordLv = [];
 ex.web_enc(EN.ALGO, 3); render(100);
 for (let f = 0; f < NF; f++) {
   const fr = ex.web_kid_friend();

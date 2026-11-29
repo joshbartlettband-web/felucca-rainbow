@@ -32,11 +32,15 @@ C = dict(
     lpurple=(204, 164, 255), brown=(150, 92, 46), dbrown=(84, 50, 32), tan=(226, 176, 112), dtan=(186, 128, 70),
     silver=(214, 220, 236), dwhite=(204, 212, 238), sky=(150, 206, 255), glass=(212, 236, 255),
     mint=(110, 230, 196), dmint=(52, 176, 148),
-    # the peacock's shimmer: colours no other friend uses, so kid.c can find them (KID_SHIMMER_MASK) and sweep a glint
+    # the shimmer (the peacock's tail): colours no other friend uses, so kid.c can find them (KID_SHIMMER) and sweep a glint
     # across them; a little apart from teal, green and gold so they are never merged with those
     pk_teal=(20, 186, 176), pk_green=(48, 172, 84), pk_gold=(248, 196, 40),
+    coral=(255, 122, 98), dcoral=(220, 82, 70),
+    # the Disco Moth's mirror tiles: its own colours too, for the same glint
+    mb_a=(196, 214, 255), mb_b=(240, 236, 255), mb_c=(150, 168, 222),
 )
-SHIMMER = ("pk_teal", "pk_green", "pk_gold")      # (kid.c: a band of light runs across these, on the peacock only)
+SHIMMER = ("pk_teal", "pk_green", "pk_gold", "mb_a", "mb_b", "mb_c")   # (kid.c: a band of light runs across these: the
+                                                  # peacock's tail, the moth's mirror-ball wings)
 
 
 class Pic:
@@ -2036,6 +2040,98 @@ def helicopter():
     return p.done()
 
 
+
+# ---------------------------------------------------------------- the dance squad (five originals, for a dance party)
+def wobble():                                                    # a purple jelly blob, three springy antennae
+    p = Pic()
+    for x, lean, c in ((15, -3, "yellow"), (24, 0, "hpink"), (33, 3, "mint")):   # springs, a bobble on each
+        p.line([(x, 17), (x + lean - 2, 13), (x + lean + 2, 10), (x + lean - 1, 6)], "dpurple", 2)
+        p.ell(x + lean - 1, 4, 3, 3, c)
+    p.ball(24, 31, 20, 14, "purple", "dpurple")                  # the jelly: a dome
+    p.ell(24, 27, 17, 12, "purple")
+    for x in range(8, 41, 8):                                    # its wobbly bottom edge
+        p.ell(x, 43, 5, 3, "purple")
+    p.ell(15, 21, 5, 3, "lpurple"); p.ell(13, 20, 1, 1, "white")   # shine
+    p.eye(18, 28, 4); p.eye(30, 28, 4)
+    p.pie(24, 34, 5, 0, 180, "black"); p.ell(24, 37, 2, 1, "hpink")
+    p.cheek(11, 34); p.cheek(37, 34)
+    return p.done()
+
+
+def discomoth():                                                 # a fuzzy moth, its wings little mirror balls
+    p = Pic()
+    glint = ("hpink", "yellow", "mint", "lblue")
+    for cx, cy, r in ((13, 16, 10), (35, 16, 10), (14, 35, 8), (34, 35, 8)):   # four wing lobes of mirror tiles
+        p.ell(cx, cy, r, r, "mb_c")
+        for y in range(cy - r, cy + r + 1, 3):
+            for x in range(cx - r, cx + r + 1, 3):
+                if (x - cx) ** 2 + (y - cy) ** 2 <= (r - 1) ** 2:
+                    k = (x * 7 + y * 13) % 11
+                    p.rect(x, y, x + 1, y + 1, glint[k % 4] if k == 0 else "mb_a" if (x + y) % 2 else "mb_b")
+    p.ball(24, 27, 7, 14, "lpurple", "purple")                   # the fuzzy body
+    for y in (20, 26, 32, 38):
+        p.rect(19, y, 29, y, "purple")
+    p.ball(24, 12, 8, 7, "lpurple", "purple")                    # head
+    p.line([(20, 7), (14, 1)], "dpurple"); p.line([(28, 7), (34, 1)], "dpurple")   # feathery antennae
+    for x, y in ((15, 3), (17, 5), (33, 3), (31, 5)):
+        p.px(x - 1, y, "dpurple"); p.px(x + 1, y - 1, "dpurple")
+    p.eye(20, 12, 3); p.eye(28, 12, 3)
+    p.smile(24, 17, 2)
+    return p.done()
+
+
+def boombox():                                                   # a happy boombox, its speakers for eyes
+    p = Pic()
+    p.line([(10, 14), (13, 5), (35, 5), (38, 14)], "dgrey", 3)   # the handle
+    p.rect(3, 13, 45, 41, "dpink")                               # the body
+    p.rect(3, 13, 43, 39, "hpink")
+    p.rect(6, 15, 42, 17, "pink")
+    for i, c in enumerate(("yellow", "mint", "orange", "lblue")):   # buttons along the top
+        p.rect(15 + i * 5, 10, 17 + i * 5, 13, c)
+    for cx in (14, 34):                                          # the speakers
+        p.ell(cx, 28, 8, 8, "dgrey")
+        p.ell(cx, 28, 6, 6, "black")
+        p.ell(cx, 28, 3, 3, "dgrey")
+        p.ell(cx - 2, 25, 2, 2, "white")
+    p.rect(20, 34, 28, 37, "dgrey")                              # the tape window: a smile
+    p.smile(24, 34, 3, "white")
+    p.cheek(6, 35); p.cheek(42, 35)
+    return p.done()
+
+
+def pompom():                                                    # a teal fluffball on big orange feet
+    import math
+    p = Pic()
+    p.ell(15, 43, 7, 3, "dorange"); p.ell(33, 43, 7, 3, "dorange")   # the feet
+    p.ell(14, 42, 6, 2, "orange"); p.ell(32, 42, 6, 2, "orange")
+    for i in range(18):                                          # fluff all round
+        a = i * math.pi * 2 / 18
+        p.ell(24 + math.cos(a) * 17, 23 + math.sin(a) * 16, 4, 4, "dmint" if math.sin(a) > 0.3 else "teal")
+    p.ball(24, 23, 17, 16, "teal", "dmint")
+    for x, y in ((14, 14), (30, 11), (35, 26), (12, 30), (22, 35)):   # tufts
+        p.ell(x, y, 2, 1, "mint")
+    p.line([(24, 7), (22, 2)], "teal", 2); p.line([(25, 7), (28, 3)], "teal", 2)   # a tuft on top
+    p.eye(18, 21, 4); p.eye(30, 21, 4)
+    p.smile(24, 29, 2)
+    p.cheek(12, 27); p.cheek(36, 27)
+    return p.done()
+
+
+def stretch():                                                   # a coral noodle with a long, long neck
+    p = Pic()
+    p.ell(18, 44, 4, 2, "dcoral"); p.ell(30, 44, 4, 2, "dcoral")   # feet
+    p.ball(24, 37, 12, 7, "coral", "dcoral")                     # body
+    p.rect(20, 15, 28, 36, "dcoral")                             # the neck
+    p.rect(20, 15, 26, 36, "coral")
+    for x, y in ((23, 20), (25, 26), (22, 31), (16, 38), (31, 37)):   # cream spots
+        p.ell(x, y, 2, 2, "cream")
+    p.ball(24, 12, 10, 8, "coral", "dcoral")                     # head
+    p.line([(24, 5), (23, 2), (26, 1), (27, 3)], "dcoral", 2)    # a curly tuft
+    p.eye(20, 11, 3); p.eye(28, 11, 3)
+    p.pie(24, 15, 3, 0, 180, "black")
+    p.cheek(16, 15); p.cheek(32, 15)
+    return p.done()
+
 STAND_INS = {                    # the look-alike's name: the stand-in's name and picture
     "BLUE PUP": ("SPOTTY PUP", spottypup),
     "RED PUP": ("FOX", fox),
@@ -2156,6 +2252,11 @@ FRIENDS = [
     ("SCHOOL BUS", schoolbus),
     ("HELICOPTER", helicopter),
     ("PEACOCK", peacock),                                         # (a request: shimmer and grandeur)
+    ("WOBBLE", wobble),                                           # the dance squad: five originals for a dance party
+    ("DISCO MOTH", discomoth),
+    ("BOOMBOX", boombox),
+    ("POM-POM", pompom),
+    ("STRETCH", stretch),
     ("GOLD DUCKY", ducky("gold", "dyellow", goldcrown)),       # the secret friend (50 stars): always the last
 ]
 SECRET_FRIEND = "GOLD DUCKY"
@@ -2472,7 +2573,7 @@ def main(out, png=None):
                  str(len(FRIENDS) + list(STAND_INS).index(n)) if n in STAND_INS else "0" for n in names) + "};",
              f'#define KID_HELLO_NAME "{hello}"', f"#define KID_HELLO_SC {5 if len(hello) <= 8 else 4}",
              "static const uint16_t KID_PAL[KID_NART][16] = {"]
-    data = []
+    data, shim = [], []
     for name, im in pics:
         cols = []
         idx = []
@@ -2491,11 +2592,10 @@ def main(out, png=None):
         pal = [0] + [rgb565(c) for c in cols] + [0] * (15 - len(cols))
         lines.append("    {" + ", ".join(f"0x{v:04X}" for v in pal) + "},")
         data.append(rle(idx))
-        if name == "PEACOCK":                                    # (its shimmer: which palette slots kid.c sweeps)
-            shim = (len(data) - 1, sum(1 << (cols.index(C[c]) + 1) for c in SHIMMER if C[c] in cols))
-    lines.append("};")
-    lines.append(f"#define KID_SHIMMER_ART {shim[0]}             /* the peacock's picture: a glint runs across its tail */")
-    lines.append(f"#define KID_SHIMMER_MASK 0x{shim[1]:04X}u      /* .. over these palette slots (kid_friends_px) */")
+        shim.append(sum(1 << (cols.index(C[c]) + 1) for c in SHIMMER if C[c] in cols))   # (which palette slots kid.c
+    lines.append("};")                                           #  sweeps a glint over: the peacock's, the moth's)
+    lines.append("static const uint16_t KID_SHIMMER[KID_NART] = {" + ", ".join(f"0x{v:04X}" for v in shim) + "};"
+                 "   /* a glint runs across these palette slots (kid_friends_px): the peacock's tail, the moth's wings */")
     icons = []                                                   # ALGORITHM's pictures: runs too, after the pictures
     for f in ICONS:
         im, cols, idx = f().im, [], []
