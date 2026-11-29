@@ -241,7 +241,7 @@ static const kid_sound_t KID_SOUND[KID_N] = {
     {9, "TOMS", 110, KS_STREET, KB_HIPHOP},            /* SCHOOL BUS: toms, a marching band */
     {11, "WIND", 116, KS_CLOUDS, KB_FUNK},             /* HELICOPTER: a rotor's whoosh */
     {9, "HARP", 121, KS_FLOWERS, KB_MARCH, 0, 0, 0, 0, TW_PEACOCK},   /* PEACOCK: a harp in a great hall, and a proud strut */
-    /* the dance squad (five originals for a dance party; their own moves: kid_squad) */
+    /* the dance squad (five originals for a dance party; their own moves: kid_moves) */
     {0, "SUB BASS", 106, KS_BUBBLES, KB_DANCE, 2, 0, 40},           /* WOBBLE: a wobbly sub bass, driven so a small speaker has it */
     {2, "BELL", 110, KS_STARS, KB_DISCO, 1},                         /* DISCO MOTH: a glittering bell, and the disco */
     {10, "DRUM KIT", 104, KS_CONFETTI, KB_HIPHOP, 0, 0, 50, 0},      /* BOOMBOX: every key a drum, driven like a boombox's */
@@ -488,7 +488,7 @@ static struct {
     uint8_t c_lesson, c_pos, c_ok, c_beat;   /* CHORDS: the lesson, its chord, played this bar, the bass is the lesson's */
     uint32_t c_held, c_yes_ms;          /* .. the keys held when last looked, the last YES */
     int8_t oct;                         /* -2 .. 2: song.octave; the friend's size follows */
-    int8_t stretch;                     /* STRETCH's height, % more (or less): eased toward the key's (kid_squad) */
+    int8_t stretch;                     /* STRETCH's height, % more (or less): eased toward the key's (kid_moves) */
     int8_t acc;                         /* KNOB 1: detents toward the next octave */
     uint8_t hint, home_down;
     uint8_t fx, fxk;                    /* the top row's effect that is on (a KX_* bit, or 0), the one tapped last */
@@ -2463,8 +2463,12 @@ static struct {
     kid_txt_t zz;                       /* SLEEPY: a Z floating up */
     int8_t zz_on;
     uint8_t party;
-    int8_t xwig;                        /* the dance squad (kid_squad): a jiggle on top of WIGGLE's (Wobble) */
+    int8_t xwig;                        /* the dance squad (kid_moves): a jiggle on top of WIGGLE's (Wobble) */
     int8_t xhop;                        /* .. a higher hop, in % more (Pom-Pom) */
+    int8_t xlift;                       /* .. hovering, px up (the Ghost, the Bee, the Firefly) */
+    uint8_t blink;                      /* everyone's eyes are closed this moment (KID_EYES) */
+    uint8_t mouth;                      /* .. the mouth is open this far, the friend singing (KID_MOUTH), 0 shut */
+    uint8_t glow;                       /* .. KID_GLOW's colours this much brighter (the Firefly, the Night Light) */
     /* the band */
     uint8_t band;
     const char *txt;
@@ -2499,6 +2503,7 @@ static int32_t kid_hop(uint32_t t)      /* how high the friend is at ms t */
     uint32_t d = t - kid.hop_ms, dance = KID_BEATS[kid.beat % KB_COUNT].dance;
     if (d < 320u)
         h = (int32_t)(18u * 4u * d * (320u - d) / (320u * 320u)) * (100 + kf.xhop) / 100;
+    h += kf.xlift;
     if (song.playing && (dance == KD_HOP || dance == KD_BOTH)) {   /* a hop on every beat */
         uint32_t bm = kid_beat_ms(), half = bm / 2u, p = (t - kid.play_ms) % bm;
         if (p < half && (int32_t)(10u * 4u * p * (half - p) / (half * half)) > h)
@@ -2535,15 +2540,28 @@ static void kid_inst(kid_inst_t *in, int32_t cx, int32_t w, int32_t h, int32_t h
     in->pal = pal;
 }
 
-/* the dance squad's own little moves, a few lines each, no pictures of their own: WOBBLE jiggles after each note,
- * POM-POM bounces much higher, BOOMBOX thumps (wider, shorter) on each note and each beat, STRETCH grows tall for a
- * high key and short for a low one (and back as it is let go). DISCO MOTH's wings sparkle: KID_SHIMMER */
-static void kid_squad(uint32_t now, int32_t *s, int32_t *h)
+/* the friends' little moves, a few lines each and no pictures of their own (asked for at home):
+ *   everyone   blinks every few seconds (now and then twice), where its eyes are (KID_EYES), and opens its smile to sing
+ *              while its sound plays (KID_MOUTH; not a drum friend: its keys are drums). The look-alikes keep their faces
+ *   the dance squad   WOBBLE jiggles after each note, POM-POM bounces much higher, BOOMBOX thumps (wider, shorter) on
+ *              each note and beat, STRETCH grows tall for a high key and short for a low one; DISCO MOTH's wings sparkle
+ *              (KID_SHIMMER)
+ *   the BUTTERFLY, the DISCO MOTH and the BAT flap their wings; the BEE, the FIREFLY and the GHOST hover; the JELLYFISH
+ *              pulses; the SNAIL inches along; the FIREFLY's light and the NIGHT LIGHT's egg glow brighter and back */
+static void kid_moves(uint32_t now, int32_t *s, int32_t *h)
 {
-    uint32_t art = kid_art(kid.fr), d = now - kid.key_ms;
-    int32_t want = 0;
+    uint32_t art = kid_art(kid.fr), d = now - kid.key_ms, per = 3100u + art * 389u % 1900u, ph = (now + art * 977u) % per, i;
+    int32_t want = 0, sn = KID_SIN[(now / 18u) & 31u];
     kf.xwig = 0;
     kf.xhop = 0;
+    kf.xlift = 0;
+    kf.blink = (uint8_t)(ph < 130u || (art % 3u == 0u && ph - 260u < 110u));
+    kf.mouth = 0;
+    if (KID_MOUTH[art] && !drum_track(&trk[0]))
+        for (i = 0; i < NVOICE; i++)
+            if (trk[0].v[i].gate)
+                kf.mouth = (uint8_t)(now - kid.hop_ms < 140u ? 4 : 3);   /* (wider as each note starts) */
+    kf.glow = KID_GLOW[art] ? (uint8_t)((KID_SIN[(now / 50u) & 31u] + 127) * 150 / 254) : 0u;
     if (art == KID_PIC_WOBBLE && kid.key >= 0 && d < 900u)
         kf.xwig = (int8_t)(8u * (900u - d) / 900u);
     if (art == KID_PIC_POM_POM)
@@ -2566,6 +2584,17 @@ static void kid_squad(uint32_t now, int32_t *s, int32_t *h)
         *h = *h * (100 + kid.stretch) / 100;
         *s = *s * (100 - kid.stretch / 3) / 100;
     }
+    if (art == KID_PIC_BUTTERFLY || art == KID_PIC_DISCO_MOTH || art == KID_PIC_BAT)   /* wings: narrower and back */
+        *s = *s * (1000 - 110 * (sn < 0 ? -sn : sn) / 127) / 1000;
+    if (art == KID_PIC_BEE || art == KID_PIC_FIREFLY || art == KID_PIC_GHOST)          /* hovering, gently */
+        kf.xlift = (int8_t)(5 + KID_SIN[(now / (art == KID_PIC_GHOST ? 60u : 30u)) & 31u] * 4 / 127);
+    if (art == KID_PIC_JELLYFISH) {                                                     /* a slow pulse */
+        int32_t j = KID_SIN[(now / 40u) & 31u];
+        *h = *h * (1000 + 60 * j / 127) / 1000;
+        *s = *s * (1000 - 30 * j / 127) / 1000;
+    }
+    if (art == KID_PIC_SNAIL)                                                           /* inching along */
+        *s = *s * (1000 + 50 * KID_SIN[(now / 45u) & 31u] / 127) / 1000;
     if (*h > (int32_t)KID_GROUND - 4)
         *h = (int32_t)KID_GROUND - 4;
 }
@@ -2599,7 +2628,7 @@ static void kid_frame_setup(uint32_t now)
     if ((fx >> KX_GIANT) & 1u)
         s = s * 4 / 3 > KID_MAXS ? KID_MAXS : s * 4 / 3;
     h = (fx >> KX_SLEEPY) & 1u ? s * 3 / 4 : s;
-    kid_squad(now, &s, &h);
+    kid_moves(now, &s, &h);
     if ((fx >> KX_HICCUP) & 1u)
         jx = (now / 45u) & 1u ? 3 : -3;
     if ((fx >> KX_FREEZE) & 1u) {
@@ -3567,6 +3596,35 @@ static uint16_t kid_shimmer(uint16_t c, int32_t x, int32_t y)
     return w > 80 ? kid_mix(c, KID_WHITE, (uint32_t)(w - 80) * 4u) : c;
 }
 
+/* a friend's face at art pixel (rx, ry): its eyelids while it blinks (the face's own colour, a dark line across), its
+ * open mouth while it sings (dark, a pink tongue when wide); -1: the picture's own pixel there */
+static int32_t kid_face_px(const kid_inst_t *in, int32_t rx, int32_t ry)
+{
+    uint32_t i, a = in->art, m;
+    if (kf.blink)
+        for (i = 0; i < 4u; i++) {
+            uint32_t e = KID_EYES[a][i];
+            int32_t ex, ey, ax, ay, dx, dy;
+            if (!e)
+                break;
+            ex = (int32_t)(e & 63u);
+            ey = (int32_t)((e >> 6) & 63u);
+            ax = 2 * (int32_t)((e >> 12) & 7u) + 1;
+            ay = 2 * (int32_t)((e >> 15) & 7u) + 1;
+            dx = 2 * (rx - ex);
+            dy = 2 * (ry - ey);
+            if (dx * dx * ay * ay + dy * dy * ax * ax <= ax * ax * ay * ay)
+                return ry == ey + 1 && dx > 2 - ax && dx < ax - 2 ? KID_INK : in->pal[(e >> 18) & 15u];
+        }
+    if (kf.mouth && (m = KID_MOUTH[a]) != 0u) {
+        int32_t mx = (int32_t)(m & 63u), my = (int32_t)((m >> 6) & 63u), o = kf.mouth;
+        int32_t ax = 2 * (int32_t)((m >> 12) & 7u) - 1, ay = o + 1, dx = 2 * (rx - mx), dy = 2 * ry - (2 * my + o);
+        if (dx * dx * ay * ay + dy * dy * ax * ax <= ax * ax * ay * ay)
+            return o >= 3 && (ry - my) * 3 >= o * 2 ? RGB(236, 84, 130) : RGB(60, 18, 36);
+    }
+    return -1;
+}
+
 static int32_t kid_friends_px(int32_t x, int32_t y)        /* the friends, front first; -1 none */
 {
     uint32_t i;
@@ -3601,7 +3659,14 @@ static int32_t kid_friends_px(int32_t x, int32_t y)        /* the friends, front
         }
         if (ry < 0)
             continue;                                    /* (above the picture: only the hat) */
+        if ((kf.blink || kf.mouth) && in->pal != kf.ice) {        /* (FREEZE: a still face) */
+            int32_t f = kid_face_px(in, rx, ry);
+            if (f >= 0)
+                return f;
+        }
         b = kid_row(in->art, (uint32_t)ry)[rx];
+        if (b && kf.glow && ((KID_GLOW[in->art] >> b) & 1u) && in->pal != kf.ice)
+            return kid_mix(in->pal[b], RGB(255, 250, 214), kf.glow);
         if (b && ((KID_SHIMMER[in->art] >> b) & 1u) && in->pal != kf.ice)
             return kid_shimmer(in->pal[b], x, y);                /* (not frozen: FREEZE stills it) */
         if (b)
@@ -4126,6 +4191,7 @@ static void kid_draw(void)
     kid.zy0 = (int16_t)(kf.zz.y - 4);
     if (KID_WIG || kf.xwig)
         sig += kf.ph;
+    sig += kf.blink * 7919u + kf.mouth * 104729u + kf.glow;      /* (a blink, the mouth, a glow: the friend again) */
     if (kf.n && KID_SHIMMER[kf.in[0].art] && kf.in[0].pal != kf.ice)   /* (in[0]: the friend, in front) */
         sig += kf.t / 60u;                                        /* (the peacock's shimmer moves: its area, each step) */
     if (y1 > (int32_t)KID_BAND_Y)

@@ -394,6 +394,7 @@ EXPORT uint32_t web_kid_box(void)       /* (kid_test.mjs: the friend on the scre
     const kid_inst_t *in = &kf.in[0];
     return (uint32_t)(uint8_t)in->y | (uint32_t)(uint8_t)in->h << 8 | (uint32_t)(uint8_t)in->w << 16 | (uint32_t)(uint8_t)in->wig << 24;
 }
+EXPORT uint32_t web_kid_face(void) { return kf.blink | (uint32_t)kf.mouth << 8 | (uint32_t)kf.glow << 16; }   /* (kid_test.mjs: a blink, the mouth, a glow) */
 EXPORT void web_batt(uint32_t v) { web_batt_adc = v; song.batt_raw = (int32_t)v; }   /* (kid_test.mjs: the battery, at once) */
 EXPORT void web_usb_power(uint32_t on) { usb.config = on ? 1u : 0u; usb.suspended = 0; }   /* (kid_test.mjs: on USB power) */
 EXPORT void web_master(uint32_t v) { web_master_adc = v > 1023u ? 1023u : v; }

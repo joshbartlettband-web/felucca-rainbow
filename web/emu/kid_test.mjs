@@ -226,6 +226,33 @@ check("MASTER all the way up stays at about half (no friend peaks over 0.3)", pm
         hi > h0 * 1.2 && lo < h0 * 0.8 && back === h0 && glint > 200);
   ex.web_kid_friend_set(0); render(2500);
 }
+// FACES: every few seconds a friend blinks (its eyes close: the screen changes there, and back); its smile opens while it
+// sings and shuts when it stops; a drum friend's stays shut; the Firefly's light glows brighter and back
+{
+  const face = () => { const f = ex.web_kid_face(); return { blink: f & 255, mouth: (f >> 8) & 255, glow: f >> 16 }; };
+  ex.web_kid_friend_set(3); render(2500);                                     // (the Axolotl: two eyes and a smile)
+  let blinks = 0, was = 0, changed = 0;
+  const still = new Uint16Array(mem.buffer, ex.web_screen(), 240 * 240).slice(0, 182 * 240);
+  for (let i = 0; i < 400; i++) {
+    render(20);
+    const b = face().blink;
+    if (b && !was) {
+      blinks++;
+      const now = new Uint16Array(mem.buffer, ex.web_screen(), 240 * 240);
+      for (let k = 0; k < still.length; k++) changed += now[k] !== still[k];
+    }
+    was = b;
+  }
+  ex.web_keys(1 << 12); render(200); const sing = face().mouth; ex.web_keys(0); render(1200); const shut = face().mouth;
+  ex.web_kid_friend_set(12); render(2500);                                    // (Scissors: a drum friend)
+  ex.web_keys(1 << 12); render(200); const drum = face().mouth; ex.web_keys(0); render(800);
+  ex.web_kid_friend_set(84); render(1500);                                    // (the Firefly)
+  const glows = new Set(); for (let i = 0; i < 20; i++) { render(100); glows.add(face().glow); }
+  check(`FACES: ${blinks} blinks in 8 s (the eyes change ${changed} px); the smile opens to sing (${sing}), shuts after (${shut}); a drum friend's stays shut (${drum})`,
+        blinks >= 2 && changed > 10 && sing >= 3 && shut === 0 && drum === 0);
+  check(`..the Firefly's light glows brighter and back (${glows.size} levels)`, glows.size > 5);
+  ex.web_kid_friend_set(0); render(2500);
+}
 // LOW BATTERY: at the band's top right only when low: one bar, a red bar; none, an empty battery blinking red. Two bars
 // or more, or USB power: nothing there
 {
