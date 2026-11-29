@@ -22,7 +22,10 @@ CAST = {"STAR": "STAR", "DUCKY": "DUCKY", "KITTY": "KITTY", "BUNNY": "BUNNY", "E
         "DUCKY_WIZARD": ("DUCKY", "WIZARD"), "KITTY_WIZARD": ("KITTY", "WIZARD"), "BUNNY_TOPHAT": ("BUNNY", "TOP HAT"),
         "FROG_CROWN": ("FROG", "CROWN"), "APRIL_WESTERN": ("APRIL", "WESTERN"),
         # The Bear and the Balloon (honey.mjs): Bear, Bear covered in mud, the bees' Bee, the Butterfly, and Robin (kid())
-        "BEE": "BEE", "BUTTERFLY": "BUTTERFLY", "BEAR_MUD": "BEAR MUD", "ROBIN": "ROBIN"}
+        "BEE": "BEE", "BUTTERFLY": "BUTTERFLY", "BEAR_MUD": "BEAR MUD", "ROBIN": "ROBIN",
+        # Dance Party (party.mjs): the dance squad
+        "WOBBLE": "WOBBLE", "DISCO_MOTH": "DISCO MOTH", "BOOMBOX": "BOOMBOX", "POM_POM": "POM-POM", "STRETCH": "STRETCH",
+        "PIANO_PAL": "PIANO PAL", "PANDA": "PANDA"}
 
 
 def kid():
@@ -81,7 +84,8 @@ def main():
     out = {}
     for key, who in CAST.items():
         name, hat = (who, None) if isinstance(who, str) else who
-        im = fn[name]().im
+        pic = fn[name]()
+        im = pic.im
         if hat:
             im = with_hat(name, im, hat)
         w, h = im.size
@@ -95,8 +99,12 @@ def main():
                 if (r, gg, b) not in pal:
                     pal.append((r, gg, b))
                 idx.append(pal.index((r, gg, b)) + 1)
+        eyes, mouth = g.face(name, pic.im, pic, pal)              # (where it blinks and sings, as kid.c does it)
+        up = g.HAT_UP if hat else 0
         out[key] = {"w": w, "h": h, "pal": ["#%02x%02x%02x" % c for c in pal], "px": "".join(chr(48 + i) for i in idx),
-                    "shim": [pal.index(c) + 1 for c in shimmer if c in pal]}
+                    "shim": [pal.index(c) + 1 for c in shimmer if c in pal],
+                    "eyes": [[e & 63, ((e >> 6) & 63) + up, (e >> 12) & 7, (e >> 15) & 7, (e >> 18) & 15] for e in eyes if e],
+                    "mouth": [mouth & 63, ((mouth >> 6) & 63) + up, (mouth >> 12) & 7] if mouth else None}
     src = (ROOT / "firmware/src/kid.c").read_text()
     i = src.index("static const uint8_t KID_FONT[][7] = {")
     j = src.index("/* accented", i)

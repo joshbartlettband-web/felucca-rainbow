@@ -26,7 +26,6 @@ GPL, so it can't go into a closed firmware.
 
 ## Also waiting
 
-- A Rainbow Island episode with the dance squad having a dance party (`tools/video/island`).
 - The battery level on the grown-ups' screen while HOME is held (only the low-battery warning shows now).
 - Drawn second frames for a few friends, about 500 B each: a mouth that opens, the Whale's spout, the Helicopter's rotor.
 - The "other projects" block (`tools/landing/more.py`) is shared with Double Rainbow and Fretbound. Their copies still
