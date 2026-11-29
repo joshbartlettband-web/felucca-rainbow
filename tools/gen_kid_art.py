@@ -39,6 +39,7 @@ C = dict(
     # the Disco Moth's mirror tiles: its own colours too, for the same glint
     mb_a=(196, 214, 255), mb_b=(240, 236, 255), mb_c=(150, 168, 222),
 )
+GLOW = {"FIREFLY": ("yellow", "gold"), "NIGHT LIGHT": ("mint", "dmint")}   # (kid.c: these glow brighter and back, slowly)
 SHIMMER = ("pk_teal", "pk_green", "pk_gold", "mb_a", "mb_b", "mb_c")   # (kid.c: a band of light runs across these: the
                                                   # peacock's tail, the moth's mirror-ball wings)
 
@@ -49,6 +50,7 @@ class Pic:
     def __init__(self):
         self.im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
         self.d = ImageDraw.Draw(self.im)
+        self.eyes, self.mouths = [], []           # where eye(), dot_eye() and a black smile() drew (kid.c: blinks, singing)
 
     def _c(self, c):
         return C[c] + (255,) if c else (0, 0, 0, 0)
@@ -76,15 +78,19 @@ class Pic:
         self.im.putpixel((x + OFF, y + OFF), self._c(c))
 
     def eye(self, x, y, r=4):                     # a big shiny eye: white, a dark pupil low, a white spark
+        self.eyes.append((x, y, r, r + 1))
         self.ell(x, y, r, r + 1, "white")
         self.ell(x, y + 1, r - 1, r, "black")
         self.rect(x - 1, y - 1, x, y, "white")
 
     def dot_eye(self, x, y):                      # a small solid eye (ducks, a robot's lamp), with a spark
+        self.eyes.append((x, y, 2, 3))
         self.ell(x, y, 2, 3, "black")
         self.px(x - 1, y - 1, "white")
 
     def smile(self, x, y, w=3, c="black"):
+        if c == "black":
+            self.mouths.append((x, y, w))
         self.line([(x - w, y), (x - w + 1, y + 1), (x + w - 1, y + 1), (x + w, y)], c, 1)
         self.line([(x - w + 1, y + 1), (x + w - 1, y + 1)], c, 1)
 
@@ -112,6 +118,9 @@ class Pic:
         out = Image.new("RGBA", (N, N), (0, 0, 0, 0))
         out.paste(self.im.crop((x0, y0, x1, y1)), ((N - w) // 2, N - h))
         self.im = out
+        dx, dy = OFF - x0 + (N - w) // 2, OFF - y0 + (N - h)      # (the eyes and mouths, moved with the picture)
+        self.eyes = [(x + dx, y + dy, rx, ry) for x, y, rx, ry in self.eyes]
+        self.mouths = [(x + dx, y + dy, mw) for x, y, mw in self.mouths]
         return self
 
 
@@ -2540,6 +2549,34 @@ def lang_names():
     return (lambda n: look(L.NAMES, n)), (lambda n: look(L.HATS, n)), gen_kid_lang.enc, gen_kid_lang.ADV
 
 
+def face(name, im, pic, cols):
+    """the eyes (4 at most) and the mouth kid.c animates, packed; each eye's lid the colour round it. Not the look-alikes'
+    (their faces stay as they are)"""
+    from collections import Counter
+    if name in STAND_INS:
+        return [0, 0, 0, 0], 0
+    eyes = []
+    for x, y, rx, ry in pic.eyes[:4]:
+        ring = Counter()
+        for k in range(24):                                      # the colours just outside the eye
+            import math
+            a = k * math.pi / 12
+            px, py = round(x + math.cos(a) * (rx + 1.6)), round(y + math.sin(a) * (ry + 1.6))
+            if 0 <= px < N and 0 <= py < N:
+                c = im.getpixel((px, py))
+                if c[3] and c[:3] not in (OUT, C["white"], C["black"]):
+                    ring[c[:3]] += 1
+        if not ring or not (0 < x < 64 and 0 < y < 64):
+            continue
+        lid = ring.most_common(1)[0][0]
+        eyes.append(x | y << 6 | rx << 12 | ry << 15 | (cols.index(lid) + 1) << 18)
+    mouth = 0
+    if pic.mouths:
+        x, y, w = pic.mouths[-1]
+        mouth = x | y << 6 | min(w, 7) << 12
+    return (eyes + [0, 0, 0, 0])[:4], mouth
+
+
 def main(out, png=None):
     tr_name, tr_hat, enc, adv = lang_names()        # (adv: a letter's step, 8 for kana)
     names = [n for n, _ in FRIENDS]
@@ -2558,7 +2595,8 @@ def main(out, png=None):
     pics = []
     for name, f in FRIENDS + list(STAND_INS.values()):  # (the stand-ins after the friends: KID_N .. KID_NART - 1)
         try:
-            pics.append((name, f().im))
+            pic = f()
+            pics.append((name, pic.im, pic))
         except SystemExit as e:
             raise SystemExit(f"{name}: {e}")
     hello = re.sub(r"[^A-Z ]", "", os.environ.get("KID_NAME", "").upper()).strip()[:10]
@@ -2567,14 +2605,15 @@ def main(out, png=None):
              *[f"#define KID_PIC_{re.sub(r'[^A-Z0-9]', '_', n)} {i}" for i, (n, _) in enumerate(FRIENDS + list(STAND_INS.values()))],
              # (FOLLOW's songs' pictures: a friend, or a stand-in's picture, KID_N ..)
              f"#define KID_N {len(FRIENDS)}", f"#define KID_SECRET_FR {[n for n, _ in FRIENDS].index(SECRET_FRIEND)}", f"#define KID_NART {len(pics)}", f"#define KID_PW {N}",
-             "static const char *const KID_NAME[KID_NART] = {" + ", ".join(f'"{enc(tr_name(n))}"' for n, _ in pics) + "};",
+             "static const char *const KID_NAME[KID_NART] = {" + ", ".join(f'"{enc(tr_name(n))}"' for n, *_ in pics) + "};",
              "/* a look-alike's stand-in (its picture and name, KID_N ..), 0 none: the grown-ups' LOOK-ALIKES (kid.c) */",
              "static const uint8_t KID_ALT[KID_N] = {" + ", ".join(
                  str(len(FRIENDS) + list(STAND_INS).index(n)) if n in STAND_INS else "0" for n in names) + "};",
              f'#define KID_HELLO_NAME "{hello}"', f"#define KID_HELLO_SC {5 if len(hello) <= 8 else 4}",
              "static const uint16_t KID_PAL[KID_NART][16] = {"]
     data, shim = [], []
-    for name, im in pics:
+    faces, glows = [], []
+    for name, im, pic in pics:
         cols = []
         idx = []
         for y in range(N):
@@ -2592,10 +2631,18 @@ def main(out, png=None):
         pal = [0] + [rgb565(c) for c in cols] + [0] * (15 - len(cols))
         lines.append("    {" + ", ".join(f"0x{v:04X}" for v in pal) + "},")
         data.append(rle(idx))
+        faces.append(face(name, im, pic, cols))
+        glows.append(sum(1 << (cols.index(C[c]) + 1) for c in GLOW.get(name, ()) if C[c] in cols))
         shim.append(sum(1 << (cols.index(C[c]) + 1) for c in SHIMMER if C[c] in cols))   # (which palette slots kid.c
     lines.append("};")                                           #  sweeps a glint over: the peacock's, the moth's)
     lines.append("static const uint16_t KID_SHIMMER[KID_NART] = {" + ", ".join(f"0x{v:04X}" for v in shim) + "};"
                  "   /* a glint runs across these palette slots (kid_friends_px): the peacock's tail, the moth's wings */")
+    lines.append("static const uint16_t KID_GLOW[KID_NART] = {" + ", ".join(f"0x{v:04X}" for v in glows) + "};"
+                 "   /* these palette slots glow brighter and back (the firefly's light, the night light's egg) */")
+    lines.append("/* a picture's eyes (x | y << 6 | rx << 12 | ry << 15 | the eyelid's palette slot << 18, 0 none) and its mouth (x | y << 6 |"
+                 " half width << 12, 0 none): kid.c blinks the eyes and opens the mouth to sing */")
+    lines.append("static const uint32_t KID_EYES[KID_NART][4] = {" + ", ".join("{" + ", ".join(str(e) for e in f[0]) + "}" for f in faces) + "};")
+    lines.append("static const uint16_t KID_MOUTH[KID_NART] = {" + ", ".join(str(f[1]) for f in faces) + "};")
     icons = []                                                   # ALGORITHM's pictures: runs too, after the pictures
     for f in ICONS:
         im, cols, idx = f().im, [], []
@@ -2661,7 +2708,7 @@ def main(out, png=None):
     for _, d in hat_data:
         lines.append("    {" + ",".join(str(b) for b in d) + "},")
     lines.append("};")
-    anchors = [hat_anchor(n, im) for n, im in pics]
+    anchors = [hat_anchor(n, im) for n, im, _ in pics]
     lines.append("/* where each picture's head top is: the hat's centre x, the row its bottom sits on, and its width (kid.c kid_hat) */")
     lines.append("static const uint8_t KID_HAT_AT[KID_NART][3] = {" + ", ".join("{%d, %d, %d}" % a for a in anchors) + "};")
     hat_anchors[:] = anchors
@@ -2675,7 +2722,7 @@ def main(out, png=None):
     if png:
         cols = 5
         sheet = Image.new("RGB", (cols * (N * 4 + 8), ((len(pics) + cols - 1) // cols) * (N * 4 + 8)), (120, 200, 255))
-        for i, (_, im) in enumerate(pics):
+        for i, (_, im, _p) in enumerate(pics):
             big = im.resize((N * 4, N * 4), Image.NEAREST)
             x, y = (i % cols) * (N * 4 + 8) + 4, (i // cols) * (N * 4 + 8) + 4
             ImageDraw.Draw(sheet).rectangle([x, y, x + N * 4 - 1, y + N * 4 - 1], outline=(90, 160, 220))
@@ -2683,7 +2730,7 @@ def main(out, png=None):
         sheet.save(png)
         HH = N + HAT_UP
         hs = Image.new("RGB", (cols * (N * 4 + 8), ((len(pics) + cols - 1) // cols) * (HH * 4 + 8)), (120, 200, 255))
-        for i, (_, im) in enumerate(pics):                       # every picture in a hat, to check where they sit
+        for i, (_, im, _p) in enumerate(pics):                       # every picture in a hat, to check where they sit
             big = Image.new("RGBA", (N, HH), (0, 0, 0, 0))     # (with the headroom above the picture: kid.c KID_HAT_UP)
             big.paste(im, (0, HAT_UP), im)
             cx, by, w = hat_anchors[i]

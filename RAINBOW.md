@@ -268,7 +268,7 @@ area is repainted as the band moves, as WIGGLE does, and FREEZE stills it. Its s
 reverb, an echo and a slow release), its home the flower garden and its beat MARCH, for a proud strut. Its hats sit on its
 head, not on the top of its fan (`HAT_AT`).
 
-Then the dance squad, five originals for a dance party, each with a little move of its own (`kid_squad`, a few lines each
+Then the dance squad, five originals for a dance party, each with a little move of its own (`kid_moves`, a few lines each
 and no extra pictures):
 
 | Friend | Looks | Sound, sky, beat | Its move |
@@ -280,6 +280,19 @@ and no extra pictures):
 | Stretch | A coral noodle with a long, long neck | LOFI's WAVE LEAD, sliding from note to note, the rainbow, FUNK | Grows tall for a high key and short for a low one, and back as it's let go |
 
 Their levels are set like every friend's (the loudness test in `kid_test.mjs`), and the test checks each move.
+
+And the little moves everyone else has (`kid_moves`, `kid_face_px`), with no pictures of their own:
+
+- **Blinks.** Every few seconds a friend closes its eyes for a moment (and now and then blinks twice). The build records where
+  each picture's eyes were drawn (`eye()` and `dot_eye()` in `gen_kid_art.py`, `KID_EYES`) and the colour round each one,
+  and the toy draws an eyelid in that colour with a dark line across. 75 pictures blink.
+- **Singing.** While a friend's sound plays, its smile opens (wider as each note starts), with a pink tongue: `smile()`'s
+  place, `KID_MOUTH`. 52 pictures sing. A drum friend's mouth stays shut (its keys are drums).
+- **Wings and hovering.** The Butterfly, the Disco Moth and the Bat flap their wings; the Bee, the Firefly and the Ghost
+  hover; the Jellyfish pulses; the Snail inches along.
+- **Glow.** The Firefly's light and the Night Light's egg glow brighter and back (`KID_GLOW`).
+
+The look-alikes keep their faces as they are. FREEZE stills the faces too.
 
 Each one uses one of Felucca's own factory sounds (listed in `firmware/src/kid.c`, `KID_SOUND`), with its
 level set so they all play at about the same loudness. Each also has a home sky and a favorite beat
