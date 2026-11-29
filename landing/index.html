@@ -1,7 +1,8 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: GPL-3.0-only
      Rainbow mode's landing page. The workflow (.github/workflows/rainbow.yml) copies this folder to the site's root
-     and fills in @SITE@ (the site's address) and @REPO@ (owner/name). -->
+     and fills in @SITE@ (the site's address) and @REPO@ (owner/name), and the release (tools/releases.py fill:
+     @RELEASE@, @RELEASE_NAME@, @RELEASE_DATE@ from RELEASES.md). -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -384,6 +385,7 @@
 <footer>
   <p>Rainbow mode is built on <a href="https://github.com/hugelton/Felucca">Felucca</a>, the synth firmware for the FM-1 by Leo Kuroshita and Hügelton Instruments. It's a fork that adds the toy on top.</p>
   <p>It's free and open source under the GPL-3.0. Every control is on <a href="readme/">one page</a>, and the code is at <a href="https://github.com/@REPO@">github.com/@REPO@</a>. All the pictures are original drawings.</p>
+  <p>This is Rainbow mode @RELEASE@, named after the @RELEASE_NAME@, from @RELEASE_DATE@. Every release is named after a friend, a letter further along the alphabet each time. <a href="whats-new/">See what's new</a>.</p>
 </footer>
 </body>
 </html>

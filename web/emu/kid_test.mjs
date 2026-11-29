@@ -946,6 +946,29 @@ check("PLAY again stops it", ex.web_playing() === 0);
   render(1500);
 }
 
+// RELEASE (RELEASES.md): HOME held 1 s shows this release first, its number over its friend's name beside the friend's
+// picture, then VOLUME; OCT- straight away goes to VOLUME at once
+{
+  const rel = /^## (\d+(?:\.\d+)?) · (.+?) · /m.exec(fs.readFileSync(new URL("../../RELEASES.md", import.meta.url), "utf8"));
+  const txt = () => { let t = ""; for (let i = 0; i < 24; i++) { const c = ex.web_kid_txt(i); if (!c) break; t += String.fromCharCode(c); } return t; };
+  const inks = () => { const c = new Set(); for (let y = 189; y < 237; y += 2) for (let x = 6; x < 54; x += 2) c.add(px(x, y)); return c.size; };
+  render(2600);
+  const plain = inks();
+  ex.web_buttons(1 << B.HOME); render(1300);
+  const shown = txt(), pic = inks();
+  shot("release");
+  render(1600);
+  const after = txt();
+  ex.web_buttons(0); render(2600);
+  ex.web_buttons(1 << B.HOME); render(1300);
+  ex.web_buttons((1 << B.HOME) | (1 << B.OCTDN)); render(80); ex.web_buttons(1 << B.HOME); render(150);
+  const stepped = txt();
+  ex.web_buttons((1 << B.HOME) | (1 << B.OCTUP)); render(80); ex.web_buttons(0); render(2600);
+  check(`RELEASE: HOME held 1 s: "${shown}" (RELEASES.md: ${rel[1]} · ${rel[2]}) and its friend (${plain} -> ${pic} colours), then "${after}"`,
+        shown === rel[1] && pic > plain + 3 && after !== shown);
+  check(`..OCT- while it shows: VOLUME at once ("${stepped}")`, stepped !== shown && stepped === after);
+}
+
 for (const r of [EN.K1, EN.K2, EN.K3, EN.K4, EN.ALGO, EN.SELECT]) { ex.web_enc(r, 3); render(200); }
 for (const b of [B.FX, B.SCL, B.ENV, B.LFO, B.EDIT, B.GLO, B.ARP, B.SEQ, B.REC, B.HOME]) { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); render(300); }
 shot("knobs");

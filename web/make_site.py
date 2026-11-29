@@ -54,6 +54,11 @@ def main(pkg, version, out):
         strip_module((HERE / "fm1backup.js").read_text(encoding="utf-8"))
     name = f"felucca-{re.sub(r'[^A-Za-z0-9.-]', '-', version)}.fwsc"
     meta = {"version": version, "product": product, "pkg": "../../firmware/" + name}
+    sys.path.insert(0, str(HERE.parent / "tools"))
+    import releases                                # (1.1.5-rb4: Rainbow mode 4 · Disco Moth, from RELEASES.md)
+    said = releases.label(releases.parse(), version)
+    if said.startswith("Rainbow mode"):
+        meta["rainbow"] = said
     mboot = sorted((HERE / "m-bootloader").glob("fm1-uboot-*.fwsc"))
     if mboot:                                      # m-bootloader: the newest, if it is the bootloader's own package
         braw = mboot[-1].read_bytes()

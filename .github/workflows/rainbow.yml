@@ -33,7 +33,8 @@ concurrency:
 env:
   SDK_TAG: AC79NN_SDK_V1.2.1_2023-12-13   # the SDK version build.py was tested with
   EMSDK_VERSION: 3.1.74
-  BUILD_TAG: rb                           # added to the version, so ABOUT shows this is our build (v1.0.5.2-rb)
+  BUILD_TAG: rb                           # added to the version with Rainbow mode's release (RELEASES.md), so ABOUT
+                                          # shows this is our build and which one (v1.1.5-rb4)
   LANGS: pt de fr es it nl sv no da ja    # Rainbow mode's other languages (tools/lang/LL.py)
 
 jobs:
@@ -55,8 +56,9 @@ jobs:
         id: ver
         run: |
           v=$(sed -n 's/^#define FELUCCA_VERSION "v\([^"]*\)".*/\1/p' firmware/src/felucca.c)
-          echo "release=$v-$BUILD_TAG" >> "$GITHUB_OUTPUT"
-          echo "Building Felucca $v-$BUILD_TAG"
+          r=$(python3 tools/releases.py current number)          # (RELEASES.md: the newest release, 4 or 4.1)
+          echo "release=$v-$BUILD_TAG$r" >> "$GITHUB_OUTPUT"
+          echo "Building Felucca $v-$BUILD_TAG$r, $(python3 tools/releases.py current title)"
 
       - name: Restore the JieLi toolchain and SDK
         id: cache
@@ -158,6 +160,9 @@ jobs:
       - name: Python packages
         run: pip install Pillow fonttools
 
+      - name: The releases (RELEASES.md in order, each named after one of the toy's own friends)
+        run: python3 tools/releases.py check
+
       - name: The FM-1's flash chips (the 2026 units' UC25HQ80 too, or they cannot save or be updated)
         run: |
           mkdir -p build/host
@@ -235,6 +240,13 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python packages (the What's new page draws each release's friend)
+        run: pip install Pillow
 
       - name: Get the browser build
         uses: actions/download-artifact@v4
@@ -331,6 +343,8 @@ jobs:
                                                                  # Buy Me a Coffee ...); none, no tip card
         run: |
           cp -r landing/. site/
+          python3 tools/releases.py page site/whats-new                  # (What's new, from RELEASES.md)
+          python3 tools/releases.py fill site/index.html                 # (the footer: this release and its friend)
           for l in $LANGS; do                         # (a language with no page of its own in landing/ gets one made)
             [ -f "landing/$l/index.html" ] || python3 web/make_lang_page.py "$l" "site/$l/index.html"
           done
@@ -356,6 +370,38 @@ jobs:
             perl -0pi -e 's/\s*<!--DONATE-->.*?<!--\/DONATE-->//s' site/index.html
             if [ -n "$d" ]; then echo "::warning::DONATE_URL is set but does not look like a web link (https://...): no tip card"
             else echo "tip card: off (no DONATE_URL)"; fi
+          fi
+
+      - name: This release on GitHub (RELEASES.md's newest, once, with the FM-1 packages)
+        if: needs.firmware.result == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo="${{ github.repository }}"
+          tag=$(python3 tools/releases.py current tag)
+          title=$(python3 tools/releases.py current title)
+          n=$(python3 tools/releases.py current number)
+          if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
+            echo "$title: its release is there"
+            git fetch -q --depth=1 origin "refs/tags/$tag:refs/tags/$tag" || true
+            if ! git diff --quiet "$tag" HEAD -- firmware tools/gen_kid_art.py tools/lang 2>/dev/null; then
+              echo "::warning::The toy changed since $title. Add the next release to RELEASES.md: a fix is $n.1 (or the next after it), an update the next whole number."
+            fi
+          else
+            rel="${{ needs.firmware.outputs.release }}"
+            mkdir -p assets
+            cp "fw/public/felucca-$rel.fwsc" "assets/rainbow-mode-$n.fwsc"
+            for l in $LANGS; do
+              p=$(ls fw/public-$l/felucca-$l-*.fwsc 2>/dev/null | head -n 1)
+              if [ -n "$p" ]; then cp "$p" "assets/rainbow-mode-$n-$l.fwsc"; fi
+            done
+            site="${{ steps.pages.outputs.base_url }}"
+            { python3 tools/releases.py notes
+              printf '\nPut it on an FM-1 with the installer at %s/webapp/installer/ (the files here are the same packages, one for each language), or try it in a browser at %s/webapp/try/.\n' "$site" "$site"
+            } > notes.md
+            gh release create "$tag" assets/*.fwsc --repo "$repo" --target "${{ github.sha }}" --title "$title" \
+              --notes-file notes.md --latest \
+              || echo "::warning::could not make the release $tag (the workflow needs contents: write)"
           fi
 
       - name: The counter (a release with two little files; the installer and the browser version fetch one each install or play, and GitHub counts them)

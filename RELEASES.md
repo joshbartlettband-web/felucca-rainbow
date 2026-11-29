@@ -1,0 +1,60 @@
+# Rainbow mode's releases
+
+Each release gets a number and a friend's name. The names go through the alphabet, a letter further each time, the way
+Ubuntu names its releases after animals: 1 was Axolotl, 2 Bunny, 3 Cupcake, 4 Disco Moth. Q, X and Z have no friend yet,
+so those releases will have to bring one.
+
+A whole number is a what's-new update. A fix between two of them adds .1, .2 and keeps the name (4.1 is still Disco
+Moth). Felucca's own version (1.1.5) stays underneath, and the full Felucca shows both: v1.1.5-rb4.
+
+Releases 1 to 3 were numbered later, counting back from the tour videos on the website.
+
+## Making a release
+
+Add a section at the top of the list below, in the same form as the others, and push. `tools/releases.py check` makes
+sure the number comes next, the name starts with the right letter and is one of the toy's own friends (not a
+look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
+website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
+
+## 4 · Disco Moth · November 29, 2026
+
+- The dance squad: Wobble, the Disco Moth, Boombox, Pom-Pom and Stretch, five new friends with their own sounds and
+  moves. That makes 100 friends.
+- Friends blink, and they open their mouths when they sing. The Butterfly, the Disco Moth and the Bat flap their wings,
+  the Bee, the Firefly and the Ghost hover, and the Firefly's light glows.
+- A low-battery sign at the band's top right, only when the battery is low. A long name moves over to make room for it.
+- Hold HOME and the band shows this release: its friend, its number and its name.
+- A new one-minute video on the front page, starting with the dance squad's arrival from a short film.
+
+## 3 · Cupcake · November 17, 2026
+
+- FM-1s sold from autumn 2026 have a new flash chip (UC25HQ80). Rainbow mode now knows it, so they can save and be
+  updated, and the installer walks a stuck one through a rescue.
+- A Peacock, with a shimmer that runs across its tail (u/Quaglek's daughter's idea).
+- Ten more songs to learn in FOLLOW, 34 in all, each with a friend's picture so a child who can't read yet knows which
+  song it is (u/jrej). SEQ lights up where it picks the song.
+- KEY, for grown-ups: hold HOME, then turn SELECT to move the whole toy up or down, like a capo.
+- CHORDS plays every chord in full on every friend (@eyeball226 on YouTube).
+- The front page counts installs and plays.
+
+## 2 · Bunny · November 5, 2026
+
+- Rainbow mode in ten more languages, each its own firmware: Portuguese (u/Competitive_Tank_150), Spanish, French,
+  Italian, German, Dutch, Swedish, Norwegian, Danish and Japanese.
+- Note names as DO RE MI, for the grown-ups to switch on (u/Competitive_Tank_150).
+- Hats that fit every friend's head.
+- 3 FRIENDS plays a major chord on every key.
+- Seven more songs to learn in FOLLOW, and a card that says how each ALGORITHM setting plays.
+- A switch for the staff, and KNOB 3 and KNOB 4 (ECHO and WIGGLE) work again.
+- Every control on one page of the website, and a check in the installer before it writes anything.
+
+## 1 · Axolotl · October 21, 2026
+
+- 18 more friends, in sets: 94 in all.
+- Ten hats, and three friends that play real recordings.
+- COPY ME, a memory game: the friend plays a pattern and the child plays it back.
+- Stars for every game won, and secrets at 10, 25 and 50 stars: a hat, the northern lights and a secret friend.
+- Seven more beats, and a break beat played from Felucca's own drum loop.
+- WRITE loops, with a new friend on each layer.
+- Nine more songs to learn in FOLLOW, four more skies, a cheer when something is won, and a warmer sound for small
+  speakers and children's headphones.
