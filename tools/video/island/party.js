@@ -357,6 +357,12 @@ function pose(key, t) {
       break;
     }
     case "rise": { const u = clamp(age / 1.0, 0, 1); pos.y = lerp(from.y, c.pos[1], backOut(u)); break; }
+    case "pop": {                                                   // up on a spring from nothing, past its height and back
+      const u = clamp(age / 0.55, 0, 1);
+      sy *= Math.max(0.02, backOut(u) + Math.sin(age * 22) * Math.exp(-age * 5) * 0.12);
+      sx *= 1 + 0.25 * (1 - u);
+      break;
+    }
   }
   sy *= 1 + Math.sin(t * 2.2 + ph) * 0.018;
   // each one's move

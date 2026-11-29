@@ -31,7 +31,7 @@ export const ENTER = {
   DISCO_MOTH: { t: 8.2, kind: "flutter", from: [-14, 9, -4] },
   BOOMBOX:    { t: 12.6, kind: "drop", from: [0, 14, 3.6] },
   POM_POM:    { t: 16.4, kind: "bounce", from: [13, 0, 6] },
-  STRETCH:    { t: 20.2, kind: "rise", from: [5.0, -3.2, 2.0] },
+  STRETCH:    { t: 20.2, kind: "pop" },                          // (a jack-in-the-box: up on its spring from nothing)
 };
 
 // the party: Ducky's DANCE beat (kid.c KID_BEATS: 112 bpm)
@@ -69,7 +69,7 @@ line(17.3, "POM_POM", even(["C5", "E5", "G5", "E5", "C5"], 0.36, 0.3), { tag: "i
 line(21.0, "STRETCH", [[0, "G4", 0.4], [0.5, "C5", 0.4], [1.0, "G5", 0.7], [1.9, "F3", 0.8]], { tag: "intro" });
 export const SQUAD_AT = 23.9;                                    // all five together: a jump, and their name
 // the arrivals have a sound too: Wobble whistles as it falls, the Moth twinkles in and brings the disco ball down,
-// Boombox drops in on a hi-hat roll, Pom-Pom boings, Stretch swoops up; and a "hey!" from all five as they jump
+// Boombox drops in on a hi-hat roll, Pom-Pom boings, Stretch pops up on its spring; and a "hey!" from all five as they jump
 line(5.05, "WOBBLE", even(["G4", "E4", "C4"], 0.2, 0.16), { tag: "enter", bubble: false });
 line(8.3, "DISCO_MOTH", even(["G5", "E5", "G5", "E5", "C5", "E5", "G5"], 0.14, 0.1), { tag: "enter", bubble: false });
 line(11.1, "DISCO_MOTH", even(["G5", "E5", "C5", "G4"], 0.2, 0.3), { tag: "intro" });
@@ -133,8 +133,8 @@ export const CAM = [
   [16.0, [0.6, 4.2, 11], [0, 1.8, 3.4]],
   [16.8, [2.8, 5.6, 12], [2.4, 3.4, 2.8]],
   [19.8, [2.8, 5.6, 12], [2.4, 3.4, 2.8]],
-  [20.6, [4.4, 6.4, 13], [4.8, 3.9, 2.0]],
-  [23.0, [4.4, 6.4, 13], [4.8, 3.9, 2.0]],
+  [20.6, [4.6, 5.5, 11.8], [4.9, 3.45, 2.0]],
+  [23.0, [4.6, 5.5, 11.8], [4.9, 3.45, 2.0]],
   [23.9, [0, 6.6, 17.5], [0, 2.6, 1.0]],
   [25.0, [0, 6.4, 17.5], [0, 1.8, 1.0]],
   // (the party: party.js goes once round the island)

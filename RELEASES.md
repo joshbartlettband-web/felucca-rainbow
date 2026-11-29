@@ -16,6 +16,13 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 4.1 · Disco Moth · November 29, 2026
+
+- Stretch has a new look: a jack-in-the-box on a spring, in a jester's hat with a bell on each point. Same swoopy sound,
+  and it still springs up for the high notes and squashes into its box for the low ones.
+- In seven languages its name was "long neck". Now it's FEDERMANN, FJEDER, SPRETTEN, STUDSEN, RESSORT, MOLLA and
+  VEERTJE.
+
 ## 4 · Disco Moth · November 29, 2026
 
 - The dance squad: Wobble, the Disco Moth, Boombox, Pom-Pom and Stretch, five new friends with their own sounds and
