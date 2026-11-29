@@ -3107,8 +3107,9 @@ static uint32_t kid_band_icon(uint32_t sig)
 
 /* LOW BATTERY: a little battery at the band's top right, only when the battery is low, so a grown-up knows to charge
  * it. Its reading is the full Felucca's (ui_draw.c batt_shown): one bar left, a red bar; none, an empty battery that
- * blinks red. Two bars or more, or USB power: nothing. The band's words never go under it: a long one (a few of the
- * hints) hides it while it shows; and it waits for the first reading */
+ * blinks red. Two bars or more, or USB power: nothing. The band's words never go under it: they move over a little, a
+ * long friend's name (ELEPHANT, LUCCIOLA) goes one size smaller, and only a long hint hides it while it shows; and it
+ * waits for the first reading */
 #define KID_BAT_X 215                   /* its left; 19 x 10, the nub included */
 #define KID_BAT_Y ((int32_t)KID_BAND_Y + 4)
 #define KID_BAT_W 19
@@ -3117,15 +3118,34 @@ static uint32_t kid_band_icon(uint32_t sig)
 static uint32_t kid_batt_setup(uint32_t now)
 {
     int32_t l = batt_shown(), x0 = KID_BAT_X - 2, y1 = KID_BAT_Y + KID_BAT_H + 2;
-    const kid_txt_t *t[2] = {&kf.bt, &kf.bt2};
+    kid_txt_t *t[2] = {&kf.bt, &kf.bt2}, was[2];
     uint32_t i;
     kf.batt = -1;
     if (!song.batt_raw || l > 1)                                  /* (not read yet; plenty left; USB power: 4) */
         return 0;
+    was[0] = kf.bt;
+    was[1] = kf.bt2;
     for (i = 0; i < 2u; i++) {                                    /* (the band's words: not under it) */
-        int32_t sc = t[i]->sc, len = t[i]->s ? (int32_t)str_len(t[i]->s) : 0;
-        if (sc && len && t[i]->x + len * KID_ADV * sc - sc + kf.ol > x0 && t[i]->y - kf.ol < y1)
-            return 0;
+        kid_txt_t *w = t[i];
+        int32_t sc = w->sc, len = w->s ? (int32_t)str_len(w->s) : 0, wd = len * KID_ADV * sc - sc;
+        int32_t lo = kf.icon >= 0 || kf.pic >= 0 || kw.on ? 58 : kf.ol;   /* (nor over the mode's picture or WRITE's friend) */
+        if (!sc || !len || w->x + wd + kf.ol <= x0 || w->y - kf.ol >= y1)
+            continue;
+        if (x0 - kf.ol - wd >= lo) {                              /* over to the left a little */
+            w->x = (int16_t)(x0 - kf.ol - wd);
+            continue;
+        }
+        if (kf.band == KB_NAME && !kf.bt2.sc && sc == 4) {        /* a long name: one size smaller, under its row */
+            wd = len * KID_ADV * 3 - 3;
+            w->sc = 3;
+            w->x = (int16_t)(lo == 58 ? 58 + (178 - wd) / 2 : (240 - wd) / 2);
+            w->y = (int16_t)(KID_BAND_Y + (56 - 7 * 3) / 2 + 2);
+            if (w->y - kf.ol >= y1)
+                continue;
+        }
+        kf.bt = was[0];                                           /* (a long hint: as it was, and no battery) */
+        kf.bt2 = was[1];
+        return 0;
     }
     kf.batt = (int8_t)l;
     kf.batt_blink = (uint8_t)(l == 0 && ((now / 500u) & 1u));
