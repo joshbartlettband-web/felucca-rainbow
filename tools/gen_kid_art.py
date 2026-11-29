@@ -2126,19 +2126,28 @@ def pompom():                                                    # a teal fluffb
     return p.done()
 
 
-def stretch():                                                   # a coral noodle with a long, long neck
+def stretch():                                                   # a jack-in-the-box on a spring, in a jester's hat
     p = Pic()
-    p.ell(18, 44, 4, 2, "dcoral"); p.ell(30, 44, 4, 2, "dcoral")   # feet
-    p.ball(24, 37, 12, 7, "coral", "dcoral")                     # body
-    p.rect(20, 15, 28, 36, "dcoral")                             # the neck
-    p.rect(20, 15, 26, 36, "coral")
-    for x, y in ((23, 20), (25, 26), (22, 31), (16, 38), (31, 37)):   # cream spots
-        p.ell(x, y, 2, 2, "cream")
-    p.ball(24, 12, 10, 8, "coral", "dcoral")                     # head
-    p.line([(24, 5), (23, 2), (26, 1), (27, 3)], "dcoral", 2)    # a curly tuft
-    p.eye(20, 11, 3); p.eye(28, 11, 3)
-    p.pie(24, 15, 3, 0, 180, "black")
-    p.cheek(16, 15); p.cheek(32, 15)
+    p.rect(10, 32, 37, 45, "blue")                                 # the box
+    p.rect(10, 43, 37, 45, "dblue")
+    p.poly([(10, 32), (37, 32), (40, 29), (13, 29)], "dblue")      # its open top
+    p.poly([(23.5, 34), (27.5, 37.5), (23.5, 41), (19.5, 37.5)], "yellow")   # a diamond and two dots on the front
+    p.ell(14, 37.5, 1, 1, "yellow"); p.ell(33, 37.5, 1, 1, "yellow")
+    for y in (30, 27, 24):                                         # the spring: a coil, its front strokes light
+        p.line([(18, y + 1), (29, y - 1)], "silver", 2)
+        p.line([(29, y - 1), (18, y - 2)], "dgrey", 1)
+    for x in range(14, 35, 4):                                     # the ruff
+        p.ell(x, 22, 3, 2, "yellow")
+    for x in range(16, 34, 4):
+        p.px(x, 23, "gold")
+    p.ball(24, 14, 9, 7, "mint", "dmint")                          # the face
+    p.poly([(24, 8), (17, 2), (10, 3), (5, 9), (15, 9)], "red")    # the hat: two points that flop, a bell on each
+    p.poly([(24, 8), (31, 2), (38, 3), (43, 9), (33, 9)], "yellow")
+    p.rect(15, 7, 33, 9, "purple")
+    p.ell(5, 10, 2, 2, "gold"); p.ell(43, 10, 2, 2, "gold")
+    p.eye(20, 13, 3); p.eye(28, 13, 3)
+    p.smile(24, 17, 3)
+    p.cheek(16, 16); p.cheek(32, 16)
     return p.done()
 
 STAND_INS = {                    # the look-alike's name: the stand-in's name and picture

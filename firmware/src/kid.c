@@ -2552,8 +2552,8 @@ static void kid_inst(kid_inst_t *in, int32_t cx, int32_t w, int32_t h, int32_t h
  *   everyone   blinks every few seconds (now and then twice), where its eyes are (KID_EYES), and opens its smile to sing
  *              while its sound plays (KID_MOUTH; not a drum friend: its keys are drums). The look-alikes keep their faces
  *   the dance squad   WOBBLE jiggles after each note, POM-POM bounces much higher, BOOMBOX thumps (wider, shorter) on
- *              each note and beat, STRETCH grows tall for a high key and short for a low one; DISCO MOTH's wings sparkle
- *              (KID_SHIMMER)
+ *              each note and beat, STRETCH springs up for a high key and squashes into its box for a low one; DISCO
+ *              MOTH's wings sparkle (KID_SHIMMER)
  *   the BUTTERFLY, the DISCO MOTH and the BAT flap their wings; the BEE, the FIREFLY and the GHOST hover; the JELLYFISH
  *              pulses; the SNAIL inches along; the FIREFLY's light and the NIGHT LIGHT's egg glow brighter and back */
 static void kid_moves(uint32_t now, int32_t *s, int32_t *h)

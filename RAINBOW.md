@@ -286,7 +286,7 @@ and no extra pictures):
 | Disco Moth | A fuzzy moth whose wings are little mirror balls | PHASE's BELL, the night sky, DISCO | Its mirror tiles glint, as the Peacock's tail does (their own colours in `SHIMMER`) |
 | Boombox | A happy boombox, its speakers for eyes | A drum kit, every key a drum, driven harder than Scissors', confetti, HIP HOP | Thumps (wider, shorter) on each note and each beat |
 | Pom-Pom | A teal fluffball on big orange feet | FM6's PLUCK, each note sliding in, hearts, DANCE | Hops much higher (80 % more) |
-| Stretch | A coral noodle with a long, long neck | LOFI's WAVE LEAD, sliding from note to note, the rainbow, FUNK | Grows tall for a high key and short for a low one, and back as it's let go |
+| Stretch | A jack-in-the-box on a spring, in a jester's hat with a bell on each point | LOFI's WAVE LEAD, sliding from note to note, the rainbow, FUNK | Springs up tall for a high key and squashes into its box for a low one, and back as it's let go |
 
 Their levels are set like every friend's (the loudness test in `kid_test.mjs`), and the test checks each move.
 
