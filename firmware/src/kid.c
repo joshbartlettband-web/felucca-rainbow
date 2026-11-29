@@ -52,6 +52,7 @@
 #include "kid_art.h"                    /* KID_N friends: KID_NAME, KID_PAL, KID_RLE (tools/gen_kid_art.py); and
                                          * KID_HELLO_NAME, the child's name in the hello (from the build's environment,
                                          * KID_NAME: kept out of the source; none, a plain HI!) */
+#include "rainbow_release.h"            /* RAINBOW_RELEASE and RAINBOW_FRIEND: this release (RELEASES.md, tools/releases.py) */
 
 #define KID_BAND_Y 184u                 /* the band at the bottom (the name, the note, a knob's word) */
 #define KID_GROUND 182                  /* the friend stands here */
@@ -60,6 +61,7 @@
 #define KID_HIDE_BIT 0x80u
 #define KID_VOL_DEF 6u
 #define KID_VOL_HOLD_MS 1000u           /* HOME held this long opens the VOLUME (then OCT- / OCT+) */
+#define KID_ABOUT_MS 1600u              /* .. and shows the release this long first (any grown-ups' control: at once) */
 #define KID_LIM_X2 30u                  /* the limiter's ceiling is song.master_q12 * 15 (a plain chord over the beat peaks
                                          * at about 0.8 of it, any friend: web/emu/kid_test.mjs); below the full Felucca's
                                          * ceiling it catches every peak at once (fx.c master_out) */
@@ -362,7 +364,7 @@ static const uint16_t KID_RAINBOW[7] = {
 #define KID_INK RGB(52, 26, 58)          /* outlines (the pictures' too) */
 #define KID_WHITE RGB(255, 255, 255)
 
-/* 5 x 7 capitals, digits 1, 3, 5 and 8, '#', '!' and '-': a row a byte, bit 4 the left column */
+/* 5 x 7 capitals, the digits, '#', '!', '-', '?' and '.': a row a byte, bit 4 the left column */
 #ifndef KID_ADV
 #define KID_ADV 6     /* a letter's step in the band's font: 5 px and a gap (8 in a Japanese build: 7 px kana, KID_KANA) */
 #endif
@@ -402,6 +404,8 @@ static const uint8_t KID_FONT[][7] = {
     {0x0A, 0x00, 0x0E, 0x11, 0x1F, 0x11, 0x11}, {0x0A, 0x00, 0x0E, 0x11, 0x11, 0x11, 0x0E},   /* \x96 A diaeresis, \x97 O diaeresis */
     {0x04, 0x0A, 0x04, 0x0A, 0x11, 0x1F, 0x11}, {0x0F, 0x14, 0x14, 0x1F, 0x14, 0x14, 0x17},   /* \x98 A ring, \x99 AE */
     {0x01, 0x0E, 0x13, 0x15, 0x19, 0x0E, 0x10},                                               /* \x9A O slash */
+    {0x0E, 0x11, 0x13, 0x15, 0x19, 0x11, 0x0E}, {0x0E, 0x11, 0x01, 0x02, 0x04, 0x08, 0x1F},   /* 0 2 (the release's */
+    {0x06, 0x08, 0x10, 0x1E, 0x11, 0x11, 0x0E}, {0x00, 0x00, 0x00, 0x00, 0x00, 0x0C, 0x0C},   /* 6 . number: 4.1) */
 };
 #define KID_GLYPH_N ((int32_t)(sizeof KID_FONT / sizeof KID_FONT[0]))
 static int32_t kid_glyph_of(char c)
@@ -414,7 +418,8 @@ static int32_t kid_glyph_of(char c)
 #endif
     if ((uint8_t)c >= 0x80u && (uint8_t)c <= 0x9Au)               /* (an accented capital: a translated build) */
         return 37 + ((uint8_t)c - 0x80);
-    return c == '1' ? 26 : c == '3' ? 27 : c == '#' ? 28 : c == '!' ? 29 : c == '5' ? 30 : c == '8' ? 31 : c == '-' ? 32 : c == '?' ? 33 : c == '7' ? 34 : c == '9' ? 35 : c == '4' ? 36 : -1;
+    return c == '1' ? 26 : c == '3' ? 27 : c == '#' ? 28 : c == '!' ? 29 : c == '5' ? 30 : c == '8' ? 31 : c == '-' ? 32 : c == '?' ? 33 : c == '7' ? 34 : c == '9' ? 35 : c == '4' ? 36 :
+           c == '0' ? 64 : c == '2' ? 65 : c == '6' ? 66 : c == '.' ? 67 : -1;
 }
 
 /* a glyph's row gy: KID_ADV - 1 bits, the left one highest (the 5 px letters centred in a wider step) */
@@ -431,7 +436,7 @@ static const int8_t KID_SIN[32] = {0, 25, 49, 71, 90, 106, 117, 125, 127, 125, 1
                                    0, -25, -49, -71, -90, -106, -117, -125, -127, -125, -117, -106, -90, -71, -49, -25};
 
 enum { KH_NONE, KH_SIZE, KH_NIGHT, KH_ECHO, KH_WIGGLE, KH_SPEED, KH_CHORD, KH_SPARKLE, KH_BEAT, KH_VOLUME, KH_NEWSONG, KH_SONG,
-       KH_LOOK, KH_HAT, KH_STARS, KH_NEWHAT, KH_NEWFRIEND, KH_NEWSKY, KH_NOTES, KH_STAFF, KH_KEY };
+       KH_LOOK, KH_HAT, KH_STARS, KH_NEWHAT, KH_NEWFRIEND, KH_NEWSKY, KH_NOTES, KH_STAFF, KH_KEY, KH_ABOUT };
 enum { KB_NAME, KB_NOTE, KB_HINT, KB_CHORD };
 /* ALGORITHM: how the keys play (kid_mode_set). CHOIR: three friends sing a chord; STRUM: an Omnichord (seq.c
  * kb_strum_map); GUESS: an ear game; FOLLOW: songs to learn, the next key lit */
@@ -2193,10 +2198,13 @@ static void kid_input(void)
         (fm1_ms | 1u) - kid.vol_ms >= KID_VOL_HOLD_MS) {   /* HOME held 1 s: the grown-ups' VOLUME opens */
         kid.vol_open = 1;
         kid.home_down = 0;                        /* (no surprise friend when it is let go) */
-        kid_hint(KH_VOLUME);
+        kid_hint(kw.on ? KH_VOLUME : KH_ABOUT);   /* (first which release this is: RELEASES.md) */
     }
-    if (kid.vol_open && (held & home))
+    if (kid.vol_open && (held & home)) {
+        if (kid.hint == KH_ABOUT && (fm1_ms | 1u) - kid.vol_ms >= KID_VOL_HOLD_MS + KID_ABOUT_MS)
+            kid_hint(KH_VOLUME);
         kid.hint_ms = fm1_ms;                     /* (stays up while HOME is held) */
+    }
     if (!(held & home)) {
         if (kid.vol_open)
             kid.hint_ms = fm1_ms - 800u;          /* (a moment more, then the name again) */
@@ -2877,7 +2885,7 @@ static uint32_t kid_band_setup(uint32_t now)
 {
     uint32_t sig, len, w;
     int vol = (kid.hint == KH_VOLUME || kid.hint == KH_LOOK || kid.hint == KH_NOTES || kid.hint == KH_STAFF || kid.hint == KH_KEY || kid.hint == KH_HAT || kid.hint == KH_STARS || kid.hint == KH_NEWHAT ||
-               kid.hint == KH_NEWFRIEND || kid.hint == KH_NEWSKY) && now - kid.hint_ms < 1500u;     /* (the grown-ups' VOLUME comes before all) */
+               kid.hint == KH_NEWFRIEND || kid.hint == KH_NEWSKY || kid.hint == KH_ABOUT) && now - kid.hint_ms < 1500u;     /* (the grown-ups' VOLUME comes before all) */
     int hint = kid.hint != KH_NONE && now - kid.hint_ms < 1500u;
     kf.meter = -1;
     kf.ol = 2;
@@ -2966,8 +2974,9 @@ static uint32_t kid_band_setup(uint32_t now)
             v = -1;
             break;
         case KH_HAT: kf.txt = KID_HAT ? KID_HAT_NAME[KID_HAT - 1u] : "NO HAT"; v = -1; break;
+        case KH_ABOUT: kf.txt = RAINBOW_RELEASE; v = -1; break;   /* (its friend's name and picture: kid_band_icon) */
         case KH_NEWHAT: case KH_NEWFRIEND: case KH_NEWSKY: v = -1; break;
-        case KH_STARS: {                                  /* how far the next secret is (no digits in the band's font) */
+        case KH_STARS: {                                  /* how far the next secret is (dots: no reading needed) */
             uint32_t n = kid_stars(), next = n < KID_STAR_HAT ? KID_STAR_HAT : n < KID_STAR_SKY ? KID_STAR_SKY : KID_STAR_FRIEND;
             v = n >= KID_STAR_FRIEND ? 8 : (int32_t)(n * 8u / next);
             break;
@@ -3064,6 +3073,23 @@ static uint32_t kid_band_icon(uint32_t sig)
     int32_t m = -1, pic = -1, w1, w2 = 0;
     kf.icon = -1;
     kf.pic = -1;
+    if (kf.band == KB_HINT && kid.hint == KH_ABOUT) {             /* the release: its friend's picture, its number big */
+        int32_t sc = 2;                                           /* over the friend's name (translated, as on PRESETS) */
+        const char *nm = KID_NAME[RAINBOW_FRIEND];
+        if ((int32_t)(str_len(nm) * KID_ADV) * 2 - 2 > 178)
+            sc = 1;
+        w1 = (int32_t)(str_len(kf.bt.s) * KID_ADV) * 4 - 4;
+        w2 = (int32_t)(str_len(nm) * KID_ADV) * sc - sc;
+        kf.bt.sc = 4;
+        kf.bt.x = (int16_t)(58 + (178 - w1) / 2);
+        kf.bt.y = (int16_t)(KID_BAND_Y + 5);
+        kf.bt2.s = nm;
+        kf.bt2.sc = (int16_t)sc;
+        kf.bt2.x = (int16_t)(58 + (178 - w2) / 2);
+        kf.bt2.y = (int16_t)(KID_BAND_Y + 37 + (2 - sc) * 3);
+        kf.pic = RAINBOW_FRIEND;
+        return sig * 31u + 1000u + RAINBOW_FRIEND;
+    }
     if (kw.on || kid.hello_ms)
         return sig;
     if (kf.band == KB_HINT && kid.hint == KH_SONG && kid.mode == KM_FOLLOW) {   /* FOLLOW's song, SEQ pressed: its picture */

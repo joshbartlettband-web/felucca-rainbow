@@ -145,14 +145,23 @@ drums on 4), through Felucca's own sequencer.
 When the battery runs low, a little battery shows at the top right of the band, so a grown-up knows to charge it: one
 red bar when there's one bar left, then an empty battery that blinks red. With two bars or more, or on USB power, that
 corner stays clear. It uses the full Felucca's reading (`ui_draw.c` `batt_shown`), never sits on top of the band's
-words (the few long hints that reach the corner hide it while they show), and waits for the first battery reading
-(`kid.c` `kid_batt_setup`).
+words (a long friend's name moves over a little or goes a size smaller; the few long hints that reach the corner hide
+it while they show), and waits for the first battery reading (`kid.c` `kid_batt_setup`).
+
+## Which release this is
+
+Hold **HOME for 1 second** and, before VOLUME, the band shows the release for a moment and a half: its friend's
+picture, its number big and the friend's name under it (4, DISCO MOTH). Press OCT- or OCT+ (or any other grown-ups'
+control) and it goes at once. The list of releases, their friends and what came in each is in
+[RELEASES.md](RELEASES.md), and on the website's What's new page. The build reads the newest one
+(`tools/releases.py header`: `RAINBOW_RELEASE`, `RAINBOW_FRIEND`), and the full Felucca's ABOUT shows it too
+(v1.1.5-rb4).
 
 ## Volume, for grown-ups
 
 Two guards, both in `kid.c` (`kid_master`):
 
-- **Your maximum.** Hold **HOME for 1 second**: the band says VOLUME and shows eight dots. While HOME is still down, **OCT-** steps it
+- **Your maximum.** Hold **HOME for 1 second**: the band shows which release this is, then says VOLUME and shows eight dots. While HOME is still down, **OCT-** steps it
   down and **OCT+** up. Step 6 is the old "about half" and is where it starts; step 8 lets the MASTER knob go
   all the way, step 1 is very quiet. It is kept when the FM-1 is switched off. Let go of HOME and nothing else happens (no surprise
   friend). A shorter HOME press, and OCT- / OCT+ without HOME, do what they always did.
