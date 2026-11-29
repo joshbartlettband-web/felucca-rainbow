@@ -271,6 +271,12 @@ check("MASTER all the way up stays at about half (no friend peaks over 0.3)", pm
   check(`LOW BATTERY: nothing at full (${full.size} colour), two bars (${two.size}) or on USB (${usb.size}); one bar: a red bar`,
         full.size === 1 && two.size === 1 && usb.size === 1 && one[0] === RED && one[1] === WHITE && one[2] === INK);
   check(`..none: an empty battery, its outline blinking red (${rims.size} colours)`, empty === WHITE && rims.has(RED) && rims.has(INK));
+  // ..whatever the friend's name: a long one (ELEPHANT; LUCCIOLA in Italian) moves over or goes a size smaller
+  ex.web_batt(540);
+  const hidden = [];
+  for (let f = 0; f < NF; f++) { ex.web_kid_friend_set(f); render(60); if (px(219, 192) !== RED) hidden.push(f); }
+  ex.web_batt(620); ex.web_kid_friend_set(0); render(400);
+  check(`..with every friend's name in the band (hidden by ${hidden.length ? hidden.join(", ") : "none"})`, hidden.length === 0);
 }
 // ALGORITHM's card: a few words on how the mode plays, in the staff's panel, until a key (or 7 s)
 ex.web_enc(EN.ALGO, 1); render(300);
