@@ -241,6 +241,12 @@ static const kid_sound_t KID_SOUND[KID_N] = {
     {9, "TOMS", 110, KS_STREET, KB_HIPHOP},            /* SCHOOL BUS: toms, a marching band */
     {11, "WIND", 116, KS_CLOUDS, KB_FUNK},             /* HELICOPTER: a rotor's whoosh */
     {9, "HARP", 121, KS_FLOWERS, KB_MARCH, 0, 0, 0, 0, TW_PEACOCK},   /* PEACOCK: a harp in a great hall, and a proud strut */
+    /* the dance squad (five originals for a dance party; their own moves: kid_squad) */
+    {0, "SUB BASS", 106, KS_BUBBLES, KB_DANCE, 2, 0, 40},           /* WOBBLE: a wobbly sub bass, driven so a small speaker has it */
+    {2, "BELL", 110, KS_STARS, KB_DISCO, 1},                         /* DISCO MOTH: a glittering bell, and the disco */
+    {10, "DRUM KIT", 104, KS_CONFETTI, KB_HIPHOP, 0, 0, 50, 0},      /* BOOMBOX: every key a drum, driven like a boombox's */
+    {12, "PLUCK", 114, KS_HEARTS, KB_DANCE, 0, 20},                  /* POM-POM: a boingy pluck, each note sliding in */
+    {3, "WAVE LEAD", 107, KS_RAINBOW, KB_FUNK, 1, 30, 0, 0, TW_SWOOP},   /* STRETCH: a lead that slides from note to note */
     {7, "ROCK DRIVE", 93, KS_AURORA, KB_ROCK},     /* GOLD DUCKY (the secret friend): a rock star's organ */
 };
 
@@ -482,6 +488,7 @@ static struct {
     uint8_t c_lesson, c_pos, c_ok, c_beat;   /* CHORDS: the lesson, its chord, played this bar, the bass is the lesson's */
     uint32_t c_held, c_yes_ms;          /* .. the keys held when last looked, the last YES */
     int8_t oct;                         /* -2 .. 2: song.octave; the friend's size follows */
+    int8_t stretch;                     /* STRETCH's height, % more (or less): eased toward the key's (kid_squad) */
     int8_t acc;                         /* KNOB 1: detents toward the next octave */
     uint8_t hint, home_down;
     uint8_t fx, fxk;                    /* the top row's effect that is on (a KX_* bit, or 0), the one tapped last */
@@ -2456,6 +2463,8 @@ static struct {
     kid_txt_t zz;                       /* SLEEPY: a Z floating up */
     int8_t zz_on;
     uint8_t party;
+    int8_t xwig;                        /* the dance squad (kid_squad): a jiggle on top of WIGGLE's (Wobble) */
+    int8_t xhop;                        /* .. a higher hop, in % more (Pom-Pom) */
     /* the band */
     uint8_t band;
     const char *txt;
@@ -2489,7 +2498,7 @@ static int32_t kid_hop(uint32_t t)      /* how high the friend is at ms t */
     int32_t h = 0;
     uint32_t d = t - kid.hop_ms, dance = KID_BEATS[kid.beat % KB_COUNT].dance;
     if (d < 320u)
-        h = (int32_t)(18u * 4u * d * (320u - d) / (320u * 320u));
+        h = (int32_t)(18u * 4u * d * (320u - d) / (320u * 320u)) * (100 + kf.xhop) / 100;
     if (song.playing && (dance == KD_HOP || dance == KD_BOTH)) {   /* a hop on every beat */
         uint32_t bm = kid_beat_ms(), half = bm / 2u, p = (t - kid.play_ms) % bm;
         if (p < half && (int32_t)(10u * 4u * p * (half - p) / (half * half)) > h)
@@ -2518,12 +2527,47 @@ static void kid_inst(kid_inst_t *in, int32_t cx, int32_t w, int32_t h, int32_t h
     in->h = (int16_t)h;
     in->invx = (uint16_t)(KID_PW * 256u / (uint32_t)w);
     in->invy = (uint16_t)(KID_PW * 256u / (uint32_t)h);
-    in->wig = (int16_t)(KID_WIG * w / 96);
+    in->wig = (int16_t)((KID_WIG + kf.xwig) * w / 96);
     in->x = (int16_t)clamp(cx - w / 2, in->wig, 240 - w - in->wig);           /* never off the screen's sides */
     in->y = (int16_t)clamp(KID_GROUND - h - hop, 0, KID_GROUND - h);         /* .. nor its top */
     in->flip = (kid.fx >> KX_BACK) & 1u;
     in->art = (uint8_t)kid_art(kid.fr);
     in->pal = pal;
+}
+
+/* the dance squad's own little moves, a few lines each, no pictures of their own: WOBBLE jiggles after each note,
+ * POM-POM bounces much higher, BOOMBOX thumps (wider, shorter) on each note and each beat, STRETCH grows tall for a
+ * high key and short for a low one (and back as it is let go). DISCO MOTH's wings sparkle: KID_SHIMMER */
+static void kid_squad(uint32_t now, int32_t *s, int32_t *h)
+{
+    uint32_t art = kid_art(kid.fr), d = now - kid.key_ms;
+    int32_t want = 0;
+    kf.xwig = 0;
+    kf.xhop = 0;
+    if (art == KID_PIC_WOBBLE && kid.key >= 0 && d < 900u)
+        kf.xwig = (int8_t)(8u * (900u - d) / 900u);
+    if (art == KID_PIC_POM_POM)
+        kf.xhop = 80;
+    if (art == KID_PIC_BOOMBOX) {
+        uint32_t p = kid.key >= 0 && d < 160u ? 160u - d : 0u;
+        if (song.playing) {
+            uint32_t q = (now - kid.play_ms) % kid_beat_ms();
+            if (q < 160u && 160u - q > p)
+                p = 160u - q;
+        }
+        *s = *s * (int32_t)(1000u + p * 140u / 160u) / 1000;
+        *h = *h * (int32_t)(1000u - p * 140u / 160u) / 1000;
+    }
+    if (art == KID_PIC_STRETCH && kid.key >= 0 && d < 250u)
+        want = (kid.key - 13) * 36 / 13;                          /* (-36 .. +36 %: the key's height) */
+    kid.stretch = (int8_t)(want - kid.stretch > -3 && want - kid.stretch < 3 ? want : kid.stretch + (want - kid.stretch) / 3);
+                                                  /* (a third of the way a frame, the last few at once: no stopping short) */
+    if (art == KID_PIC_STRETCH) {
+        *h = *h * (100 + kid.stretch) / 100;
+        *s = *s * (100 - kid.stretch / 3) / 100;
+    }
+    if (*h > (int32_t)KID_GROUND - 4)
+        *h = (int32_t)KID_GROUND - 4;
 }
 
 static void kid_frame_setup(uint32_t now)
@@ -2555,6 +2599,7 @@ static void kid_frame_setup(uint32_t now)
     if ((fx >> KX_GIANT) & 1u)
         s = s * 4 / 3 > KID_MAXS ? KID_MAXS : s * 4 / 3;
     h = (fx >> KX_SLEEPY) & 1u ? s * 3 / 4 : s;
+    kid_squad(now, &s, &h);
     if ((fx >> KX_HICCUP) & 1u)
         jx = (now / 45u) & 1u ? 3 : -3;
     if ((fx >> KX_FREEZE) & 1u) {
@@ -3513,8 +3558,9 @@ static int32_t kid_confetti(int32_t x, int32_t y, uint32_t speed, uint32_t salt)
     return -1;
 }
 
-/* the peacock's shimmer: a band of light runs slowly across its tail, over the colours only it has (KID_SHIMMER_MASK,
- * tools/gen_kid_art.py), so the eye-spots and the green glint as it goes (a request: shimmer and grandeur) */
+/* the shimmer: a band of light runs slowly across the peacock's tail and the Disco Moth's mirror-ball wings, over the
+ * colours only they have (KID_SHIMMER, a palette mask a picture, tools/gen_kid_art.py), so the eye-spots and the
+ * mirror tiles glint as it goes (a request: shimmer and grandeur) */
 static uint16_t kid_shimmer(uint16_t c, int32_t x, int32_t y)
 {
     int32_t w = KID_SIN[(uint32_t)((x + 2 * y) / 5 - (int32_t)(kf.t / 60u)) & 31u];
@@ -3556,7 +3602,7 @@ static int32_t kid_friends_px(int32_t x, int32_t y)        /* the friends, front
         if (ry < 0)
             continue;                                    /* (above the picture: only the hat) */
         b = kid_row(in->art, (uint32_t)ry)[rx];
-        if (b && in->art == KID_SHIMMER_ART && ((KID_SHIMMER_MASK >> b) & 1u) && in->pal != kf.ice)
+        if (b && ((KID_SHIMMER[in->art] >> b) & 1u) && in->pal != kf.ice)
             return kid_shimmer(in->pal[b], x, y);                /* (not frozen: FREEZE stills it) */
         if (b)
             return in->pal[b];
@@ -4078,9 +4124,9 @@ static void kid_draw(void)
     kid.zz_was = kf.zz_on;
     kid.zx0 = (int16_t)(kf.zz.x - 4);
     kid.zy0 = (int16_t)(kf.zz.y - 4);
-    if (KID_WIG)
+    if (KID_WIG || kf.xwig)
         sig += kf.ph;
-    if (kf.n && kf.in[0].art == KID_SHIMMER_ART && kf.in[0].pal != kf.ice)   /* (in[0]: the friend, in front) */
+    if (kf.n && KID_SHIMMER[kf.in[0].art] && kf.in[0].pal != kf.ice)   /* (in[0]: the friend, in front) */
         sig += kf.t / 60u;                                        /* (the peacock's shimmer moves: its area, each step) */
     if (y1 > (int32_t)KID_BAND_Y)
         y1 = KID_BAND_Y;

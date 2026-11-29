@@ -85,7 +85,7 @@ NAMES = {   # the friends (and the look-alikes' stand-ins): one line of 9, or tw
     "SEAHORSE": "たつのおとしご", "STARFISH": "ひとで", "SNAIL": "かたつむり", "CATERPILLAR": "いもむし",
     "FIREFLY": "ほたる", "TRICERATOPS": "トリケラ", "STEGOSAURUS": "ステゴ", "PIZZA": "ピザ", "DONUT": "ドーナツ",
     "BANANA": "バナナ", "TRAIN": "きしゃ", "FIRE TRUCK": "しょうぼうしゃ", "SCHOOL BUS": "バス", "HELICOPTER": "ヘリコプター",
-    "GOLD DUCKY": "きんの あひる", "PEACOCK": "くじゃく",
+    "GOLD DUCKY": "きんの あひる", "PEACOCK": "くじゃく", "WOBBLE": "ぷるぷる", "DISCO MOTH": "おどる が", "BOOMBOX": "ラジカセ", "POM-POM": "ぽんぽん", "STRETCH": "のびのび",
     "SPOTTY PUP": "ぶちの こいぬ", "FOX": "きつね", "FUZZY": "もこもこ", "BIG BLUE": "おおきな あお", "SPIDER": "クモ",
     "PUMPKIN": "かぼちゃ", "CHICK": "ひよこ", "BAT": "こうもり", "HORSE": "うま", "CACTUS": "サボテン",
     "ALIEN": "うちゅうじん", "RAINBOW MOM": "にじの ママ", "GREEN GRANNY": "みどりの おばあちゃん", "PIXIE": "ようせい",

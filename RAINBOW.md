@@ -12,7 +12,7 @@ at the next power-on.
 | Control | What happens |
 | --- | --- |
 | Keys | Play the friend's sound. The note's letter shows big in the band at the bottom, in its own color, and the friend hops. A music staff drops in at the top and writes the note (see below). |
-| PRESETS | Next or previous friend (95 of them, and a secret one; each with its own picture, sound, home sky and favorite beat). |
+| PRESETS | Next or previous friend (100 of them, and a secret one; each with its own picture, sound, home sky and favorite beat). |
 | ALGORITHM | How the keys play, one step per turn (below): 1 FRIEND, 3 FRIENDS, STRUM, ACCORDION, GUESS, FOLLOW, CHORDS, COPY ME. |
 | SELECT | The beat slower or faster (SLOW, WALK, FAST). |
 | KNOB 1 | Big and small. Low notes make a big friend, high notes a small one. OCT- and OCT+ do the same. |
@@ -263,10 +263,23 @@ friends are to each other.
 
 Then the Peacock, for u/Quaglek's daughter on r/MVaveFM1, with "shimmer and grandeur": its tail fanned out behind it, rows of gold eye-spots, and a band
 of light that runs slowly across the tail. The tail's teal, green and gold are colours only it has (`gen_kid_art.py`
-`SHIMMER`), so `kid_shimmer` can find them in its palette (`KID_SHIMMER_MASK`) and brighten them where the band passes; its
+`SHIMMER`), so `kid_shimmer` can find them in its palette (`KID_SHIMMER`, a mask a picture) and brighten them where the band passes; its
 area is repainted as the band moves, as WIGGLE does, and FREEZE stills it. Its sound is PHYS's HARP in a great hall (a long
 reverb, an echo and a slow release), its home the flower garden and its beat MARCH, for a proud strut. Its hats sit on its
 head, not on the top of its fan (`HAT_AT`).
+
+Then the dance squad, five originals for a dance party, each with a little move of its own (`kid_squad`, a few lines each
+and no extra pictures):
+
+| Friend | Looks | Sound, sky, beat | Its move |
+|---|---|---|---|
+| Wobble | A purple jelly blob with three springy antennae | ANALOG's SUB BASS with a wobble and a little drive, bubbles, DANCE | Jiggles after each note, then settles |
+| Disco Moth | A fuzzy moth whose wings are little mirror balls | PHASE's BELL, the night sky, DISCO | Its mirror tiles glint, as the Peacock's tail does (their own colours in `SHIMMER`) |
+| Boombox | A happy boombox, its speakers for eyes | A drum kit, every key a drum, driven harder than Scissors', confetti, HIP HOP | Thumps (wider, shorter) on each note and each beat |
+| Pom-Pom | A teal fluffball on big orange feet | FM6's PLUCK, each note sliding in, hearts, DANCE | Hops much higher (80 % more) |
+| Stretch | A coral noodle with a long, long neck | LOFI's WAVE LEAD, sliding from note to note, the rainbow, FUNK | Grows tall for a high key and short for a low one, and back as it's let go |
+
+Their levels are set like every friend's (the loudness test in `kid_test.mjs`), and the test checks each move.
 
 Each one uses one of Felucca's own factory sounds (listed in `firmware/src/kid.c`, `KID_SOUND`), with its
 level set so they all play at about the same loudness. Each also has a home sky and a favorite beat
@@ -319,7 +332,7 @@ installer and browser pages around them are still in English.
 - `installer-pin.txt`: a rollback switch for the public installer. A run number in it makes the site's installer offer that earlier
   run's firmware instead of the newest build (nothing is deleted; the browser version and the private installer stay on the newest, and
   the landing page says so while it is pinned). Empty it and push to follow the newest again.
-- `tools/gen_kid_art.py`: the 96 pictures (95 and a secret), drawn from shapes on a 48 x 48 grid and outlined
+- `tools/gen_kid_art.py`: the 101 pictures (100 and a secret), drawn from shapes on a 48 x 48 grid and outlined
   automatically. `python3 tools/gen_kid_art.py /tmp/kid_art.h --png /tmp/sheet.png` writes a contact
   sheet to look at. The build runs it (`tools/build.py` generate).
 - `firmware/src/kid.c`: everything else (sounds, knobs, buttons, the screen). It takes over the main
