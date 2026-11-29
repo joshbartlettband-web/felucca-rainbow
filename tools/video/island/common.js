@@ -60,11 +60,13 @@ export function plump(w, h, at, opt = {}) {
       q.push([xx, yy]);
     }
   }
-  const max = opt.max ?? 7, k = opt.k ?? 1.9, sets = {};
+  const max = opt.max ?? 7, k = opt.k ?? 1.9, sets = {}, halves = new Int8Array(w * h);
+  Object.defineProperty(sets, "half", { value: (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : halves[y * w + x]) });   // (how thick there)
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const c = at(x, y);
     if (!c) continue;
     const half = Math.min(max, Math.max(1, Math.round(Math.sqrt(dist[y * w + x]) * k)));
+    halves[y * w + x] = half;
     const which = opt.split ? opt.split(x, y) : 0;
     const m = sets[which] || (sets[which] = new Map());
     for (let z = -half; z < half; z++) m.set(`${x},${h - 1 - y},${z}`, colorOf(c));

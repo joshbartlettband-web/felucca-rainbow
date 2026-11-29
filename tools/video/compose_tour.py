@@ -1,7 +1,9 @@
 # The tour video's compositor: run in the folder record_tour.mjs wrote to (frames.rgb, audio.wav, captions.json).
+# (record_short.mjs and record_whatsnew.mjs write the same; record_whatsnew.mjs adds a film's frames at the start.)
 #   python3 compose_tour.py video OUT.mp4      the video (ffmpeg)
 #   python3 compose_tour.py still FRAME OUT.png  one frame, to check
-import json, pathlib, subprocess, sys
+#   python3 compose_tour.py still FRAME OUT.png TITLE SUB   the same with other words, for a poster
+import json, os, pathlib, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
 FONT = str(pathlib.Path(__file__).resolve().parents[2] / "assets" / "fonts" / "InterTight[wght].ttf")
 def font(size, w):
@@ -63,14 +65,25 @@ def keyboard(d, held, lit, glow):
 def fade(c, a, bg=BG):
     return tuple(int(bg[i] + (c[i] - bg[i]) * a) for i in range(3))
 
+FILM = meta.get("film")                       # (record_whatsnew.mjs: a film's frames first, in the screen's place)
+FN = FILM["frames"] if FILM else 0
+
 def frames(start=0, stop=None):
     raw = open("frames.rgb", "rb"); stop = stop or n
-    raw.seek(start * 240 * 240 * 3)
+    raw.seek(max(0, start - FN) * 240 * 240 * 3)
     for f in range(start, stop):
         t = f * 1000 / fps
         cur = max((c for c in caps if c[0] <= t), key=lambda c: c[0])
-        a = min(1.0, (t - cur[0]) / 250)
-        scr = Image.frombytes("RGB", (240, 240), raw.read(240 * 240 * 3)).resize((SS, SS), Image.NEAREST)
+        i0 = caps.index(cur)
+        while i0 > 0 and caps[i0 - 1][1:3] == cur[1:3]:        # (the same words again, with a ring: no new fade)
+            i0 -= 1
+        a = min(1.0, (t - caps[i0][0]) / 250)
+        if f < FN:
+            scr = Image.open(f"{FILM['dir']}/f{FILM['first'] + f:05d}.jpg").convert("RGB")
+            if scr.size != (SS, SS):
+                scr = scr.resize((SS, SS), Image.LANCZOS)
+        else:
+            scr = Image.frombytes("RGB", (240, 240), raw.read(240 * 240 * 3)).resize((SS, SS), Image.NEAREST)
         im = BASE.copy(); im.paste(scr, (SX, SY)); d = ImageDraw.Draw(im)
         title, sub = cur[1], cur[2]
         held, lit = KEYS[f]
@@ -94,6 +107,10 @@ def frames(start=0, stop=None):
                 d.text((W // 2, SY + SS // 2 + 20), "or put it on an FM-1, free", font=T2, fill=fade(SOFT, a, DARK), anchor="mm")
                 d.text((W // 2, SY + SS // 2 + 90), "joshbartlettband-web.github.io/felucca-rainbow", font=T3, fill=fade((255, 216, 46), a, DARK), anchor="mm")
         else:
+            if len(cur) > 3:                                  # a ring round something small on the screen
+                x0, y0, x1, y1 = cur[3]; s = SS / 240; pulse = 0.5 + 0.5 * abs(((t - cur[0]) / 600) % 2 - 1)
+                d.rounded_rectangle([SX + x0 * s - 10, SY + y0 * s - 10, SX + x1 * s + 10, SY + y1 * s + 10], radius=18,
+                                    outline=fade((255, 216, 46), min(1.0, (t - cur[0]) / 250) * (0.55 + 0.45 * pulse), DARK), width=7)
             d.text((W // 2, 104), title, font=fit(title, T1), fill=fade(INK, a), anchor="mm")
             d.text((W // 2, 168), sub, font=fit(sub, T2), fill=fade(SOFT, a), anchor="mm")
         yield im
@@ -101,11 +118,14 @@ def frames(start=0, stop=None):
 mode = sys.argv[1]
 if mode == "video":
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                           "-r", str(fps), "-i", "-", "-i", "audio.wav", "-c:v", "libx264", "-preset", "slow", "-crf", "20",
+                           "-r", str(fps), "-i", "-", "-i", "audio.wav", "-c:v", "libx264", "-preset", "slow", "-crf", os.environ.get("CRF", "20"),
                            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart",
                            sys.argv[2] if len(sys.argv) > 2 else "rainbow-mode.mp4"], stdin=subprocess.PIPE)
     for im in frames():
         ff.stdin.write(im.tobytes())
     ff.stdin.close(); ff.wait()
-elif mode == "still":
+elif mode == "still":                         # (a 4th and 5th argument: other words at the top, for a poster)
+    if len(sys.argv) > 5:
+        f0 = int(sys.argv[2]); caps = [[0, sys.argv[4], sys.argv[5]]]; n = f0 + 1
+        KEYS[f0] = [0, 0]
     next(frames(start=int(sys.argv[2]), stop=int(sys.argv[2]) + 1)).save(sys.argv[3])

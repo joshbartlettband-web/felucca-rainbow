@@ -79,11 +79,36 @@ School Bus's toms bump him down the tree, Toy Drum does the crack and the pops, 
 Rainbow's cloud pad plays softly underneath.
 
 `common.js` holds what the films share. The speech bubbles are laid out from the inside out: each note's head, stem,
-flag and letter, then the same padding on all four sides. All three films use them.
+flag and letter, then the same padding on all four sides. All the films use them.
 
 ```sh
 node audio.mjs ../../../build/emu/felucca.wasm honey.wav honey.mjs
 for k in 0 1 2 3; do PAGE=honey.html node render.mjs $((k*773)) $(( k<3 ? (k+1)*773 : 3090 )) frames_p 1920 1080 & done; wait
 ffmpeg -framerate 30 -i frames_p/f%05d.jpg -i honey.wav -c:v libx264 -crf 24 -preset slow -tune animation \
   -pix_fmt yuv420p -c:a aac -b:a 160k -shortest -movflags +faststart the-bear-and-the-balloon.mp4
+```
+
+## Dance Party
+
+A fourth episode, 58 seconds, to meet the dance squad (Rainbow mode's five newest friends). It's dusk on the island, and
+Ducky and Kitty have a dance floor of 28 tiles that light up in the colors of the notes:
+
+1. DANCE PARTY, a letter at a time, and Ducky's welcome.
+2. The squad arrives one by one, each with its own move, as on the toy. Wobble drops in and jiggles after every note.
+   The Disco Moth flutters in, its wings sparkle, and the disco ball comes down. Boombox lands on a hi-hat roll and
+   thumps on every hit. Pom-Pom bounces in and jumps on each note. Stretch rises out of the ground and gets taller for
+   high notes. Then all five jump together.
+3. Ducky's DANCE beat from the toy, 112 bpm. Each one takes a turn, then everyone plays the tune together while the
+   camera swings from side to side.
+4. DANCE SQUAD in letters, goodnight from Ducky and a giggle from Kitty.
+
+The friends blink and open their mouths when they sing, using the eyes and mouths `gen_kid_art.py` records for the toy.
+The opening (`INTRO` in `party.mjs`) is also the start of the what's-new video, drawn square with no band:
+`Q="&band=0&fade=0" PAGE=party.html node render.mjs 90 738 frames_sq 864 864` (see `tools/video/record_whatsnew.mjs`).
+
+```sh
+node audio.mjs ../../../build/emu/felucca.wasm party.wav party.mjs
+for k in 0 1 2 3; do PAGE=party.html node render.mjs $((k*435)) $(((k+1)*435)) frames_d 1920 1080 & done; wait
+ffmpeg -framerate 30 -i frames_d/f%05d.jpg -i party.wav -c:v libx264 -crf 24 -preset slow -tune animation \
+  -pix_fmt yuv420p -c:a aac -b:a 160k -shortest -movflags +faststart rainbow-island-dance-party.mp4
 ```
