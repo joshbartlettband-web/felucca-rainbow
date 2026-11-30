@@ -95,7 +95,7 @@ Ducky and Kitty have a dance floor of 28 tiles that light up in the colors of th
 
 1. DANCE PARTY, a letter at a time, and Ducky's welcome.
 2. The squad arrives one by one, each with its own move, as on the toy. Wobble drops in and jiggles after every note.
-   The Disco Moth flutters in, its wings sparkle, and the disco ball comes down. Boombox lands on a hi-hat roll and
+   The Queen Butterfly flutters in and waves her magic wand, and the disco ball comes down. Boombox lands on a hi-hat roll and
    thumps on every hit. Pom-Pom bounces in and jumps on each note. Stretch, a jack-in-the-box, pops up on its spring
    and gets taller for high notes. Then all five jump together.
 3. Ducky's DANCE beat from the toy, 112 bpm. Each one takes a turn, then everyone plays the tune together while the

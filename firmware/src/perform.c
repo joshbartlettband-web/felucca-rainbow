@@ -52,6 +52,8 @@ static volatile uint8_t perf_solo;    /* main: tracks soloed in the GLO layer (t
 static volatile uint8_t perf_kill;    /* main: every effect off (the menu, a dialog, UBOOT) */
 static volatile int8_t perf_k[4];     /* main: the knob macros, 0 = untouched: FILTER -100..100 (- LPF, + HPF),
                                        * CRUSH 0..100, THROW 0..100, DEPTH cut 0..100 (the buffer effects' level) */
+static volatile int8_t perf_klp;      /* main: Rainbow mode's RADIO, an LPF 0..100 beside FILTER's HPF (kid.c), 0 = none */
+static volatile uint8_t perf_ring;    /* main: Rainbow mode's ROBOT, a ring modulator at this many Hz (kid.c), 0 = none */
 static volatile uint32_t kb_layer;    /* ISR: the keys held that are the layer's, a bit per key */
 static volatile uint32_t perf_held;   /* ISR: the effects held (PF_*) */
 static volatile uint8_t perf_latch_on;   /* main: MENU > FX LATCH ON (#40): a key with FX toggles its effect */
@@ -97,6 +99,8 @@ static struct {
     uint32_t lt, ht;                   /* samples the LPF / HPF key has been held */
     int32_t cw, cc, chl, chr;          /* CRUSH share, amount, held sample */
     uint32_t cn;
+    int32_t rw;                        /* RING (Rainbow mode's ROBOT): its share, Q15 */
+    uint32_t rph;                      /* .. its sine's phase */
     int32_t td;                        /* THROW: the share of the dry mix sent, Q15 */
     int32_t mg[NTRK];                  /* mute gains, Q15 (32768 = open) */
 } pf = {.src = PF_N, .next = PF_N, .lc = PF_TOP, .mg = {32768, 32768, 32768, 32768}};
@@ -232,7 +236,7 @@ static __attribute__((noinline)) int perf_begin(uint32_t n)
     uint32_t held = perf_kill ? 0u : (perf_held | perf_latched | (perf_solo ? (~(uint32_t)perf_solo & 15u) << PF_M1 : 0u)) & perf_avail();
     uint32_t q, k, ph0, bnd;
     int32_t m;
-    if (!held && !pf.busy && !(perf_k[0] | perf_k[1] | perf_k[2])) {   /* idle: the clock only */
+    if (!held && !pf.busy && !(perf_k[0] | perf_k[1] | perf_k[2] | perf_klp | perf_ring)) {   /* idle: the clock only */
         pf.ph += n;
         pf.sync = 0;
         perf_act = 0;
@@ -269,6 +273,8 @@ static __attribute__((noinline)) int perf_begin(uint32_t n)
         }
         if (m < 0 && PF_TOP + m * (PF_TOP - PF_LOW) / 100 < lt)
             lt = PF_TOP + m * (PF_TOP - PF_LOW) / 100;
+        if (perf_klp > 0 && PF_TOP - perf_klp * (PF_TOP - PF_LOW) / 100 < lt)
+            lt = PF_TOP - perf_klp * (PF_TOP - PF_LOW) / 100;
         if (pf.ht) {
             t = pf.ht < bar ? pf.ht : bar;
             ht = (int32_t)((uint32_t)(PF_TOP - PF_LOW) / 64u * (t * 64u / bar));
@@ -584,9 +590,18 @@ static __attribute__((noinline)) void perf_block(int32_t *bl, int32_t *br, uint3
                 r = pf_mix(r, pf.chr, pf.cw);
             }
         }
+        {   /* RING: the sound times a low sine, a robot's voice (Rainbow mode's ROBOT; x 1.4: the level it had) */
+            pf.rw += clamp((perf_ring ? 32768 : 0) - pf.rw, -SL_SLOPE, SL_SLOPE);
+            if (pf.rw) {
+                int32_t s = osc_sine(pf.rph);
+                pf.rph += (uint32_t)perf_ring * 97391u;   /* (2^32 / 44100 a Hz) */
+                l = pf_mix(l, (int32_t)(((int64_t)l * s * 46341) >> 30), pf.rw);
+                r = pf_mix(r, (int32_t)(((int64_t)r * s * 46341) >> 30), pf.rw);
+            }
+        }
         bl[i] = l;
         br[i] = r;
     }
     pf.busy = pf.act || pf.mode != BM_NONE || pf.w || pf.la || pf.ha || pf.cw || pf.td || pf.mute || perf_k[0] ||
-              perf_k[1] || perf_k[2];
+              perf_k[1] || perf_k[2] || perf_klp || pf.rw || perf_ring;
 }

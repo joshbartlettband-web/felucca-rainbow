@@ -16,19 +16,19 @@ export const CAST = {
   DUCKY:      { fr: 0,  pos: [-8.4, 0, -0.6], name: "DUCKY" },
   KITTY:      { fr: 16, pos: [8.4, 0, -0.6], name: "KITTY" },
   WOBBLE:     { fr: 95, pos: [-5.0, 0.24, 2.0], name: "WOBBLE" },
-  DISCO_MOTH: { fr: 96, pos: [-2.5, 1.3, 3.0], name: "DISCO MOTH", hover: true },
+  QUEEN_BUTTERFLY: { fr: 96, pos: [-2.5, 1.3, 3.0], name: "QUEEN BUTTERFLY", hover: true },
   BOOMBOX:    { fr: 97, pos: [0, 0.24, 3.6], name: "BOOMBOX", drums: true },
   POM_POM:    { fr: 98, pos: [2.5, 0.24, 3.0], name: "POM-POM" },
   STRETCH:    { fr: 99, pos: [5.0, 0.24, 2.0], name: "STRETCH" },
 };
-export const SQUAD = ["WOBBLE", "DISCO_MOTH", "BOOMBOX", "POM_POM", "STRETCH"];
+export const SQUAD = ["WOBBLE", "QUEEN_BUTTERFLY", "BOOMBOX", "POM_POM", "STRETCH"];
 
 // how each arrives
 export const ENTER = {
   DUCKY:      { t: 0, kind: "there" },
   KITTY:      { t: 0, kind: "there" },
   WOBBLE:     { t: 5.0, kind: "drop", from: [-5.0, 12, 2.0] },
-  DISCO_MOTH: { t: 8.2, kind: "flutter", from: [-14, 9, -4] },
+  QUEEN_BUTTERFLY: { t: 8.2, kind: "flutter", from: [-14, 9, -4] },
   BOOMBOX:    { t: 12.6, kind: "drop", from: [0, 14, 3.6] },
   POM_POM:    { t: 16.4, kind: "bounce", from: [13, 0, 6] },
   STRETCH:    { t: 20.2, kind: "pop" },                          // (a jack-in-the-box: up on its spring from nothing)
@@ -63,21 +63,21 @@ line(3.7, "DUCKY", [[0, "G4", 0.18], [0.24, "G4", 0.18], [0.5, "C5", 0.6]], { ta
 // ---- 1. The dance squad arrives, one by one, each with its move
 export const INTRO = { t0: 3.0, t1: 24.6 };                     // (the what's-new demo's opening)
 line(5.8, "WOBBLE", [[0, "C4", 0.2], [0.26, "C4", 0.2], [0.52, "G3", 0.2], [0.78, "C4", 0.5]], { tag: "intro" });
-line(9.7, "DISCO_MOTH", even(["E5", "G5", "E5", "C5", "G5"], 0.18, 0.3), { tag: "intro" });
+line(9.7, "QUEEN_BUTTERFLY", even(["E5", "G5", "E5", "C5", "G5"], 0.18, 0.3), { tag: "intro" });
 line(13.4, "BOOMBOX", [[0, "C4", 0.15], [0.27, "F#4", 0.1], [0.54, "D4", 0.15], [0.81, "F#4", 0.1], [1.08, "C4", 0.15], [1.22, "C4", 0.15], [1.35, "D4", 0.2]], { tag: "intro" });
 line(17.3, "POM_POM", even(["C5", "E5", "G5", "E5", "C5"], 0.36, 0.3), { tag: "intro" });
 line(21.0, "STRETCH", [[0, "G4", 0.4], [0.5, "C5", 0.4], [1.0, "G5", 0.7], [1.9, "F3", 0.8]], { tag: "intro" });
 export const SQUAD_AT = 23.9;                                    // all five together: a jump, and their name
-// the arrivals have a sound too: Wobble whistles as it falls, the Moth twinkles in and brings the disco ball down,
+// the arrivals have a sound too: Wobble whistles as it falls, the Queen Butterfly twinkles in and waves the disco ball down,
 // Boombox drops in on a hi-hat roll, Pom-Pom boings, Stretch pops up on its spring; and a "hey!" from all five as they jump
 line(5.05, "WOBBLE", even(["G4", "E4", "C4"], 0.2, 0.16), { tag: "enter", bubble: false });
-line(8.3, "DISCO_MOTH", even(["G5", "E5", "G5", "E5", "C5", "E5", "G5"], 0.14, 0.1), { tag: "enter", bubble: false });
-line(11.1, "DISCO_MOTH", even(["G5", "E5", "C5", "G4"], 0.2, 0.3), { tag: "intro" });
+line(8.3, "QUEEN_BUTTERFLY", even(["G5", "E5", "G5", "E5", "C5", "E5", "G5"], 0.14, 0.1), { tag: "enter", bubble: false });
+line(11.1, "QUEEN_BUTTERFLY", even(["G5", "E5", "C5", "G4"], 0.2, 0.3), { tag: "intro" });
 line(12.65, "BOOMBOX", even(["F#4", "F#4", "F#4", "F#4", "C4"], 0.16, 0.1), { tag: "enter" });
 line(15.3, "BOOMBOX", [[0, "C4", 0.15], [0.18, "D4", 0.15], [0.36, "D4", 0.15], [0.54, "C4", 0.15], [0.72, "F#4", 0.3]], { tag: "intro" });
 line(16.8, "POM_POM", [[0, "G4", 0.12]], { tag: "enter", bubble: false });
 line(20.25, "STRETCH", even(["C4", "E4", "G4"], 0.14, 0.12), { tag: "enter", bubble: false });
-for (const [who, n] of [["WOBBLE", "C4"], ["DISCO_MOTH", "G5"], ["BOOMBOX", "C4"], ["POM_POM", "E5"], ["STRETCH", "C5"]])
+for (const [who, n] of [["WOBBLE", "C4"], ["QUEEN_BUTTERFLY", "G5"], ["BOOMBOX", "C4"], ["POM_POM", "E5"], ["STRETCH", "C5"]])
   line(SQUAD_AT, who, [[0, n, 0.35]], { tag: "hey", bubble: false });
 
 // ---- 2. The party: everyone takes a turn on the DANCE beat (all original tunes, in C)
@@ -85,7 +85,7 @@ for (const [who, n] of [["WOBBLE", "C4"], ["DISCO_MOTH", "G5"], ["BOOMBOX", "C4"
   const at = (bar) => beatAt(bar * 4);
   line(at(2), "WOBBLE", tune([["C4", .5], ["C4", .5], ["G3", .5], ["C4", .5], ["E4", 1], ["C4", 1],
     ["F4", .5], ["E4", .5], ["D4", .5], ["C4", .5], ["G3", 2]], SPB), { tag: "solo" });
-  line(at(4), "DISCO_MOTH", tune([["E5", .5], ["G5", .5], ["C5", .5], ["E5", .5], ["D5", .5], ["G5", .5], ["B4", .5], ["D5", .5],
+  line(at(4), "QUEEN_BUTTERFLY", tune([["E5", .5], ["G5", .5], ["C5", .5], ["E5", .5], ["D5", .5], ["G5", .5], ["B4", .5], ["D5", .5],
     ["C5", .5], ["E5", .5], ["A4", .5], ["C5", .5], ["G4", 2]], SPB), { tag: "solo" });
   line(at(6), "POM_POM", tune([["C5", .5], ["G4", .5], ["C5", .5], ["E5", .5], ["D5", 1], ["C5", 1]], SPB), { tag: "solo" });
   line(at(7), "STRETCH", tune([["C4", 1], ["G4", 1], ["C5", 1], ["G5", 1]], SPB), { tag: "solo" });
@@ -97,7 +97,7 @@ for (const [who, n] of [["WOBBLE", "C4"], ["DISCO_MOTH", "G5"], ["BOOMBOX", "C4"
   const mel = [["E5", .5], ["D5", .5], ["C5", .5], ["D5", .5], ["E5", 1], ["G5", 1], ["E5", .5], ["D5", .5], ["C5", .5], ["A4", .5],
     ["G4", 1], ["C5", 1], ["C5", 3]];
   line(at(10), "DUCKY", tune(mel, SPB), { tag: "all" });
-  line(at(10), "DISCO_MOTH", tune(mel, SPB), { tag: "all", bubble: false });
+  line(at(10), "QUEEN_BUTTERFLY", tune(mel, SPB), { tag: "all", bubble: false });
   line(at(10), "POM_POM", tune(mel, SPB), { tag: "all", bubble: false });
   line(at(10), "WOBBLE", tune([["C4", 2], ["E4", 2], ["F4", 2], ["G3", 2], ["C4", 3]], SPB), { tag: "all", bubble: false });
   line(at(12), "STRETCH", [[0, "G5", 1.4]], { tag: "end", bubble: false });
@@ -116,7 +116,7 @@ export const LINES = lines.sort((a, b) => a.t - b.t);
 // the words in the toy's band
 const G = ["#60c85a", "#389c42"], P = ["#966ee6", "#7854c8"];
 export const BANDS = [
-  [3.6, 1.6, "DUCKY", G], [5.4, 3.2, "WOBBLE", G], [9.2, 3.2, "DISCO MOTH", G], [13.0, 3.2, "BOOMBOX", G],
+  [3.6, 1.6, "DUCKY", G], [5.4, 3.2, "WOBBLE", G], [9.2, 3.2, "QUEEN BUTTERFLY", G], [13.0, 3.2, "BOOMBOX", G],
   [16.8, 3.2, "POM-POM", G], [20.6, 3.2, "STRETCH", G], [SQUAD_AT, 1.6, "THE DANCE SQUAD", P], [PARTY.t0 - 0.2, 2.2, "DANCE", P],
 ].map(([t, len, text, col]) => ({ t, len, text, col }));
 

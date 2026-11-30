@@ -13,6 +13,7 @@ KID_NAME in the environment (a GitHub secret in the workflow) is the name the po
 spaces and at most 10 letters are kept, "!" is added. Without it the hello is a plain HI!, so the name is never
 in the source.
 """
+import math
 import os
 import re
 import sys
@@ -36,12 +37,12 @@ C = dict(
     # across them; a little apart from teal, green and gold so they are never merged with those
     pk_teal=(20, 186, 176), pk_green=(48, 172, 84), pk_gold=(248, 196, 40),
     coral=(255, 122, 98), dcoral=(220, 82, 70),
-    # the Disco Moth's mirror tiles: its own colours too, for the same glint
+    # sparkle colours, for the same glint (mb_b: the Queen Butterfly's sparkles)
     mb_a=(196, 214, 255), mb_b=(240, 236, 255), mb_c=(150, 168, 222),
 )
 GLOW = {"FIREFLY": ("yellow", "gold"), "NIGHT LIGHT": ("mint", "dmint")}   # (kid.c: these glow brighter and back, slowly)
 SHIMMER = ("pk_teal", "pk_green", "pk_gold", "mb_a", "mb_b", "mb_c")   # (kid.c: a band of light runs across these: the
-                                                  # peacock's tail, the moth's mirror-ball wings)
+                                                  # peacock's tail; the Queen Butterfly's sparkles, crown and wand)
 
 
 class Pic:
@@ -2067,27 +2068,28 @@ def wobble():                                                    # a purple jell
     return p.done()
 
 
-def discomoth():                                                 # a fuzzy moth, its wings little mirror balls
+def queenbutterfly():                                            # a butterfly queen: a crown, a magic wand, sparkling wings
     p = Pic()
-    glint = ("hpink", "yellow", "mint", "lblue")
-    for cx, cy, r in ((13, 16, 10), (35, 16, 10), (14, 35, 8), (34, 35, 8)):   # four wing lobes of mirror tiles
-        p.ell(cx, cy, r, r, "mb_c")
-        for y in range(cy - r, cy + r + 1, 3):
-            for x in range(cx - r, cx + r + 1, 3):
-                if (x - cx) ** 2 + (y - cy) ** 2 <= (r - 1) ** 2:
-                    k = (x * 7 + y * 13) % 11
-                    p.rect(x, y, x + 1, y + 1, glint[k % 4] if k == 0 else "mb_a" if (x + y) % 2 else "mb_b")
-    p.ball(24, 27, 7, 14, "lpurple", "purple")                   # the fuzzy body
-    for y in (20, 26, 32, 38):
-        p.rect(19, y, 29, y, "purple")
-    p.ball(24, 12, 8, 7, "lpurple", "purple")                    # head
-    p.line([(20, 7), (14, 1)], "dpurple"); p.line([(28, 7), (34, 1)], "dpurple")   # feathery antennae
-    for x, y in ((15, 3), (17, 5), (33, 3), (31, 5)):
-        p.px(x - 1, y, "dpurple"); p.px(x + 1, y - 1, "dpurple")
-    p.eye(20, 12, 3); p.eye(28, 12, 3)
-    p.smile(24, 17, 2)
+    p.ell(13, 19, 10, 10, "blue"); p.ell(35, 19, 10, 10, "blue")      # the upper wings
+    p.ell(13, 19, 7, 6, "lblue"); p.ell(35, 19, 7, 6, "lblue")
+    p.ell(14, 35, 9, 8, "teal"); p.ell(34, 35, 9, 8, "teal")          # the lower wings
+    p.ell(14, 35, 5, 4, "mint"); p.ell(34, 35, 5, 4, "mint")
+    for x, y in ((7, 16), (10, 25), (17, 13), (41, 17), (38, 25), (31, 13), (10, 38), (38, 38), (18, 41), (30, 41)):
+        p.ell(x, y, 1, 1, "mb_b")                                     # sparkles (kid.c: a light runs across them)
+    p.ell(24, 31, 3, 11, "dpurple")                                   # the body
+    p.ball(24, 15, 7, 6, "lpurple", "purple")                         # the head
+    p.poly([(17, 9), (17, 3), (20, 6), (24, 1), (28, 6), (31, 3), (31, 9)], "pk_gold")   # the crown, a red jewel
+    p.ell(24, 6, 1, 1, "red")
+    p.line([(30, 33), (39, 16)], "silver", 2)                         # the magic wand, a star on it
+    pts = []
+    for i in range(10):
+        a, r = -math.pi / 2 + i * math.pi / 5, 5 if i % 2 == 0 else 2.25
+        pts.append((40 + r * math.cos(a), 12 + r * math.sin(a)))
+    p.poly(pts, "pk_gold")
+    p.eye(21, 15, 2); p.eye(27, 15, 2)
+    p.smile(24, 18, 2)
+    p.cheek(18, 17); p.cheek(30, 17)
     return p.done()
-
 
 def boombox():                                                   # a happy boombox, its speakers for eyes
     p = Pic()
@@ -2271,7 +2273,7 @@ FRIENDS = [
     ("HELICOPTER", helicopter),
     ("PEACOCK", peacock),                                         # (a request: shimmer and grandeur)
     ("WOBBLE", wobble),                                           # the dance squad: five originals for a dance party
-    ("DISCO MOTH", discomoth),
+    ("QUEEN BUTTERFLY", queenbutterfly),
     ("BOOMBOX", boombox),
     ("POM-POM", pompom),
     ("STRETCH", stretch),

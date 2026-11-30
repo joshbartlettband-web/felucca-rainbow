@@ -8,9 +8,9 @@ import fs from "fs";
 import path from "path";
 import * as S from "./island/party.mjs";
 const [build, out, filmDir, filmWav] = process.argv.slice(2);
-const B = { HOME: 6, SAVE: 7, SEQ: 9, PLAY: 10 }, EN = { SELECT: 0, ALGO: 1, PRESETS: 2 };
+const B = { SCL: 1, LFO: 3, EDIT: 4, HOME: 6, SAVE: 7, SEQ: 9, PLAY: 10 }, EN = { SELECT: 0, ALGO: 1, PRESETS: 2 };
 const K = { F3: 0, G3: 2, A3: 4, B3: 6, C: 7, D: 9, E: 11, Fs: 13, F: 12, G: 14, A: 16, B: 18, C2: 19, D2: 21, E2: 23, G2: 26 };
-const FR = { KITTY: 16, PEACOCK: 94, WOBBLE: 95, DISCO_MOTH: 96, BOOMBOX: 97, POM_POM: 98, STRETCH: 99 };
+const FR = { KITTY: 16, PEACOCK: 94, WOBBLE: 95, QUEEN_BUTTERFLY: 96, BOOMBOX: 97, POM_POM: 98, STRETCH: 99 };
 const FPS = 30, SPF = 1470;
 const raw = fs.openSync(`${out}/frames.rgb`, "w"), pcm = [], keys = [], cap = [];
 let T = 0;
@@ -31,7 +31,7 @@ for (let f = 0; f < FN; f++) if (!fs.existsSync(`${film.dir}/f${String(F0 + f).p
   const at = (t) => (t - S.INTRO.t0) * 1000;
   cap.push([0, "Meet the dance squad", "five new friends, and a short film about them"]);
   cap.push([at(5.4), "Wobble", "a deep bass, and a wobble after every note"]);
-  cap.push([at(9.2), "Disco Moth", "bells, and wings that sparkle"]);
+  cap.push([at(9.2), "Queen Butterfly", "bells, and a magic wand"]);
   cap.push([at(13.0), "Boombox", "a whole drum kit on the keys"]);
   cap.push([at(16.8), "Pom-Pom", "a plucky sound with a bounce"]);
   cap.push([at(20.6), "Stretch", "a swoopy lead. The higher the note, the taller"]);
@@ -103,25 +103,36 @@ async function part(wasm, len, script, pre = 2600) {   // (pre: ms played before
 }
 
 let t = 0;
-await part(`${build}/emu/felucca.wasm`, 37100, (a) => {
+await part(`${build}/emu/felucca.wasm`, 41900, (a) => {
   // the dance squad on the toy, each with its move
   a.C(t, "Now on the toy", "the dance squad makes 100 friends");
-  const squad = [[FR.WOBBLE, [K.C, K.C, K.G3, K.C]], [FR.DISCO_MOTH, [K.E2, K.G2, K.E2, K.C2]], [FR.BOOMBOX, [K.C, K.Fs, K.D, K.Fs]],
+  const squad = [[FR.WOBBLE, [K.C, K.C, K.G3, K.C]], [FR.QUEEN_BUTTERFLY, [K.E2, K.G2, K.E2, K.C2]], [FR.BOOMBOX, [K.C, K.Fs, K.D, K.Fs]],
                  [FR.POM_POM, [K.C2, K.E2, K.G2, K.E2]], [FR.STRETCH, [K.C, K.G, K.C2, K.G2]]];
-  squad.forEach(([f, ks], i) => { a.friend(t + i * 1500, f); a.tune(t + i * 1500 + 250, ks, 280); });
-  t += 7500;
+  squad.forEach(([f, ks], i) => { a.friend(t + i * 1350, f); a.tune(t + i * 1350 + 200, ks, 260); });
+  t += 6750;
   // blinks, and mouths that sing
   a.friend(t, FR.KITTY);
   a.C(t, "Friends blink and sing", "their mouths open on every note");
   a.tune(t + 500, [K.C, K.E, K.G, K.E, K.C2, null, K.G, K.E, K.C], 300);
   t += 3800;
+  // the effects: two a button, the friend's sound only (the beat plays on as it was)
+  a.friend(t, FR.QUEEN_BUTTERFLY);
+  a.C(t, "Twelve effects", "two on each button. Only the friend's sound changes");
+  a.tap(t + 150, B.PLAY);
+  a.tap(t + 500, B.SCL); a.tap(t + 700, B.SCL);                        // CAVE
+  a.tune(t + 700, [K.C, K.E, K.G, K.E, K.C2, K.G, K.E, K.G, K.C2, K.E2, K.C2, K.G, K.E, K.G, K.C2, K.E2, K.G2, K.E2], 300);
+  a.tap(t + 2300, B.EDIT); a.tap(t + 2500, B.EDIT);                    // ROBOT
+  a.tap(t + 4100, B.LFO); a.tap(t + 4300, B.LFO);                      // MAGIC
+  a.tap(t + 6050, B.LFO);                                              // (off)
+  a.tap(t + 6200, B.PLAY);
+  t += 6600;
   // the Peacock
   a.friend(t, FR.PEACOCK);
   a.C(t, "A Peacock that shimmers", "u/Quaglek's daughter's idea");
-  a.tune(t + 400, [K.G, K.C2, K.E2, null, K.D2, K.C2], 330);
-  t += 3300;
+  a.tune(t + 400, [K.G, K.C2, K.E2, null, K.D2, K.C2], 300);
+  t += 3000;
   // KEY: for grown-ups, HOME held, then SELECT
-  a.friend(t, FR.DISCO_MOTH);
+  a.friend(t, FR.STRETCH);
   a.C(t, "Play in any key", "for grown-ups: hold HOME, then turn SELECT");
   a.tune(t + 200, [K.C, K.E, K.G, K.C2], 230);
   a.at(t + 1100, () => a.ex.web_buttons(1 << B.HOME));
@@ -140,8 +151,8 @@ await part(`${build}/emu/felucca.wasm`, 37100, (a) => {
   a.friend(t, FR.STRETCH);
   a.turn(t + 150, EN.ALGO, 1);
   a.C(t, "CHORDS plays the whole chord", "on every friend now, thanks to @eyeball226 on YouTube");
-  a.chord(t + 1100, 700); a.chord(t + 2100, 700); a.chord(t + 3100, 900);
-  t += 4600;
+  a.chord(t + 1100, 700); a.chord(t + 2100, 700); a.chord(t + 3100, 800);
+  t += 4300;
   // the battery, only when it's low
   a.turn(t, EN.ALGO, -6, 40);
   a.friend(t + 300, FR.WOBBLE);
@@ -150,8 +161,8 @@ await part(`${build}/emu/felucca.wasm`, 37100, (a) => {
   a.tune(t + 500, [K.C, K.G3, K.C], 280);
   a.at(t + 900, () => a.ex.web_batt(540));
   a.at(t + 2000, () => a.ex.web_batt(500));
-  a.tune(t + 2300, [K.G3, K.C, K.E, K.C], 280);
-  t += 3800;
+  a.tune(t + 2300, [K.G3, K.C, K.E, K.C], 260);
+  t += 3500;
   a.at(t, () => a.ex.web_batt(620));
   // the end card
   a.C(t, "What should we add next?", "__END__");

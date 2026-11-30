@@ -19,13 +19,13 @@ at the next power-on.
 | KNOB 2 | Day to night. The sky darkens, the sun sets, the moon comes out, and the sound gets softer and darker. |
 | KNOB 3 | Echo. The sound repeats, and copies of the friend follow it around. |
 | KNOB 4 | Wiggle. The sound wobbles (vibrato) and so does the friend. |
-| FX | Tap: HICCUP. The sound stutters and the friend shakes. |
-| SCL | Tap: BACKWARDS. The sound plays in reverse and the friend turns round. |
-| ENV | Tap: SLEEPY. The sound winds down like a record player each time a note is played, and the friend droops and dozes. It wakes up by itself after 3 seconds. |
-| LFO | Tap: SQUEAKY. Everything an octave up, and the friend shrinks. |
-| EDIT | Tap: GIANT. Everything an octave down, and the friend grows. |
-| GLO | Tap: FREEZE. The sound freezes in place and the friend turns to ice. |
-| | The top row's effects turn on with a tap and off with another (one at a time; the lit button shows which). HICCUP, BACKWARDS, SLEEPY and FREEZE start again on every new note, so a key pressed after the tap always sounds. |
+| FX | Tap: HICCUP. The sound stutters and the friend shakes. Tap again: BUZZ, a faster stutter, and a faster shake. |
+| SCL | Tap: BACKWARDS. The sound plays in reverse and the friend turns round. Tap again: CAVE. The sound echoes as in a big cave, the sky goes dark and copies of the friend follow it. |
+| ENV | Tap: SLEEPY. The sound winds down like a record player each time a note is played, and the friend droops and dozes. Tap again: UNDERWATER. The sound is muffled and bubbles, the sky turns sea blue and the friend sways. |
+| LFO | Tap: SQUEAKY. The friend an octave up, and it shrinks. Tap again: MAGIC. A shimmer that climbs an octave each time round, and the friend's colours turn to a moving rainbow. |
+| EDIT | Tap: GIANT. The friend an octave down, and it grows. Tap again: ROBOT. A robot's voice (a ring modulator at 60 Hz, a little crushed), and the friend goes steel grey and steps stiffly. |
+| GLO | Tap: FREEZE. The sound freezes in place and the friend turns to ice. Tap again: RADIO. Only the middle of the sound, as from a little old radio, and the friend in old photo browns. |
+| | Two effects a button: a tap turns on its first (the button lit), the next tap its second (the button blinking), the next tap turns it off. One at a time: a tap on another button switches to that one's first. They change the friend's sound only: the beat plays on as it was. An effect stays on until it's tapped off or the FM-1 is switched off. HICCUP, BUZZ, BACKWARDS, SLEEPY and FREEZE start again on every new note of the friend's (a key, GUESS, COPY ME, WRITE's song), so a key pressed after the tap always sounds; HICCUP, BUZZ and BACKWARDS stop a quarter second after the friend goes quiet, and FREEZE holds what it caught. |
 | PLAY | Starts and stops the beat: drums and a bass line that is always in key, so anything played fits. The friend dances. |
 | SEQ | The next beat (21): DANCE, MARCH, SPOOKY, ROCK, DISCO, HIP HOP, TRAIN, SAMBA, REGGAE, LULLABY, HOEDOWN, LOFI, ACID, POLKA, BOSSA, FUNK, SKA, TRAP, SALSA, SHUFFLE, BREAK (Felucca's own drum loop, played back as it was made, at 120 BPM). |
 | ARP | Sparkle: a held key plays up and down by itself. In ACCORDION it has three settings, one a press: SPARKLE TUNE (the white keys sparkle while the black keys' chords hold steady), SPARKLE ALL (the chords sparkle too) and off. |
@@ -151,7 +151,7 @@ it while they show), and waits for the first battery reading (`kid.c` `kid_batt_
 ## Which release this is
 
 Hold **HOME for 1 second** and, before VOLUME, the band shows the release for a moment and a half: its friend's
-picture, its number big and the friend's name under it (4, DISCO MOTH). Press OCT- or OCT+ (or any other grown-ups'
+picture, its number big and the friend's name under it (5, ELEPHANT). Press OCT- or OCT+ (or any other grown-ups'
 control) and it goes at once. The list of releases, their friends and what came in each is in
 [RELEASES.md](RELEASES.md), and on the website's What's new page. The build reads the newest one
 (`tools/releases.py header`: `RAINBOW_RELEASE`, `RAINBOW_FRIEND`), and the full Felucca's ABOUT shows it too
@@ -283,7 +283,7 @@ and no extra pictures):
 | Friend | Looks | Sound, sky, beat | Its move |
 |---|---|---|---|
 | Wobble | A purple jelly blob with three springy antennae | ANALOG's SUB BASS with a wobble and a little drive, bubbles, DANCE | Jiggles after each note, then settles |
-| Disco Moth | A fuzzy moth whose wings are little mirror balls | PHASE's BELL, the night sky, DISCO | Its mirror tiles glint, as the Peacock's tail does (their own colours in `SHIMMER`) |
+| Queen Butterfly | A butterfly queen with blue and teal wings, a gold crown and a magic wand with a star (the Disco Moth until 5, at a young fan's request) | PHASE's BELL, the night sky, DISCO | Its sparkles, crown and star glint, as the Peacock's tail does (their colours in `SHIMMER`) |
 | Boombox | A happy boombox, its speakers for eyes | A drum kit, every key a drum, driven harder than Scissors', confetti, HIP HOP | Thumps (wider, shorter) on each note and each beat |
 | Pom-Pom | A teal fluffball on big orange feet | FM6's PLUCK, each note sliding in, hearts, DANCE | Hops much higher (80 % more) |
 | Stretch | A jack-in-the-box on a spring, in a jester's hat with a bell on each point | LOFI's WAVE LEAD, sliding from note to note, the rainbow, FUNK | Springs up tall for a high key and squashes into its box for a low one, and back as it's let go |
@@ -297,7 +297,7 @@ And the little moves everyone else has (`kid_moves`, `kid_face_px`), with no pic
   and the toy draws an eyelid in that colour with a dark line across. 75 pictures blink.
 - **Singing.** While a friend's sound plays, its smile opens (wider as each note starts), with a pink tongue: `smile()`'s
   place, `KID_MOUTH`. 52 pictures sing. A drum friend's mouth stays shut (its keys are drums).
-- **Wings and hovering.** The Butterfly, the Disco Moth and the Bat flap their wings; the Bee, the Firefly and the Ghost
+- **Wings and hovering.** The Butterfly, the Queen Butterfly and the Bat flap their wings; the Bee, the Firefly and the Ghost
   hover; the Jellyfish pulses; the Snail inches along.
 - **Glow.** The Firefly's light and the Night Light's egg glow brighter and back (`KID_GLOW`).
 

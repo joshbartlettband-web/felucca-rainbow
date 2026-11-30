@@ -1,5 +1,5 @@
 // Rainbow Island: Dance Party. The island at dusk with a dance floor that lights up in the notes' colours, a disco ball,
-// coloured party lights, and the dance squad's own moves (Wobble jiggles, the Disco Moth flutters and sparkles, Boombox
+// coloured party lights, and the dance squad's own moves (Wobble jiggles, the Queen Butterfly flutters and sparkles, Boombox
 // thumps, Pom-Pom bounces, Stretch stretches); everyone blinks and sings with an open mouth, as on the toy.
 // renderAt(t) draws the frame at time t from party.mjs alone. ?w=&h= sets the size (the demo's opening is square).
 import * as THREE from "three";
@@ -319,7 +319,8 @@ const confetti = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.16, 0.03)
 confetti.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 for (let i = 0; i < CONF_N; i++) confetti.setColorAt(i, colorOf(RAINBOW[i % 7]));
 scene.add(confetti);
-const BURSTS = [{ t: S.SQUAD_AT, at: [0, 3, 3], n: 140, seed: 1 }, { t: S.BIGEND, at: [0, 3, 2], n: 220, seed: 2 }];
+const BURSTS = [{ t: S.SQUAD_AT, at: [0, 3, 3], n: 140, seed: 1 }, { t: S.BIGEND, at: [0, 3, 2], n: 220, seed: 2 },
+  { t: S.ENTER.QUEEN_BUTTERFLY.t + 0.8, at: [-1.5, 3.6, 3.1], n: 60, seed: 3, k: 0.3 }];   // (the Queen's wand: a little sparkle)
 const bubbles = bubbleSystem(scene, { midi: S.midi, lineEnd });
 const hud = new THREE.Scene(), hudCam = new THREE.OrthographicCamera(0, W, H, 0, -1, 1);
 const fadeMat = new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0 });
@@ -371,7 +372,7 @@ function pose(key, t) {
     const n = lastNote(key, t), a = n ? t - n.t : 9;
     const j = Math.sin(a * 26) * Math.exp(-a * 3.2) * 0.16;
     sx *= 1 + j; sy *= 1 - j; rotZ += j * 0.6;
-  } else if (key === "DISCO_MOTH") {                                // flutters, hovering
+  } else if (key === "QUEEN_BUTTERFLY") {                                // flutters, hovering
     sx *= 1 - 0.16 * Math.abs(Math.sin(t * 13));
     pos.y += Math.sin(t * 2.6) * 0.25;
   } else if (key === "BOOMBOX") {                                   // thumps on each hit, and on each beat of the party
@@ -466,8 +467,8 @@ window.renderAt = (t) => {
     }
     tiles.instanceColor.needsUpdate = true;
   }
-  // the disco ball turns from the moth's arrival; its spots of light sweep the island
-  const disco = ease(S.ENTER.DISCO_MOTH.t + 0.8, S.ENTER.DISCO_MOTH.t + 1.8, t);
+  // the disco ball comes down when the Queen Butterfly waves her wand; its spots of light sweep the island
+  const disco = ease(S.ENTER.QUEEN_BUTTERFLY.t + 0.8, S.ENTER.QUEEN_BUTTERFLY.t + 1.8, t);
   ball.rotation.y = t * 0.8;
   ball.position.y = lerp(16, 9.2, smooth(disco));
   spots.forEach((s, i) => {
@@ -536,10 +537,10 @@ window.renderAt = (t) => {
   for (const bst of BURSTS) {
     const age = t - bst.t;
     if (age < 0 || age > 4) continue;
-    const R = rng(bst.seed);
+    const R = rng(bst.seed), k = bst.k || 1;
     for (let i = 0; i < bst.n && ci < CONF_N; i++, ci++) {
-      const a = R() * Math.PI * 2, up = 7 + R() * 7, out = 2 + R() * 6, spin = R() * 10, drag = (1 - Math.exp(-age * 1.2)) / 1.2;
-      tmpV.set(bst.at[0] + Math.cos(a) * out * drag, bst.at[1] + up * drag - 1.1 * age * age - Math.max(0, age - 1) * 0.6, bst.at[2] + Math.sin(a) * out * drag);
+      const a = R() * Math.PI * 2, up = (7 + R() * 7) * k, out = (2 + R() * 6) * k, spin = R() * 10, drag = (1 - Math.exp(-age * 1.2)) / 1.2;
+      tmpV.set(bst.at[0] + Math.cos(a) * out * drag, bst.at[1] + up * drag - (1.1 * age * age + Math.max(0, age - 1) * 0.6) * k, bst.at[2] + Math.sin(a) * out * drag);
       tmpE.set(spin * age, spin * age * 0.7, age * 3 + i); tmpQ.setFromEuler(tmpE);
       tmpS.setScalar(age > 3.4 ? 1 - (age - 3.4) / 0.6 : 1);
       tmpM.compose(tmpV, tmpQ, tmpS);
@@ -549,7 +550,8 @@ window.renderAt = (t) => {
   confetti.count = ci;
   confetti.instanceMatrix.needsUpdate = true;
   // speech bubbles
-  const active = S.LINES.filter((l) => l.bubble && l.tag !== "title" && friends[l.who].root.visible && t >= l.t - 0.1 && t < lineEnd(l) + 1.0);
+  const active = S.LINES.filter((l) => l.bubble && l.tag !== "title" && friends[l.who].root.visible && t >= l.t - 0.1 && t < lineEnd(l) + 1.0)
+    .filter((l, i, a) => !a.some((m) => m !== l && m.who === l.who && m.t > l.t));   // (a friend's newest line only: no bubble on a bubble)
   bubbles(t, active, (l) => ({ pos: friends[l.who].root.position, height: friends[l.who].height * (l.who === "STRETCH" ? 1.4 : 1) }), camera);
   renderer.clear();
   renderer.render(scene, camera);

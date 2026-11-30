@@ -352,6 +352,16 @@ static void fx_buses(const int32_t *cho_in, const int32_t *dly_in, const int32_t
 static void events_block(uint32_t n);                    /* seq.c */
 static int32_t send_c[CTL], send_d[CTL], send_r[CTL], wet[CTL], mix_l[CTL], mix_r[CTL];
 
+/* Rainbow mode's top row changes the friend's sound only (kid.c sets fx_fr: a bit a track, the friend's). While the
+ * FX layer is at work, those tracks' dry sound goes to fr_l / fr_r instead of the mix; the FX layer's effects run on
+ * that (perf_block), and then it joins the mix, with its sends taken from what the effect made, at the friend's own
+ * send levels (the first of its tracks that sounded): the echo of a backwards note is backwards too. The beat's
+ * tracks never pass through it. fx_fr 0 (the full Felucca): the FX layer on the whole master, as always */
+static volatile uint8_t fx_fr;
+static int32_t fr_l[CTL], fr_r[CTL];
+static int32_t fr_c, fr_d, fr_v;                         /* the friend's sends, as mix_part's c, d, r */
+static uint8_t fr_on, fr_got;                            /* this block: the friend's tracks into fr_l / fr_r; its sends seen */
+
 /* one synth part into the dry mix and the sends; a part with no voice sounding costs
  * the LFO tick and a cleared buffer only (after the DIST tail has run out) */
 static void mix_part(track_t *t, uint32_t n)
@@ -377,6 +387,25 @@ static void mix_part(track_t *t, uint32_t n)
         slicer_track(t, b, n);                          /* slicer.c: before the level, pan and sends */
         if ((pf.mute >> (t - trk)) & 1u)
             perf_mute((uint32_t)(t - trk), b, n);       /* perform.c: a black key in the FX layer */
+        if (fr_on && ((fx_fr >> (t - trk)) & 1u)) {     /* the friend's: dry into fr_l / fr_r, sends after its effect */
+            if (!fr_got) {
+                fr_got = 1;
+                fr_c = c;
+                fr_d = d;
+                fr_v = r;
+            }
+            for (i = 0; i < n; i++) {
+                int32_t x = ((b[i] >> 2) * lvl) >> 10, a = x < 0 ? -x : x;
+                if (a > pk)
+                    pk = a;
+                fr_l[i] += (x * gl) >> 12;
+                fr_r[i] += (x * gr) >> 12;
+            }
+            t->peak = pk;
+            if (mod.on)
+                mod_end(t);
+            return;
+        }
         for (i = 0; i < n; i++) {
             int32_t x = ((b[i] >> 2) * lvl) >> 10, a = x < 0 ? -x : x;   /* pre-shift: 8 loud voices */
             int32_t xs = clamp(x, -xmax, xmax);         /* sends: mulq15 would overflow */
@@ -397,8 +426,62 @@ static void mix_part(track_t *t, uint32_t n)
         mod_end(t);                                     /* the stored values back */
 }
 
-/* the master with the FX layer's effects between its level and master_out (perform.c) */
-static __attribute__((noinline)) void perf_master(int32_t *out, uint32_t n)
+/* the friend's sound, through the FX layer: into the mix, and its sends (see fx_fr) */
+static __attribute__((noinline)) void fr_mix(uint32_t n)
+{
+    uint32_t i;
+    int32_t xmax = fr_c > fr_d ? fr_c : fr_d;
+    xmax = 0x7FFFFFFF / ((xmax > fr_v ? xmax : fr_v) | 1);
+    perf_block(fr_l, fr_r, n);
+    perf_pre(fr_l, fr_r, send_d, send_r, n);             /* (THROW: the friend's, Rainbow mode's CAVE) */
+    for (i = 0; i < n; i++) {
+        int32_t xs = clamp((fr_l[i] + fr_r[i]) >> 1, -xmax, xmax);
+        mix_l[i] += fr_l[i];
+        mix_r[i] += fr_r[i];
+        if (fr_c)
+            send_c[i] += mulq15(xs, fr_c);
+        if (fr_d)
+            send_d[i] += mulq15(xs, fr_d);
+        if (fr_v)
+            send_r[i] += mulq15(xs, fr_v);
+    }
+}
+
+/* Rainbow mode's night (kid.c sets fx_dark 0 .. 100, KNOB 2): the whole mix low-passed, the filter and its glide the
+ * FX layer's LPF (perform.c), which night used to borrow; on the master now, so the top row's effects (on the
+ * friend's sound alone: fx_fr) and night can both be on */
+static volatile uint8_t fx_dark;
+static struct {
+    int32_t c, a, z[4];                                  /* the cutoff (Q8 index), its share (Q15), the states */
+    int16_t k[3];
+} dk = {.c = PF_TOP};
+static int dark_on(void) { return fx_dark || dk.a || dk.c < PF_TOP; }
+static __attribute__((noinline)) void dark_block(int32_t *bl, int32_t *br, uint32_t n)
+{
+    uint32_t i, k;
+    int32_t t = PF_TOP - (int32_t)fx_dark * (PF_TOP - PF_LOW) / 100, j, f;
+    dk.c += clamp(t - dk.c, -192, 192);                  /* ~45 ms over the range, as the FX layer's */
+    j = dk.c >> 8;
+    f = dk.c & 255;
+    for (k = 0; k < 3u; k++)
+        dk.k[k] = (int16_t)(PF_SVF[j][k] + (((PF_SVF[j < 63 ? j + 1 : 63][k] - PF_SVF[j][k]) * f) >> 8));
+    for (i = 0; i < n; i++) {
+        int32_t l = bl[i], r = br[i], g = fx_dark || dk.c < PF_TOP ? 32768 : 0;
+        dk.a += clamp(g - dk.a, -SL_SLOPE, SL_SLOPE);
+        if (dk.a) {
+            int32_t fl = pf_svf(clamp(l >> 2, -32767, 32767), &dk.z[0], dk.k, 0) << 2;
+            int32_t fr = pf_svf(clamp(r >> 2, -32767, 32767), &dk.z[2], dk.k, 0) << 2;
+            bl[i] = pf_mix(l, fl, dk.a);
+            br[i] = pf_mix(r, fr, dk.a);
+        } else {
+            dk.z[0] = dk.z[1] = dk.z[2] = dk.z[3] = 0;
+        }
+    }
+}
+
+/* the master with the FX layer's effects between its level and master_out (perform.c; not when they are on the
+ * friend's sound: fx_fr), and Rainbow mode's night */
+static __attribute__((noinline)) void perf_master(int32_t *out, uint32_t n, int perf)
 {
     uint32_t i;
     int32_t mg = fx_usb_fixed ? MASTER_FULL : (int32_t)song.master_q12;   /* (USB LEVEL FIXED: MASTER after) */
@@ -406,7 +489,10 @@ static __attribute__((noinline)) void perf_master(int32_t *out, uint32_t n)
         mix_l[i] = (((mix_l[i] + wet[i]) >> 2) * mg) >> 10;
         mix_r[i] = (((mix_r[i] + wet[i]) >> 2) * mg) >> 10;
     }
-    perf_block(mix_l, mix_r, n);
+    if (perf)
+        perf_block(mix_l, mix_r, n);
+    if (dark_on())
+        dark_block(mix_l, mix_r, n);
     for (i = 0; i < n; i++) {
         int32_t l = mix_l[i], r = mix_r[i];
         master_out(&l, &r);
@@ -424,13 +510,21 @@ static void mix_block(int32_t *out, uint32_t n)
         send_c[i] = send_d[i] = send_r[i] = mix_l[i] = mix_r[i] = 0;
     events_block(n);
     perf = perf_begin(n);                               /* the FX hold layer at work (perform.c) */
+    fr_on = (uint8_t)(perf && fx_fr);                   /* (Rainbow mode: on the friend's sound only) */
+    if (fr_on) {
+        fr_got = 0;
+        for (i = 0; i < n; i++)
+            fr_l[i] = fr_r[i] = 0;
+    }
     for (i = 0; i < NPART; i++)
         mix_part(&trk[i], n);
-    if (perf)
+    if (fr_on)
+        fr_mix(n);
+    else if (perf)
         perf_pre(mix_l, mix_r, send_d, send_r, n);
     fx_buses(send_c, send_d, send_r, wet, n);
-    if (perf) {
-        perf_master(out, n);
+    if ((perf && !fr_on) || dark_on()) {
+        perf_master(out, n, perf && !fr_on);
         return;
     }
     for (i = 0; i < n; i++) {

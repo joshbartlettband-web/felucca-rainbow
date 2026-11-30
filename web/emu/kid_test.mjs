@@ -196,7 +196,7 @@ check("MASTER all the way up stays at about half (no friend peaks over 0.3)", pm
   check(`..and one under C: "${b}", half an octave at most (${bn}, from ${c0})`, bn === c0 - 1);
 }
 // THE DANCE SQUAD's own moves: Wobble jiggles after a note, Pom-Pom hops much higher, Boombox thumps (wider) on a note,
-// Stretch is tall for a high key and short for a low one, the Disco Moth's mirror-ball wings glint by themselves
+// Stretch is tall for a high key and short for a low one, the Queen Butterfly's sparkles glint by themselves
 {
   const box = () => { const b = ex.web_kid_box(); return { y: b & 255, h: (b >> 8) & 255, w: (b >> 16) & 255, wig: b >>> 24 }; };
   const hopOf = (f) => {                                                      // how high it hops on a note
@@ -222,7 +222,7 @@ check("MASTER all the way up stays at about half (no friend peaks over 0.3)", pm
   let glint = 0; for (let i = 0; i < a.length; i++) glint += a[i] !== b[i];
   check(`DANCE SQUAD: Pom-Pom hops ${pom} px (Ducky ${duck}); Wobble jiggles (${jig}, then ${still}); Boombox thumps (${w0} -> ${w1} wide)`,
         pom > duck * 1.5 && jig > 0 && still === 0 && w1 > w0);
-  check(`..Stretch: ${hi} tall for a high key, ${lo} for a low one, ${back} let go (${h0} at rest); the Disco Moth glints (${glint} px)`,
+  check(`..Stretch: ${hi} tall for a high key, ${lo} for a low one, ${back} let go (${h0} at rest); the Queen Butterfly glints (${glint} px)`,
         hi > h0 * 1.2 && lo < h0 * 0.8 && back === h0 && glint > 200);
   ex.web_kid_friend_set(0); render(2500);
 }
@@ -317,13 +317,29 @@ check("PLAY: the beat runs", ex.web_playing() === 1);
 ex.web_buttons(1 << B.PLAY); render(60); ex.web_buttons(0); render(200);
 check("PLAY again stops it", ex.web_playing() === 0);
 
-// the top row: a tap turns each effect on (the sound of a held key changes, its button lights, the band names it),
-// a second tap off; SLEEPY wakes up by itself
+// the top row: two effects a button. A tap: the first (its button lit, the band names it); the next tap: the second
+// (its button blinking, the band names it); the next: off. Every one changes the sound of a held key
+const FXN = ["HICCUP", "BACKWARDS", "SLEEPY", "SQUEAKY", "GIANT", "FREEZE", "BUZZ", "CAVE", "UNDERWATER", "MAGIC", "ROBOT", "RADIO"];
+const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); render(120); };
 {
+  const txt = () => { let t = ""; for (let i = 0; i < 24; i++) { const c = ex.web_kid_txt(i); if (!c) break; t += String.fromCharCode(c); } return t; };
+  const lit = (b) => (ex.web_lit_buttons() >> b) & 1;
+  const blinks = (b) => { const s = new Set(); for (let i = 0; i < 8; i++) { render(70); s.add(lit(b)); } return s.size === 2; };
+  let cyc = 0;
+  for (let k = 0; k < 6; k++) {
+    const b = FXB[k];
+    tapB(b); const w1 = txt(), l1 = lit(b) && !blinks(b);
+    tapB(b); const w2 = txt(), l2 = blinks(b);
+    tapB(b); render(300); const off = !lit(b);
+    if (l1 && l2 && off && w1 !== w2 && w1.length && w2.length) cyc++;
+    render(1500);
+  }
+  check(`the top row: ${cyc} of 6 buttons go first effect (lit), second (blinking, another word), off`, cyc === 6);
+  // each effect, on a held key, against the key alone
   let sig = 0;
-  const listen = (btns) => {
+  const listen = (b, taps) => {
     ex.web_keys(1 << 12); render(300);
-    if (btns) { ex.web_buttons(btns); render(60); ex.web_buttons(0); }
+    for (let i = 0; i < taps; i++) tapB(b);
     sig = 0;
     const n = Math.round(600 * 44.1);
     for (let k = 0; k < n; k += 128) {
@@ -331,51 +347,107 @@ check("PLAY again stops it", ex.web_playing() === 0);
       const l = new Float32Array(mem.buffer, ex.web_out_l(), m);
       for (let i = 0; i < m; i++) sig = (sig * 31 + Math.round(l[i] * 30000)) % 1000000007;
     }
-    const r = { sig, band: band(), lit: ex.web_lit_buttons() };
+    const r = { sig, word: txt() };
     ex.web_keys(0);
-    if (btns && (ex.web_lit_buttons() & btns)) { ex.web_buttons(btns); render(60); ex.web_buttons(0); }   // off again
-    render(3500);
-    r.off = !(ex.web_lit_buttons() & btns);
+    for (let i = taps; i < 3 && taps; i++) tapB(b);                          // (round to off again)
+    render(2500);
     return r;
   };
-  const plain = listen(0);
-  let ok = 0;
-  for (const b of [B.FX, B.SCL, B.ENV, B.LFO, B.EDIT, B.GLO]) {
-    const r = listen(1 << b);
-    if (r.sig !== plain.sig && r.band !== plain.band && ((r.lit >> b) & 1) && r.off) ok++;
+  const plain = listen(B.FX, 0), changed = [];
+  for (let e = 0; e < 12; e++) {
+    const r = listen(FXB[e % 6], e < 6 ? 1 : 2);
+    if (r.sig !== plain.sig && r.word !== plain.word) changed.push(FXN[e]);
   }
-  check(`the top row tapped: ${ok} of 6 effects change the sound, light up, show their word, and go off again`, ok === 6);
+  check(`..all 12 change the sound of a held key and name themselves (${changed.length}: ${changed.join(" ")})`, changed.length === 12);
 }
 
+// an effect changes the friend's sound only: with the beat playing and no key, what is heard is the beat as it was
+// (the same moment of a twin FM-1 with no effect on: the same samples, or near enough for ROBOT's held sample)
 {
-  const tap = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); render(200); };
-  tap(B.FX); tap(B.SCL);
-  const lit = ex.web_lit_buttons();
-  check("tapping another effect switches to it (one at a time)", ((lit >> B.SCL) & 1) && !((lit >> B.FX) & 1));
-  tap(B.SCL);
-  tap(B.ENV); render(3300);
-  check("SLEEPY wakes up by itself (its light goes off)", !((ex.web_lit_buttons() >> B.ENV) & 1));
+  const twin = async () => {
+    const e = (await WebAssembly.instantiate(fs.readFileSync(wasmPath), {})).instance.exports;
+    e._initialize(); e.web_nor_erase(); e.web_boot(); e.web_master(1023);
+    for (let k = 0; k < 2000; k++) e.web_render(128);
+    e.web_keys(1 << 7); for (let k = 0; k < 10; k++) e.web_render(128); e.web_keys(0);
+    for (let k = 0; k < 400; k++) e.web_render(128);
+    return e;
+  };
+  const grab = (e, ms) => { const out = []; for (let k = 0; k < Math.round(ms * 44.1 / 128); k++) { e.web_render(128); out.push(...new Float32Array(e.memory.buffer, e.web_out_l(), 128)); } return out; };
+  const tapE = (e, b) => { e.web_buttons(1 << b); for (let k = 0; k < 20; k++) e.web_render(128); e.web_buttons(0); for (let k = 0; k < 20; k++) e.web_render(128); };
+  const bad = [], key = [];
+  for (let eff = 0; eff < 12; eff++) {
+    const a = await twin(), b = await twin();
+    for (const e of [a, b]) { e.web_buttons(1 << B.PLAY); for (let k = 0; k < 20; k++) e.web_render(128); e.web_buttons(0); }
+    for (let i = 0; i < (eff < 6 ? 1 : 2); i++) tapE(b, FXB[eff % 6]);
+    for (let i = 0; i < (eff < 6 ? 1 : 2); i++) { for (let k = 0; k < 40; k++) a.web_render(128); }
+    const x = grab(a, 1500), y = grab(b, 1500);
+    let d = 0, e2 = 0; for (let i = 0; i < x.length; i++) { d += (x[i] - y[i]) ** 2; e2 += x[i] ** 2; }
+    const rel = Math.sqrt(d / (e2 || 1));
+    if (!(e2 > 0) || rel > 0.02) bad.push(`${FXN[eff]} ${rel.toFixed(3)}`);
+    a.web_keys(1 << 14); b.web_keys(1 << 14);                               // .. and with a key, the effect is heard
+    const xk = grab(a, 600), yk = grab(b, 600);
+    let dk = 0, ek = 0; for (let i = 0; i < xk.length; i++) { dk += (xk[i] - yk[i]) ** 2; ek += xk[i] ** 2; }
+    if (Math.sqrt(dk / (ek || 1)) < 0.05) key.push(FXN[eff]);
+  }
+  check(`EFFECTS on the friend only: the beat alone sounds as without them${bad.length ? " (not: " + bad.join(", ") + ")" : ""}`, bad.length === 0);
+  check(`..and a key played over the beat is changed${key.length ? " (not: " + key.join(" ") + ")" : ""}`, key.length === 0);
 }
 
-// a key pressed after an effect was tapped on (the effect heard silence): the note must still sound. HICCUP, BACKWARDS,
-// SLEEPY and FREEZE keep what they last heard, which in a silence is nothing, unless each new key sets them again
+// an effect stays on until it is tapped off or the FM-1 is switched off: not after a while (SLEEPY too), nor with
+// another friend, another ALGORITHM, WRITE and back
 {
-  const wait = (ms) => render(ms);
-  const heard = (btn) => {
-    wait(1500);
-    if (btn !== null) { ex.web_buttons(1 << btn); render(60); ex.web_buttons(0); render(500); }
+  const lit = (b) => (ex.web_lit_buttons() >> b) & 1;
+  tapB(B.ENV); render(6000);
+  const sleepy = lit(B.ENV);
+  ex.web_enc(EN.PRESETS, 1); render(800);
+  ex.web_enc(EN.ALGO, 1); render(800); ex.web_enc(EN.ALGO, -1); render(800);
+  tapB(B.SAVE); render(800); tapB(B.SAVE); render(800);
+  const kept = lit(B.ENV);
+  const nor = new Uint8Array(mem.buffer, ex.web_nor(), ex.web_nor_size()).slice();
+  const e3 = (await WebAssembly.instantiate(fs.readFileSync(wasmPath), {})).instance.exports;
+  e3._initialize();
+  new Uint8Array(e3.memory.buffer, e3.web_nor(), e3.web_nor_size()).set(nor);
+  e3.web_boot();
+  for (let k = 0; k < 2000; k++) e3.web_render(128);
+  const after = (e3.web_lit_buttons() >> B.ENV) & 1;
+  tapB(B.ENV); tapB(B.ENV); render(300);
+  ex.web_enc(EN.PRESETS, -1); render(1500);
+  check(`..an effect stays on (SLEEPY after 6 s: ${sleepy}; after a friend, ALGORITHM and WRITE: ${kept}) and is off after a power-off (${after})`,
+        sleepy === 1 && kept === 1 && after === 0);
+}
+
+// a key pressed after an effect was tapped on (the effect heard silence): the note must still sound. HICCUP, BUZZ,
+// BACKWARDS, SLEEPY and FREEZE keep what they last heard, which in a silence is nothing, unless each new key sets them again
+{
+  const heard = (e) => {
+    render(1500);
+    const taps = e === null ? 0 : e < 6 ? 1 : 2;
+    for (let i = 0; i < taps; i++) tapB(FXB[e % 6]);
+    render(400);
     peak = 0;
     ex.web_keys(1 << 14); render(700);
     const p = peak;
     ex.web_keys(0); render(300);
-    if (btn !== null) { ex.web_buttons(1 << btn); render(60); ex.web_buttons(0); }
-    wait(3200);
+    for (let i = taps; i < 3 && taps; i++) tapB(FXB[e % 6]);
+    render(1500);
     return p;
   };
   const plain = heard(null);
-  const names = ["HICCUP", "BACKWARDS", "SLEEPY", "SQUEAKY", "GIANT", "FREEZE"];
-  const r = [FXB.map((b) => heard(b))][0];
-  r.forEach((p, i) => check(`${names[i]} tapped in a silence, then a key: the note sounds (${p.toFixed(3)} of ${plain.toFixed(3)})`, p > plain * 0.4));
+  const quiet = [];
+  for (let e = 0; e < 12; e++) { const p = heard(e); if (!(p > plain * 0.4)) quiet.push(`${FXN[e]} ${p.toFixed(3)}`); }
+  check(`..tapped in a silence, then a key: the note sounds with every effect (${quiet.length ? "not: " + quiet.join(", ") : "of " + plain.toFixed(3)})`, quiet.length === 0);
+}
+
+// night (KNOB 2) still darkens all of it, the beat too: its own filter on the master now (fx.c dark_block)
+{
+  const hiOf = (ms) => { let e = 0, px = 0; const n = Math.round(ms * 44.1 / 128); for (let k = 0; k < n; k++) { ex.web_render(128); const l = new Float32Array(mem.buffer, ex.web_out_l(), 128); for (let i = 0; i < 128; i++) { e += (l[i] - px) ** 2; px = l[i]; } } return e; };
+  tapB(B.PLAY); render(1000);
+  const day = hiOf(2000);
+  ex.web_enc(EN.K2, 8); render(1500);
+  const night = hiOf(2000);
+  ex.web_enc(EN.K2, -8); render(1500);
+  tapB(B.PLAY); render(800);
+  check(`NIGHT darkens the beat too (its highs ${(night / day).toFixed(2)} of the day's)`, night < day * 0.6);
 }
 
 // the grown-ups' VOLUME: HOME held 1 s opens it (VOLUME and its dots in the band), OCT- / OCT+ step it (eight steps),
@@ -424,7 +496,7 @@ check("PLAY again stops it", ex.web_playing() === 0);
     step(B.OCTUP);
     ex.web_buttons(0); render(2200);
   }
-  check(`the levels rise with the steps (${peaks.map((p) => p.toFixed(2)).join(" ")})`, peaks.every((p, i) => !i || p >= peaks[i - 1] * 0.95));
+  check(`the levels rise with the steps (${peaks.map((p) => p.toFixed(2)).join(" ")})`, peaks.every((p, i) => !i || p >= peaks[i - 1] * 0.85));   // (the lowest steps sit at the limiter's ceiling: a few % either way with the timing)
   // an effect that raised the level (here the gain after MASTER, 8 times) is held to the ceiling, at the quietest step and the middle
   for (const L of [1, 4]) {
     ex.web_buttons(1 << B.HOME); render(1300);

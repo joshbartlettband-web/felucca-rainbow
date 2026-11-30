@@ -24,7 +24,7 @@ CAST = {"STAR": "STAR", "DUCKY": "DUCKY", "KITTY": "KITTY", "BUNNY": "BUNNY", "E
         # The Bear and the Balloon (honey.mjs): Bear, Bear covered in mud, the bees' Bee, the Butterfly, and Robin (kid())
         "BEE": "BEE", "BUTTERFLY": "BUTTERFLY", "BEAR_MUD": "BEAR MUD", "ROBIN": "ROBIN",
         # Dance Party (party.mjs): the dance squad
-        "WOBBLE": "WOBBLE", "DISCO_MOTH": "DISCO MOTH", "BOOMBOX": "BOOMBOX", "POM_POM": "POM-POM", "STRETCH": "STRETCH",
+        "WOBBLE": "WOBBLE", "QUEEN_BUTTERFLY": "QUEEN BUTTERFLY", "BOOMBOX": "BOOMBOX", "POM_POM": "POM-POM", "STRETCH": "STRETCH",
         "PIANO_PAL": "PIANO PAL", "PANDA": "PANDA"}
 
 
