@@ -7,8 +7,8 @@ SCRIPT = "cyrillic"
 DOREMI = True
 
 SUBS = {'{"ACID", 124, KD_BOTH': '{"ХАУС", 124, KD_BOTH',   # the ACID beat's own name ("ACID" is also a sound kid.c looks up)
-        '{"DO", "DO#", "RE", "RE#", "MI", "FA", "FA#", "SOL", "SOL#", "LA", "LA#", "SI"}':
-        '{"ДО", "ДО#", "РЕ", "РЕ#", "МИ", "ФА", "ФА#", "СОЛЬ", "СОЛЬ#", "ЛЯ", "ЛЯ#", "СИ"}',
+        '{"DO", "REb", "RE", "MIb", "MI", "FA", "FA#", "SOL", "LAb", "LA", "SIb", "SI"}':
+        '{"ДО", "РЕb", "РЕ", "МИb", "МИ", "ФА", "ФА#", "СОЛЬ", "ЛЯb", "ЛЯ", "СИb", "СИ"}',
         # the drum friends' words that are also compared with a kit's lane names (str_eq), so only the list of words changes
         '"TOM", "CONGA",': '"ТОМ", "КОНГА",', '"CLAVE", "': '"КЛАВЕ", "'}
 
