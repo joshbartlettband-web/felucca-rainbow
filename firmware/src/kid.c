@@ -13,13 +13,14 @@
  *               show their letters in their colours and the chord's name
  *   SELECT      the beat slower / faster
  *   KNOB 1      big / small: the octave (low notes, a big friend; high notes, a small one); OCT- / OCT+ too
- *   KNOB 2      day / night: the sky, the sun and the moon, and the sound gets darker (FX filter)
+ *   KNOB 2      day / night: the sky, the sun and the moon, and the sound gets darker (fx.c dark_block)
  *   KNOB 3      echo: delay and reverb, and copies of the friend that follow it
  *   KNOB 4      wiggle: vibrato, and the friend wobbles
- *   FX SCL ENV LFO EDIT GLO   a tap turns one on (its light lit), another tap off: HICCUP (repeat), BACKWARDS,
- *               SLEEPY (tape stop; it wakes up by itself), SQUEAKY (an octave up), GIANT (an octave down), FREEZE:
- *               Felucca's performance effects (perform.c), and the friend shakes, turns round, droops and dozes,
- *               shrinks, grows, turns to ice
+ *   FX SCL ENV LFO EDIT GLO   two effects a button: a tap, the first (lit); the next tap, the second (blinking); the
+ *               next, off. HICCUP / BUZZ (repeats), BACKWARDS / CAVE, SLEEPY (tape stop) / UNDERWATER, SQUEAKY (an
+ *               octave up) / MAGIC, GIANT (an octave down) / ROBOT, FREEZE / RADIO: Felucca's performance effects
+ *               (perform.c) on the friend's sound only (fx.c fx_fr), on until tapped off or switched off; and the
+ *               friend shakes, turns round, droops and dozes, shrinks, grows, turns to ice, and the rest
  *   PLAY        the beat: drums (track 4) and a bass line in key (track 2), the friend dances to it; SEQ: the next
  *               of eleven beats
  *   ARP         sparkle: a held key plays up and down
@@ -69,7 +70,6 @@
 static const uint16_t KID_VOL_CAP[8] = {362, 512, 724, 1024, 1448, 2048, 2896, 4096};
 #define KID_EXIT_MS 3000u
 #define KID_HELLO_MS 4000u              /* the hello at power-up, at most this long (any key or knob ends it) */
-#define KID_SLEEP_MS 3000u              /* SLEEPY: winds down, dozes, then wakes up by itself after this */
 
 enum { KS_RAINBOW, KS_STARS, KS_HEARTS, KS_BUBBLES, KS_FLOWERS, KS_CONFETTI, KS_CLOUDS, KS_SNOW, KS_LEAVES, KS_DESERT,
        KS_STREET, KS_SEA, KS_RAIN, KS_FIREWORKS, KS_AURORA, KS_COUNT };         /* (KS_AURORA is the secret sky: 25 stars) */
@@ -245,7 +245,7 @@ static const kid_sound_t KID_SOUND[KID_N] = {
     {9, "HARP", 121, KS_FLOWERS, KB_MARCH, 0, 0, 0, 0, TW_PEACOCK},   /* PEACOCK: a harp in a great hall, and a proud strut */
     /* the dance squad (five originals for a dance party; their own moves: kid_moves) */
     {0, "SUB BASS", 106, KS_BUBBLES, KB_DANCE, 2, 0, 40},           /* WOBBLE: a wobbly sub bass, driven so a small speaker has it */
-    {2, "BELL", 110, KS_STARS, KB_DISCO, 1},                         /* DISCO MOTH: a glittering bell, and the disco */
+    {2, "BELL", 110, KS_STARS, KB_DISCO, 1},                         /* QUEEN BUTTERFLY: a glittering bell, and the disco */
     {10, "DRUM KIT", 104, KS_CONFETTI, KB_HIPHOP, 0, 0, 50, 0},      /* BOOMBOX: every key a drum, driven like a boombox's */
     {12, "PLUCK", 114, KS_HEARTS, KB_DANCE, 0, 20},                  /* POM-POM: a boingy pluck, each note sliding in */
     {3, "WAVE LEAD", 107, KS_RAINBOW, KB_FUNK, 1, 30, 0, 0, TW_SWOOP},   /* STRETCH: a lead that slides from note to note */
@@ -334,11 +334,31 @@ static const kid_beat_t KID_BEATS[KB_COUNT] = {
      {0}, {36, 0, 0, 36, 0, 0, 43, 0, 36, 0, 0, 36, 0, 41, 43, 0}, {0}, 0, 0, 1},
 };
 
-/* the top row, tapped on and off: Felucca's performance effects (perform.c), and what the friend does meanwhile */
-enum { KX_HICCUP, KX_BACK, KX_SLEEPY, KX_SQUEAKY, KX_GIANT, KX_FREEZE, KX_COUNT };
-static const uint8_t KID_FX_BTN[KX_COUNT] = {B_FX, B_SCL, B_ENV, B_LFO, B_EDIT, B_GLO};
-static const uint8_t KID_FX_PF[KX_COUNT] = {PF_R16, PF_REV, PF_TAPE, PF_OUP, PF_ODN, PF_FRZ};
-static const char *const KID_FX_NAME[KX_COUNT] = {"HICCUP", "BACKWARDS", "SLEEPY", "SQUEAKY", "GIANT", "FREEZE"};
+/* the top row: two effects a button. A tap: the button's first effect; the next tap on it: its second; the next: off
+ * (a tap on another button: that one's first). One at a time, on until tapped off or the FM-1 is switched off. They are
+ * Felucca's performance effects (perform.c) on the friend's sound only (fx.c fx_fr: the beat plays on as it was): a
+ * buffer effect (KID_FX_PF), the macros (KID_FX_K), or both; and what the friend does meanwhile (kid_frame_setup) */
+enum { KX_HICCUP, KX_BACK, KX_SLEEPY, KX_SQUEAKY, KX_GIANT, KX_FREEZE,        /* a button's first tap */
+       KX_BUZZ, KX_CAVE, KX_WATER, KX_MAGIC, KX_ROBOT, KX_RADIO, KX_COUNT };    /* .. its second */
+#define KX_BTNS 6u                              /* effect k is on button k % KX_BTNS */
+static const uint8_t KID_FX_BTN[KX_BTNS] = {B_FX, B_SCL, B_ENV, B_LFO, B_EDIT, B_GLO};
+static const uint8_t KID_FX_PF[KX_COUNT] = {PF_R16, PF_REV, PF_TAPE, PF_OUP, PF_ODN, PF_FRZ,
+                                            PF_R32, PF_N, PF_N, PF_OUP, PF_N, PF_N};
+static const int8_t KID_FX_K[KX_COUNT][6] = {   /* perf_k FILTER (- LPF, + HPF), CRUSH, THROW, DEPTH; perf_klp; perf_ring */
+    {0}, {0}, {0}, {0}, {0}, {0},
+    {0},                                        /* BUZZ: REPEAT 1/32, a buzzing stutter */
+    {0, 0, 55, 0, 0, 0},                        /* CAVE: the friend thrown into the echo and the reverb */
+    {-70, 0, 0, 0, 0, 0},                       /* UNDERWATER: muffled, ~530 Hz (the filter wobbles: kid_fx_poll) */
+    {0, 0, 0, 70, 0, 0},                        /* MAGIC: OCT UP fed back into itself: a shimmer that climbs */
+    {0, 35, 0, 0, 0, 60},                       /* ROBOT: times a 60 Hz sine, and a little crushed */
+    {50, 22, 0, 0, 36, 0},                      /* RADIO: only the middle, ~400 Hz .. ~3.5 kHz, and a little grit */
+};
+#define KID_FX_LOOPS (1u << KX_HICCUP | 1u << KX_BACK | 1u << KX_SLEEPY | 1u << KX_FREEZE | 1u << KX_BUZZ)
+#define KID_FX_STOPS (1u << KX_HICCUP | 1u << KX_BACK | 1u << KX_BUZZ)   /* .. those that let go when the friend is quiet */
+#define KID_FX_QUIET 250u                       /* .. after this long */
+static const char *const KID_FX_NAME[KX_COUNT] = {"HICCUP", "BACKWARDS", "SLEEPY", "SQUEAKY", "GIANT", "FREEZE",
+                                                  "BUZZ", "CAVE", "UNDERWATER", "MAGIC", "ROBOT", "RADIO"};
+static uint32_t kid_fx_led(uint32_t b);         /* the top row's button b lit: its first on; its second, blinking */
 
 /* the twelve notes from C: their letters and colours */
 static const char *const KID_NOTE[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
@@ -496,15 +516,16 @@ static struct {
     int8_t stretch;                     /* STRETCH's height, % more (or less): eased toward the key's (kid_moves) */
     int8_t acc;                         /* KNOB 1: detents toward the next octave */
     uint8_t hint, home_down;
-    uint8_t fx, fxk;                    /* the top row's effect that is on (a KX_* bit, or 0), the one tapped last */
-    uint8_t rearm;                      /* the looping effects let go for a new note, to be pressed again (kid_input) */
+    uint16_t fx;                        /* the top row's effect that is on (a KX_* bit, or 0) */
+    uint8_t fxk;                        /* .. the one tapped last (its word in the band) */
+    uint16_t rearm;                     /* the looping effects let go for a new note, to be pressed again (kid_input) */
+    uint32_t fx_heard;                  /* the friend last heard (fm1_ms | 1): its looping effects follow it (kid_fx_poll) */
     uint8_t st_n;                       /* the staff's entries (st), oldest first */
     uint16_t st_pos0;                   /* where the oldest entry starts, in sixteenths since the staff began (measures) */
     kid_st_t st[KID_ST_N];
     uint32_t st_ms, st_t0, st_sig;      /* the last note; the last entry's start; what the panel last showed */
     uint8_t vol_open, vol_hold;         /* the VOLUME is open (HOME held 1 s); HOME is down, since vol_ms */
     uint32_t vol_ms;
-    uint32_t sleep_ms;                  /* SLEEPY on since (fm1_ms | 1), 0 none */
     uint8_t zz_was;                     /* SLEEPY's Z was drawn last frame, at zx0, zy0 */
     int16_t zx0, zy0;
     uint8_t bass_ready;
@@ -664,7 +685,7 @@ static void kid_sub(int ok)
 static void kid_knobs(void)                       /* the knobs' state into the friend's track (track 1) */
 {
     track_t *t = &trk[0];
-    perf_k[0] = (int8_t)-(kid.night * 8);         /* the FX filter: night closes it to ~700 Hz */
+    fx_dark = (uint8_t)(kid.night * 8u);          /* night closes the master's filter to ~700 Hz (fx.c dark_block) */
     if (kw.on) {                                  /* (WRITE: track 1 is the band's, as written) */
         kb_sub_on = 0;
         kid.sub_ready = 0;
@@ -910,18 +931,82 @@ static void kid_friend(uint32_t f)
     kid.full = 1;
 }
 
-/* the top row's effects: press / let go what changed (the ISR reads perf_held: change it with the IRQs off) */
+/* the top row's effects: the buffer effects pressed / let go as they change (the ISR reads perf_held: with the IRQs
+ * off; two effects on one, SQUEAKY and MAGIC, stay pressed across), the macros set */
 static void kid_fx_set(uint32_t want)
 {
-    uint32_t k;
+    uint32_t k, e = KX_COUNT, on = 0, was = 0;
     kid.rearm = 0;
-    for (k = 0; k < KX_COUNT; k++)
-        if (((want ^ kid.fx) >> k) & 1u) {
+    for (k = 0; k < KX_COUNT; k++) {
+        if (KID_FX_PF[k] < PF_N && ((want >> k) & 1u))
+            on |= PF_BIT(KID_FX_PF[k]);
+        if (KID_FX_PF[k] < PF_N && ((kid.fx >> k) & 1u))
+            was |= PF_BIT(KID_FX_PF[k]);
+        if ((want >> k) & 1u)
+            e = k;
+    }
+    for (k = 0; k < PF_M1; k++)
+        if (((on ^ was) >> k) & 1u) {
             fm1_irq_off();
-            perf_press(KID_FX_PF[k], (int)((want >> k) & 1u));
+            perf_press(k, (int)((on >> k) & 1u));
             fm1_irq_on();
         }
-    kid.fx = (uint8_t)want;
+    for (k = 0; k < 4u; k++)
+        perf_k[k] = e < KX_COUNT ? KID_FX_K[e][k] : 0;
+    perf_klp = e < KX_COUNT ? KID_FX_K[e][4] : 0;
+    perf_ring = e < KX_COUNT ? (uint8_t)KID_FX_K[e][5] : 0u;
+    kid.fx = (uint16_t)want;
+    kid.full = 1;                                 /* (CAVE, UNDERWATER: the sky changes too) */
+}
+
+static uint32_t kid_fx_led(uint32_t b)
+{
+    return ((kid.fx >> b) & 1u) || (((kid.fx >> (b + KX_BTNS)) & 1u) && ((fm1_ms / 250u) & 1u));
+}
+
+/* the looping effects let go (the buffer effects of those in m) */
+static void kid_fx_let(uint32_t m)
+{
+    uint32_t k;
+    for (k = 0; k < KX_COUNT; k++)
+        if ((m >> k) & 1u) {
+            fm1_irq_off();
+            perf_press(KID_FX_PF[k], 0);
+            fm1_irq_on();
+        }
+}
+
+/* every pass. HICCUP, BUZZ, BACKWARDS, SLEEPY and FREEZE loop or stop what they heard, so they follow the friend's notes
+ * (keys, and GUESS's, COPY ME's, the cheers', WRITE's song): a note starting on the friend's tracks lets them go, and
+ * they take hold again next pass (kid.rearm), of the new note, not the last (and a key tapped in a silence is heard).
+ * The friend quiet for KID_FX_QUIET: HICCUP, BUZZ and BACKWARDS let go, or their loop would go on by itself (FREEZE
+ * holds what it caught: that is its job; SLEEPY has wound down). And UNDERWATER's filter wobbles a little, slowly */
+static void kid_fx_poll(uint32_t now)
+{
+    static uint8_t was[3 * NVOICE];
+    uint32_t k, i, tr = kw.on ? 7u : 5u, fresh = 0, any = 0, loop = kid.fx & KID_FX_LOOPS;
+    if ((kid.fx >> KX_WATER) & 1u)
+        perf_k[0] = (int8_t)(KID_FX_K[KX_WATER][0] + KID_SIN[(now / 40u) & 31u] * 7 / 127);
+    for (k = 0; k < 3u; k++)
+        for (i = 0; i < NVOICE; i++) {
+            const voice_t *v = &trk[k].v[i];
+            uint8_t s = ((tr >> k) & 1u) && v->gate ? (uint8_t)(v->note | 0x80u) : 0u;   /* (a note sounding, and which) */
+            if (s && s != was[k * NVOICE + i])
+                fresh = 1;
+            any |= s;
+            was[k * NVOICE + i] = s;
+        }
+    if (any)
+        kid.fx_heard = now | 1u;
+    if (!loop)
+        return;
+    if (fresh) {
+        kid_fx_let(loop);
+        kid.rearm = (uint16_t)loop;
+    } else if (kid.fx_heard && (now | 1u) - kid.fx_heard > KID_FX_QUIET) {
+        kid_fx_let(loop & KID_FX_STOPS);
+        kid.fx_heard = 0;
+    }
 }
 
 /* the grown-ups' VOLUME, 1 .. 8 */
@@ -987,7 +1072,9 @@ static void kid_leave(void)
     kid.on = 0;
     kid_key_apply();                              /* (the full Felucca plays in its own key) */
     kid_fx_set(0);
-    perf_k[0] = 0;
+    perf_k[0] = perf_k[1] = perf_k[2] = perf_k[3] = 0;
+    fx_fr = 0;                                    /* (the full Felucca: its FX layer on the whole master again) */
+    fx_dark = 0;
     trk[0].p[P_AMODE] = 0;
     if (song.playing)
         transport_req = 2;
@@ -2058,11 +2145,12 @@ static void kid_input(void)
         if (!((pressed >> id) & 1u))
             continue;
         b = panel_btn_of(id);
-        for (k = 0; k < KX_COUNT; k++)            /* the top row: a tap turns its effect on (another's off), */
-            if (b == KID_FX_BTN[k]) {             /* a second tap off: little hands need not hold */
-                kid.fxk = (uint8_t)k;
-                kid_fx_set(kid.fx == 1u << k ? 0u : 1u << k);
-                kid.sleep_ms = k == KX_SLEEPY && kid.fx ? fm1_ms | 1u : 0u;
+        for (k = 0; k < KX_BTNS; k++)             /* the top row: a tap, the button's first effect (another's off); */
+            if (b == KID_FX_BTN[k]) {             /* the next tap, its second; the next, off: little hands need not hold */
+                uint32_t e = (kid.fx >> k) & 1u ? k + KX_BTNS : (kid.fx >> (k + KX_BTNS)) & 1u ? KX_COUNT : k;
+                if (e < KX_COUNT)
+                    kid.fxk = (uint8_t)e;
+                kid_fx_set(e < KX_COUNT ? 1u << e : 0u);
             }
         switch (b) {
         case B_PLAY:
@@ -2178,11 +2266,9 @@ static void kid_input(void)
         kid.star_dirty = 0;
         settings_save();
     }
-    if (kid.sleep_ms && (fm1_ms | 1u) - kid.sleep_ms > KID_SLEEP_MS) {   /* SLEEPY wakes up by itself (its tape */
-        kid.sleep_ms = 0;                                                  /* stop would leave the keys silent) */
-        kid_fx_set(0);
-        kid.hop_ms = fm1_ms;
-    }
+    kid_fx_poll(fm1_ms);
+    fx_fr = (uint8_t)(kw.on ? 7u : 5u);           /* the friend's tracks (fx.c): 1, and 3 (its sub octave, ACCORDION's
+                                                   * chords); WRITE: all three of the band's friends. Never the drums */
     if ((held & both) == both) {                  /* HOME + SAVE held 3 s: the full Felucca */
         kid.home_down = 0;
         if (!kid.exit_ms)
@@ -2242,17 +2328,7 @@ static void kid_input(void)
             kw.cur = (uint8_t)((kw.cur + 1u) % KW_COLS);
         }
     }
-    if (notes) {                                  /* a key: its letter, and a hop */
-        uint32_t loop = kid.fx & (1u << KX_HICCUP | 1u << KX_BACK | 1u << KX_SLEEPY | 1u << KX_FREEZE);
-        if (loop) {                               /* HICCUP, BACKWARDS, SLEEPY and FREEZE loop or stop what they */
-            for (k = 0; k < KX_COUNT; k++)        /* heard: let go for the new note and press again next frame, or a key */
-                if ((loop >> k) & 1u) {           /* tapped in a silence would loop that silence */
-                    fm1_irq_off();
-                    perf_press(KID_FX_PF[k], 0);
-                    fm1_irq_on();
-                }
-            kid.rearm = (uint8_t)loop;
-        }
+    if (notes) {                                  /* a key: its letter, and a hop (the effects: kid_fx_poll) */
         if (!kw.on) {                             /* (WRITE: the big staff is the child's already) */
             for (k = 26u; notes >> k == 0u; k--)
                 ;
@@ -2403,8 +2479,8 @@ static void kid_leds(void)
 {
     uint8_t nl[FM1_NCOL] = {0}, nd[FM1_NCOL] = {0};
     uint32_t k, c, lit;
-    for (k = 0; k < KX_COUNT; k++)
-        led_put(nl, panel.btn[KID_FX_BTN[k]], (kid.fx >> k) & 1u);
+    for (k = 0; k < KX_BTNS; k++)
+        led_put(nl, panel.btn[KID_FX_BTN[k]], kid_fx_led(k));
     led_put(nl, panel.btn[B_ARP], kid.arp && !kw.on);
     led_put(nl, panel.btn[B_SEQ], (kid.mode == KM_FOLLOW || kid.mode == KM_CHORDS) && !kw.on);   /* (SEQ picks the song or
                                                   * the lesson there: lit, so it is easy to find; u/jrej) */
@@ -2552,9 +2628,9 @@ static void kid_inst(kid_inst_t *in, int32_t cx, int32_t w, int32_t h, int32_t h
  *   everyone   blinks every few seconds (now and then twice), where its eyes are (KID_EYES), and opens its smile to sing
  *              while its sound plays (KID_MOUTH; not a drum friend: its keys are drums). The look-alikes keep their faces
  *   the dance squad   WOBBLE jiggles after each note, POM-POM bounces much higher, BOOMBOX thumps (wider, shorter) on
- *              each note and beat, STRETCH springs up for a high key and squashes into its box for a low one; DISCO
- *              MOTH's wings sparkle (KID_SHIMMER)
- *   the BUTTERFLY, the DISCO MOTH and the BAT flap their wings; the BEE, the FIREFLY and the GHOST hover; the JELLYFISH
+ *              each note and beat, STRETCH springs up for a high key and squashes into its box for a low one; the
+ *              QUEEN BUTTERFLY's sparkles, crown and wand glint (KID_SHIMMER)
+ *   the BUTTERFLY, the QUEEN BUTTERFLY and the BAT flap their wings; the BEE, the FIREFLY and the GHOST hover; the JELLYFISH
  *              pulses; the SNAIL inches along; the FIREFLY's light and the NIGHT LIGHT's egg glow brighter and back */
 static void kid_moves(uint32_t now, int32_t *s, int32_t *h)
 {
@@ -2592,7 +2668,7 @@ static void kid_moves(uint32_t now, int32_t *s, int32_t *h)
         *h = *h * (100 + kid.stretch) / 100;
         *s = *s * (100 - kid.stretch / 3) / 100;
     }
-    if (art == KID_PIC_BUTTERFLY || art == KID_PIC_DISCO_MOTH || art == KID_PIC_BAT)   /* wings: narrower and back */
+    if (art == KID_PIC_BUTTERFLY || art == KID_PIC_QUEEN_BUTTERFLY || art == KID_PIC_BAT)   /* wings: narrower and back */
         *s = *s * (1000 - 110 * (sn < 0 ? -sn : sn) / 127) / 1000;
     if (art == KID_PIC_BEE || art == KID_PIC_FIREFLY || art == KID_PIC_GHOST)          /* hovering, gently */
         kf.xlift = (int8_t)(5 + KID_SIN[(now / (art == KID_PIC_GHOST ? 60u : 30u)) & 31u] * 4 / 127);
@@ -2625,12 +2701,23 @@ static void kid_frame_setup(uint32_t now)
     kf.t = now;
     kf.ph = now / 45u;
     kf.hat = (uint8_t)KID_HAT;
+    if ((fx >> KX_CAVE) & 1u) {                                   /* CAVE: dark all round, and echoes of the friend */
+        top = kid_mix(top, RGB(28, 20, 40), 190u);
+        bot = kid_mix(bot, RGB(64, 48, 72), 190u);
+        if (ne < 2u)
+            ne = 2u;
+    }
+    if ((fx >> KX_WATER) & 1u) {                                  /* UNDERWATER: the sea's blues */
+        top = kid_mix(top, RGB(30, 140, 200), 150u);
+        bot = kid_mix(bot, RGB(10, 60, 130), 150u);
+    }
     for (y = 0; y < KID_BAND_Y; y++)
         kf.sky[y] = kid_mix(top, bot, y * 256u / KID_BAND_Y);
     kf.sky_mid = kf.sky[KID_BAND_Y / 2u];
     kf.party = kid.party_ms && (now | 1u) - kid.party_ms < 1600u;
     /* the top row's pictures: SQUEAKY smaller, GIANT bigger, SLEEPY squashed (and a Z), FREEZE icy, HICCUP shaking,
-     * BACKWARDS mirrored (kid_inst) */
+     * BACKWARDS mirrored (kid_inst); BUZZ a fast small shake, ROBOT steel grey in stiff steps, UNDERWATER swaying,
+     * RADIO in old photo browns, MAGIC in rainbow colours that move */
     if ((fx >> KX_SQUEAKY) & 1u)
         s = s * 2 / 3;
     if ((fx >> KX_GIANT) & 1u)
@@ -2639,10 +2726,23 @@ static void kid_frame_setup(uint32_t now)
     kid_moves(now, &s, &h);
     if ((fx >> KX_HICCUP) & 1u)
         jx = (now / 45u) & 1u ? 3 : -3;
-    if ((fx >> KX_FREEZE) & 1u) {
-        for (k = 0; k < 16u; k++) {                               /* ice: each colour's brightness, in blues */
+    if ((fx >> KX_BUZZ) & 1u)
+        jx = (now / 20u) & 1u ? 2 : -2;
+    if ((fx >> KX_ROBOT) & 1u)
+        jx = (now / 250u) & 1u ? 3 : -3;
+    if ((fx >> KX_WATER) & 1u)
+        jx = KID_SIN[(now / 60u) & 31u] * 5 / 127;
+    if (fx & (1u << KX_FREEZE | 1u << KX_ROBOT | 1u << KX_RADIO | 1u << KX_MAGIC)) {
+        for (k = 0; k < 16u; k++) {                               /* each colour's brightness, in another light */
             uint32_t c = pal[k], l = (((c >> 11) << 3) * 77u + (((c >> 5) & 63u) << 2) * 150u + ((c & 31u) << 3) * 29u) >> 8;
-            kf.ice[k] = RGB(l * 3u / 4u + 20u, l * 7u / 8u + 24u, l / 3u + 170u > 255u ? 255u : l / 3u + 170u);
+            if ((fx >> KX_FREEZE) & 1u)                           /* FREEZE: ice blues */
+                kf.ice[k] = RGB(l * 3u / 4u + 20u, l * 7u / 8u + 24u, l / 3u + 170u > 255u ? 255u : l / 3u + 170u);
+            else if ((fx >> KX_ROBOT) & 1u)                       /* ROBOT: steel */
+                kf.ice[k] = RGB(l * 3u / 4u + 30u, l * 3u / 4u + 40u, l * 3u / 4u + 56u);
+            else if ((fx >> KX_RADIO) & 1u)                       /* RADIO: an old photo's browns */
+                kf.ice[k] = RGB(l * 7u / 8u + 32u, l * 3u / 4u + 24u, l / 2u + 14u);
+            else                                                  /* MAGIC: rainbow colours that move (dark ones stay) */
+                kf.ice[k] = l < 70u ? (uint16_t)c : kid_mix((uint16_t)c, KID_RAINBOW[(k + now / 120u) % 7u], 150u);
         }
         pal = kf.ice;
     }
@@ -2920,19 +3020,19 @@ static uint32_t kid_band_setup(uint32_t now)
         sig = 0x100u | pc;
         if (kid.fx) {
             kf.txt = KID_FX_NAME[kid.fxk % KX_COUNT];
-            kf.bt.sc = 4;
+            kf.bt.sc = str_len(kf.txt) * (4u * KID_ADV) - 4u <= 228u ? 4 : 3;   /* (UNTERWASSER: smaller) */
             kf.ol = 2;
             kf.ink = KID_WHITE;
-            kf.bg = KID_RAINBOW[kid.fxk % KX_COUNT];
+            kf.bg = KID_RAINBOW[kid.fxk % 7u];
             kf.bg2 = kid_mix(kf.bg, RGB(0, 0, 0), 60u);
             sig = 0x400u | kid.fxk;
         }
     } else if (kid.fx && !vol) {                          /* an effect held: its word */
         kf.band = KB_NAME;
         kf.txt = KID_FX_NAME[kid.fxk % KX_COUNT];
-        kf.bt.sc = 4;
+        kf.bt.sc = str_len(kf.txt) * (4u * KID_ADV) - 4u <= 228u ? 4 : 3;
         kf.ink = KID_WHITE;
-        kf.bg = KID_RAINBOW[kid.fxk % KX_COUNT];
+        kf.bg = KID_RAINBOW[kid.fxk % 7u];
         kf.bg2 = kid_mix(kf.bg, RGB(0, 0, 0), 60u);
         sig = 0x400u | kid.fxk;
     } else if (kid.hint != KH_NONE && now - kid.hint_ms < 1500u) {
@@ -3027,6 +3127,12 @@ static uint32_t kid_band_setup(uint32_t now)
             kf.bt.y = KID_BAND_Y + 7;
             kf.bt2.y = KID_BAND_Y + 33;
         }
+    }
+    if (kf.bt.x < 4 && !kf.bt2.sc && kf.bt.sc > 2) {     /* one long word (SOMMERFUGLEDRONNING): a size smaller */
+        w = len * KID_ADV * 2u - 2u;
+        kf.bt.sc = 2;
+        kf.bt.x = (int16_t)((240 - (int32_t)w) / 2);
+        kf.bt.y = (int16_t)(KID_BAND_Y + ((kf.band == KB_HINT ? 40 : 56) - 14) / 2 + 2);
     }
     return sig;
 }
@@ -3633,9 +3739,9 @@ static int32_t kid_confetti(int32_t x, int32_t y, uint32_t speed, uint32_t salt)
     return -1;
 }
 
-/* the shimmer: a band of light runs slowly across the peacock's tail and the Disco Moth's mirror-ball wings, over the
+/* the shimmer: a band of light runs slowly across the peacock's tail and the Queen Butterfly's sparkles, over the
  * colours only they have (KID_SHIMMER, a palette mask a picture, tools/gen_kid_art.py), so the eye-spots and the
- * mirror tiles glint as it goes (a request: shimmer and grandeur) */
+ * sparkles glint as it goes (a request: shimmer and grandeur) */
 static uint16_t kid_shimmer(uint16_t c, int32_t x, int32_t y)
 {
     int32_t w = KID_SIN[(uint32_t)((x + 2 * y) / 5 - (int32_t)(kf.t / 60u)) & 31u];

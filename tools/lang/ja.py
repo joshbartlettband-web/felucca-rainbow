@@ -38,7 +38,7 @@ WORDS = {
     "LISTEN TO THE\\nFRIEND\\nTHEN PLAY IT BACK": "よく きいて\\nおなじに ひこう",
     # the top row's tricks
     "HICCUP": "しゃっくり", "BACKWARDS": "さかさま", "SLEEPY": "ねむねむ", "SQUEAKY": "ちゅうちゅう",
-    "GIANT": "きょじん", "FREEZE": "ストップ",
+    "GIANT": "きょじん", "FREEZE": "ストップ", "BUZZ": "ブンブン", "CAVE": "どうくつ", "UNDERWATER": "すいちゅう", "MAGIC": "まほう", "ROBOT": "ロボット", "RADIO": "ラジオ",
     # the knobs
     "BIG": "おおきい", "SMALL": "ちいさい", "DAY": "ひる", "SUNSET": "ゆうがた", "NIGHT": "よる", "ECHO": "エコー",
     "WIGGLE": "ゆらゆら", "SLOW": "ゆっくり", "WALK": "てくてく", "FAST": "はやい", "MEDIUM": "ふつう",
@@ -85,7 +85,7 @@ NAMES = {   # the friends (and the look-alikes' stand-ins): one line of 9, or tw
     "SEAHORSE": "たつのおとしご", "STARFISH": "ひとで", "SNAIL": "かたつむり", "CATERPILLAR": "いもむし",
     "FIREFLY": "ほたる", "TRICERATOPS": "トリケラ", "STEGOSAURUS": "ステゴ", "PIZZA": "ピザ", "DONUT": "ドーナツ",
     "BANANA": "バナナ", "TRAIN": "きしゃ", "FIRE TRUCK": "しょうぼうしゃ", "SCHOOL BUS": "バス", "HELICOPTER": "ヘリコプター",
-    "GOLD DUCKY": "きんの あひる", "PEACOCK": "くじゃく", "WOBBLE": "ぷるぷる", "DISCO MOTH": "おどる が", "BOOMBOX": "ラジカセ", "POM-POM": "ぽんぽん", "STRETCH": "のびのび",
+    "GOLD DUCKY": "きんの あひる", "PEACOCK": "くじゃく", "WOBBLE": "ぷるぷる", "QUEEN BUTTERFLY": "じょおうちょう", "BOOMBOX": "ラジカセ", "POM-POM": "ぽんぽん", "STRETCH": "のびのび",
     "SPOTTY PUP": "ぶちの こいぬ", "FOX": "きつね", "FUZZY": "もこもこ", "BIG BLUE": "おおきな あお", "SPIDER": "クモ",
     "PUMPKIN": "かぼちゃ", "CHICK": "ひよこ", "BAT": "こうもり", "HORSE": "うま", "CACTUS": "サボテン",
     "ALIEN": "うちゅうじん", "RAINBOW MOM": "にじの ママ", "GREEN GRANNY": "みどりの おばあちゃん", "PIXIE": "ようせい",

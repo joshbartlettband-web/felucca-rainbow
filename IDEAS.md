@@ -17,7 +17,7 @@ What it would take, as far as we know:
 - A new engine in Felucca's style (`firmware/src/eng_*.c`), written from scratch. Nothing copied from Serum or Shrub.
 - A small set of wavetables of our own (a few frames of a single cycle each), drawn or generated in `tools/`, kept
   small: about 31 KB of the app slot was free after the blinks and singing mouths (550,552 of 581,564 B).
-- A friend (or a few) to play it, with a move that shows the morph, the way the Disco Moth's wings show its sparkle.
+- A friend (or a few) to play it, with a move that shows the morph, the way the Queen Butterfly's sparkles glint.
 - Its CPU cost checked on the hardware alongside the other engines, and the loudness test in `kid_test.mjs`.
 
 Another way in, if it ever makes sense: Steve takes ideas at steve@xferrecords.com and in the Shrub Club Discord, and

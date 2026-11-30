@@ -129,8 +129,8 @@ static void kid_smk_leds(void)
 {
     uint8_t nl[LED_BUF] = {0};
     uint32_t k, c, lit = kid_lit_mask(fm1_ms);
-    for (k = 0; k < KX_COUNT; k++)
-        led_put(nl, panel.btn[KID_FX_BTN[k]], (kid.fx >> k) & 1u);
+    for (k = 0; k < KX_BTNS; k++)
+        led_put(nl, panel.btn[KID_FX_BTN[k]], kid_fx_led(k));
     led_put(nl, panel.btn[B_ARP], kid.arp && !kw.on);
     led_put(nl, panel.btn[B_SAVE], kw.on);        /* (WRITE: SAVE lit) */
     led_put(nl, panel.btn[B_PLAY], song.playing);

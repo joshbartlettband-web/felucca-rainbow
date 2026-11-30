@@ -16,6 +16,17 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 5 · Elephant · November 30, 2026
+
+- Twelve effects on the top row, two on each button: a tap for the first, another tap for the second, another for off.
+  The second one's light blinks. The new ones are BUZZ, CAVE, UNDERWATER, MAGIC, ROBOT and RADIO.
+- The effects change the friend's sound only. The beat plays on as it was, and night still darkens all of it.
+- An effect stays on until it's tapped off or the FM-1 is switched off. SLEEPY doesn't wake up by itself any more.
+- HICCUP, BUZZ and BACKWARDS follow the friend's notes and stop a moment after it goes quiet. FREEZE still holds what
+  it caught.
+- The Disco Moth is now the Queen Butterfly, with a crown and a magic wand, at a young fan's request. Same sound, and
+  her sparkles, crown and wand glint.
+
 ## 4.1 · Disco Moth · November 29, 2026
 
 - Stretch has a new look: a jack-in-the-box on a spring, in a jester's hat with a bell on each point. Same swoopy sound,

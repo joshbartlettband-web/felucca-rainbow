@@ -23,6 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LIST = ROOT / "RELEASES.md"
+RETIRED = {"DISCO MOTH": "QUEEN BUTTERFLY"}   # a friend who became another: the old releases keep the old name
 HEAD = re.compile(r"^## (\d+(?:\.\d+)?) · (.+?) · ([A-Z][a-z]+ \d{1,2}, \d{4})\s*$")
 
 
@@ -82,7 +83,7 @@ def check(rels, known=None):
             if not r["name"].upper().startswith(letter(w)):
                 errs.append(f"{label}: release {w}'s friend starts with {letter(w)}")
             whole, fix, name = w, 0, r["name"]
-            if known is not None and r["name"].upper() not in known:
+            if known is not None and RETIRED.get(r["name"].upper(), r["name"].upper()) not in known:
                 close = sorted(k.title() for k in known if k.startswith(letter(w)))
                 errs.append(f"{label}: not one of the toy's own friends (with {letter(w)}: {', '.join(close) or 'none yet'})")
         if date and r["date"] < date:
@@ -143,7 +144,7 @@ def page(rels, out):
         import gen_kid_art as g
         art = dict(g.FRIENDS)
         for r in rels:
-            key = r["name"].upper()
+            key = RETIRED.get(r["name"].upper(), r["name"].upper())
             if "." not in r["number"] and key in art:
                 fn = re.sub(r"[^a-z0-9]+", "-", r["name"].lower()).strip("-") + ".png"
                 art[key]().im.convert("RGBA").save(out / fn)
@@ -154,13 +155,15 @@ def page(rels, out):
     cards = []
     for i, r in enumerate(rels):
         f = fields(r)
+        now = RETIRED.get(r["name"].upper())
         img = (f'<img src="{pics[r["name"]]}" width="96" height="96" alt="{html.escape(r["name"])}">'
                if r["name"] in pics else "")
         lis = "".join(f"<li>{html.escape(n)}</li>" for n in r["notes"])
         kind = "a fix" if "." in r["number"] else ""
         cards.append(f'<section class="rel" style="--c: var({cols[i % 6]})" id="{f["tag"]}">{img}<div>'
                      f'<h2><span>{r["number"]}</span> {html.escape(r["name"])}</h2>'
-                     f'<p class="date">{f["date"]}{" · " + kind if kind else ""}</p><ul>{lis}</ul></div></section>')
+                     f'<p class="date">{f["date"]}{" · " + kind if kind else ""}'
+                     f'{" · now the " + html.escape(now.title()) if now else ""}</p><ul>{lis}</ul></div></section>')
     doc = f"""<!doctype html>
 <!-- Made by tools/releases.py from RELEASES.md. -->
 <html lang="en">
