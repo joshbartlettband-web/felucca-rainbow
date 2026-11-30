@@ -598,10 +598,17 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
   const txt = (f) => { let s = ""; for (let i = 0, c; (c = f(i)); i++) s += String.fromCharCode(c); return s; };
   const spelled = (keys) => { ex.web_keys(keys.reduce((m, k) => m | (1 << k), 0)); render(300); const s = `${txt(ex.web_kid_txt)} / ${txt(ex.web_kid_txt2)}`; ex.web_keys(0); render(1500); return s; };
   const cMin = spelled([7, 10, 14]), ebMaj = spelled([10, 14, 17]), gsMin = spelled([3, 6, 10]);
-  check(`C D# G is spelled C Eb G (${cMin})`, cMin === "C Eb G / C MINOR");
-  check(`Eb G Bb is Eb MAJOR (${ebMaj}); G# B D# keeps its sharps (${gsMin})`, ebMaj === "Eb G Bb / Eb MAJOR" && gsMin === "G# B D# / G# MINOR");
+  // (a translated build has its own words and note names, so there only the flats and sharps are checked)
+  const notes = (s) => s.split(" / ")[0].split(" ");
+  if (!ex.web_kid_translated()) {
+    check(`C D# G is spelled C Eb G (${cMin})`, cMin === "C Eb G / C MINOR");
+    check(`Eb G Bb is Eb MAJOR (${ebMaj}); G# B D# keeps its sharps (${gsMin})`, ebMaj === "Eb G Bb / Eb MAJOR" && gsMin === "G# B D# / G# MINOR");
+  } else {
+    check(`C D# G is spelled with a flat (${cMin})`, /^[^b#]+ [^ #]+b [^b#]+$/.test(cMin.split(" / ")[0]));
+    check(`Eb G Bb starts on a flat (${ebMaj}); G# B D# keeps its sharps (${gsMin})`, notes(ebMaj)[0].endsWith("b") && !ebMaj.includes("#") && notes(gsMin).filter((n) => n.endsWith("#")).length === 2);
+  }
   ex.web_keys(1 << 10); render(200);
-  check(`a black key alone: Eb (${txt(ex.web_kid_txt)})`, txt(ex.web_kid_txt) === "Eb");
+  check(`a black key alone: Eb (${txt(ex.web_kid_txt)})`, ex.web_kid_translated() ? txt(ex.web_kid_txt).endsWith("b") : txt(ex.web_kid_txt) === "Eb");
   ex.web_keys(0); render(1500);
   while (ex.web_kid_friend() === 12) { ex.web_enc(EN.PRESETS, 1); render(400); }   // (not SCISSORS: its keys are drums)
   render(1500);

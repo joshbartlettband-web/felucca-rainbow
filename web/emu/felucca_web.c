@@ -514,6 +514,11 @@ EXPORT void web_kid_win(void) { kid_win(0); }                                   
 EXPORT uint32_t web_kid_hat(void) { return KID_HAT; }
 EXPORT uint32_t web_kid_txt(uint32_t i) { return kf.txt && i < str_len(kf.txt) ? (uint32_t)(uint8_t)kf.txt[i] : 0u; }   /* (kid_test.mjs: the band's word) */
 EXPORT uint32_t web_kid_txt2(uint32_t i) { return kf.band == KB_CHORD && kf.bt2.sc && i < str_len(kf.l2) ? (uint32_t)(uint8_t)kf.l2[i] : 0u; }   /* (kid_test.mjs: a chord's name) */
+#if KID_LANG
+EXPORT uint32_t web_kid_translated(void) { return 1u; }   /* (kid_test.mjs: a translated build, its words not English) */
+#else
+EXPORT uint32_t web_kid_translated(void) { return 0u; }
+#endif
 EXPORT uint32_t web_kid_song_key(uint32_t song, uint32_t i) { return kid_song_key(song, i); }   /* (kid_test.mjs: FOLLOW's songs, in any language) */
 EXPORT uint32_t web_kid_card(void) { return kf.card ? 1u + kid.mode : 0u; }   /* (kid_test.mjs: ALGORITHM's card, mode + 1) */
 EXPORT uint32_t web_kid_knobs(void) { return kid.echo | (uint32_t)kid.wiggle << 8 | (uint32_t)kid.night << 16; }   /* (kid_test.mjs: KNOB 3, 4, 2) */
