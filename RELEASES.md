@@ -16,6 +16,14 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 5.1 · Elephant · December 1, 2026
+
+- In WRITE, the keys for the notes in the yellow column light up, so a child can see what's written there. While the
+  song plays, the keys light along with it (@mentoc3000 on GitHub, as are the next two).
+- A song in WRITE keeps its tempo. Before, turning only SELECT and nothing else lost the new speed at the next save.
+- The browser version open in two tabs can't wipe a saved song any more. One tab saves, and the other says its changes
+  are only for now.
+
 ## 5 · Elephant · November 30, 2026
 
 - Twelve effects on the top row, two on each button: a tap for the first, another tap for the second, another for off.
