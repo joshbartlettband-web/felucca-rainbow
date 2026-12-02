@@ -16,6 +16,14 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 5.2 · Elephant · December 2, 2026
+
+- Fixes from Felucca 1.8.4. The biggest is for the screen: some newer FM-1s showed washed-out colors, no reds or a
+  blank screen. The toy now sets the screen up the way the FM-1's own firmware does.
+- Friends that use TRIO don't click any more when a note plays again before the last one has faded.
+- Smaller fixes from Felucca for MIDI over the TRS jack, the Felucca editor, FX LATCH and LOFI's tone at extreme
+  settings. The names of everyone who made them are in CREDITS.md.
+
 ## 5.1 · Elephant · December 1, 2026
 
 - In WRITE, the keys for the notes in the yellow column light up, so a child can see what's written there. While the
