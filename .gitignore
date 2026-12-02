@@ -14,3 +14,6 @@ tools/video/island/frames*/
 tools/video/island/logs/
 tools/video/island/*.wav
 tools/video/island/*.mp4
+
+# Rainbow Waves: the screen reader words the build makes
+waves/app/web/
