@@ -1,0 +1,21 @@
+# Rainbow Waves: the build's settings (base/tools/build.py, from waves/: base/tools/build.py app)
+name = "WAVES"
+id_prefix = "FM-1_2710"                # package identity: dev FM-1_271000, releases FM-1_2710XXYYZZ
+usb_manufacturer = "Rainbow Waves"
+usb_product = "RAINBOW WAVES FM-1"
+o2 = ["dsp/wt.c", "dsp/crew.c"]        # the sound, at -O2
+include = ["dsp"]
+words = "words.tsv"
+cpu2 = true                            # the second core: four of the eight voices
+cpu2_fallback = true                   # a failure of it: one core until power-off, not a restart
+mmio_skip = ["dsp/"]
+ble = false
+companion = true
+# the site
+tagline = "Rainbow mode's friends, on wavetables"
+repo = "https://github.com/joshbartlettband-web/felucca-rainbow"
+licence = "GPL-3.0"
+credits = "Built on fm1-base (Charles Vestal) and felucca-bsp (Leo Kuroshita, Hügelton Instruments), with Rainbow mode's friends."
+author = "Josh Bartlett"
+description = "A wavetable synth for kids on the M-VAVE FM-1: fourteen friends from Rainbow mode, each a wave that changes shape as it plays, shown as a rainbow landscape."
+tags = ["synth"]
