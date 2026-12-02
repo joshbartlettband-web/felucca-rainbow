@@ -5,6 +5,13 @@
 Rainbow mode is built on [Felucca](https://github.com/hugelton/Felucca), the multi-engine synthesizer firmware for the M-VAVE FM-1 by
 Leo Kuroshita and Hügelton Instruments (GPL-3.0). Every sound, the sequencer, the screen and the web installer are Felucca's.
 
+Rainbow mode 5.2 brought in these fixes from Felucca 1.8.4 and [Felucca-Engines](https://github.com/hugelton/Felucca-Engines)
+(MIT), each by its author: the screen's full setup for newer FM-1 panels (Leo Kuroshita, with foomatic), TRIO keeping its
+filter on a retrigger (Leo Kuroshita), LOFI's tone filter within 32 bits (Paul Walsh), TRS MIDI read only on receive
+events and signed DSP scaling (Mario Faúndez Vidal), TRS MIDI timestamps under load (Felix Gebhard), Editor SysEx kept
+across an update's dispatch and FX LATCH letting go of a held effect (Jan Kampling), and no divide by a tempo of 0
+(Leo Kuroshita).
+
 ## Ideas from the community
 
 Thank you to the people who suggested these on r/MVaveFM1:
