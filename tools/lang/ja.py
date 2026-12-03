@@ -102,7 +102,7 @@ HATS = {"PARTY": "パーティー", "CROWN": "おうかん", "TOP HAT": "シル�
 # FOLLOW's songs' pictures: a friend each (gen_kid_art.py FRIENDS), shown beside the song's name and while it plays,
 # so a child who can't read yet knows which song it is (u/jrej); no two the same
 FLAG = "JP"                             # where this version's songs are from, as a flag beside them in the other versions
-ROMAJI = {                               # their names in the other versions, in capitals
+LATIN = {                               # their names in the other versions, in capitals
     'きらきらぼし': 'KIRAKIRA BOSHI', 'ちょうちょう': 'CHOCHO', 'ぶんぶんぶん': 'BUN BUN BUN', 'かっこう': 'KAKKO',
     'むすんで ひらいて': 'MUSUNDE', 'メリーさん': 'MERII SAN', 'おおきな くりのき': 'OKINA KURINOKI',
     'はるが きた': 'HARU GA KITA', 'かたつむり': 'KATATSUMURI', 'とおりゃんせ': 'TORYANSE', 'こもりうた': 'KOMORIUTA',

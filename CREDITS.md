@@ -27,7 +27,7 @@ Thank you to the people who suggested these on r/MVaveFM1:
 | u/veecheech | Omnichord strumming with chords (as dxsloop's arp mode does it) | **STRUM** (ALGORITHM): black keys pick a chord, white keys strum it |
 | u/nutty_cartoon | Show chords, not only the last key | Keys held together show their letters and the chord's name |
 | u/nutty_cartoon | An ear game: a note plays, find the key | **GUESS** (ALGORITHM), gentle: TRY AGAIN with no sound of its own |
-| u/nutty_cartoon | Simple songs to learn by following lit keys | **FOLLOW** (ALGORITHM): old songs to learn (34 in English, 101 with the other languages'), the next key lit |
+| u/nutty_cartoon | Simple songs to learn by following lit keys | **FOLLOW** (ALGORITHM): old songs to learn (34 in English, 104 with the other languages'), the next key lit |
 | u/theskyisfalling1 | Show the note value on the staff by how long a key is held, so kids learn rhythm too | The staff writes sixteenths, eighths, quarters, halves and wholes, and a held note grows while the key is down |
 | u/Yablan | Learning really basic lofi chords | **CHORDS** (ALGORITHM): lessons from first chords to lofi, the chord's keys lit and named, and a slow, swung LOFI beat to practice over |
 | u/litomanu | 303-style acid sounds | **SCIENTIST**, **FLYTRAP** and **SUNFLOWER** on ANALOG's ACID (the Scientist set like a TD-3), and the **ACID** beat with a 303-style line |
@@ -53,6 +53,22 @@ The 15 Brazilian songs in the Portuguese version's FOLLOW are copied note for no
 The Japanese version's kana are from the Misaki Gothic 2nd font by Num Kadoma (<https://littlelimit.net/misaki.htm>),
 which is free to use, change and pass on (`LICENSES/Misaki.txt`). Its FOLLOW songs are read from the scores in Japanese
 Wikipedia's articles on them (and German Wikipedia's for ちょうちょう, かっこう and きよしこのよる).
+
+## Russian
+
+The Russian version's FOLLOW has eight songs known everywhere (Twinkle, Frère Jacques, Ode to Joy and the like), with the same notes as the
+English list. Two Russian songs are read from the scores in Wikipedia's articles on them:
+
+- "Ёлочка" (В лесу родилась ёлочка, Leonid Karlovich Beckman, 1871 to 1939): the public domain score in English Wikipedia's
+  [A Spruce Was Born in the Forest](https://en.wikipedia.org/wiki/A_Spruce_Was_Born_in_the_Forest) (Wikimedia Commons,
+  "В лесу родилась ёлочка (in F).svg"), moved down to C major.
+- "Во поле берёза стояла" (a folk song, no. 39 of Rimsky-Korsakov's 100 Russian Folk Songs, op. 24, 1877): the score in Russian
+  Wikipedia's [Во поле берёза стояла](https://ru.wikipedia.org/wiki/Во_поле_берёза_стояла) (Wikimedia Commons,
+  `Rimsky-Korsakov_Vo_pole_bereza_stoyala.jpg` by Dmitrismirnov, CC BY-SA 4.0), moved down to A minor.
+
+The other versions play these two after their own songs, spelled YOLOCHKA and VO POLE BEREZA, with a Russian flag.
+
+Its Cyrillic letters are 5 x 7 capitals drawn for this project (`CYR` in `tools/gen_kid_lang.py`).
 
 ## The songs in the other languages
 
