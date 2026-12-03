@@ -9,7 +9,7 @@ PAGE = {   # its page on the site (web/make_lang_page.py)
     'install': 'Zet het op de FM-1',
     'note': 'Geen FM-1? Je kunt toch spelen, met de toetsen op het scherm of het toetsenbord van je computer. De installer en de browserpagina zijn nog in het Engels, maar het speeltje spreekt Nederlands.',
     'inside': 'Wat erin zit',
-    'facts': ['Alles op het scherm is in het Nederlands, en de noten heten C D E F G A B. Elke toets laat zijn noot zien, groot en in zijn eigen kleur.', '95 vriendjes, elk met een eigen tekening, geluid, lucht en lievelingsbeat, allemaal met een Nederlandse naam: EENHOORN, SNEEUWPOP, ZEEPAARDJE.', 'VOLGEN laat de volgende toets oplichten van 9 liedjes, zoals Vader Jacob, Lang zal hij leven en Altijd is Kortjakje ziek.', 'Voor grote mensen: houd HOME een seconde vast, dan OCT- of OCT+ voor het volume, of KNOB 1 naar links om de notenbalk te verbergen. HOME en SAVE samen 3 seconden vasthouden gaat terug naar de Felucca-synth.'],
+    'facts': ['Alles op het scherm is in het Nederlands, en de noten heten C D E F G A B. Elke toets laat zijn noot zien, groot en in zijn eigen kleur.', '95 vriendjes, elk met een eigen tekening, geluid, lucht en lievelingsbeat, allemaal met een Nederlandse naam: EENHOORN, SNEEUWPOP, ZEEPAARDJE.', 'VOLGEN laat de volgende toets oplichten van 9 liedjes, zoals Vader Jacob, Lang zal hij leven en Altijd is Kortjakje ziek. Daarna komen de liedjes uit de andere versies, elk met zijn eigen vlag.', 'Voor grote mensen: houd HOME een seconde vast, dan OCT- of OCT+ voor het volume, of KNOB 1 naar links om de notenbalk te verbergen. HOME en SAVE samen 3 seconden vasthouden gaat terug naar de Felucca-synth.'],
     'songs': 'De liedjes',
     'source': 'De noten van elk liedje komen uit de partituur in het Wikipedia-artikel erover.',
     'footer': 'Gratis en open source (GPL-3.0), gebouwd op Felucca van Leo Kuroshita en Hügelton Instruments. Een fanproject: M-VAVE heeft het niet gemaakt en steunt het niet.',
@@ -95,6 +95,7 @@ HATS = {"PARTY": "FEEST", "CROWN": "KROON", "TOP HAT": "HOGE HOED", "BUCKET": "V
 # is played once. Then a few known everywhere, the same notes as kid.c's English list.
 # FOLLOW's songs' pictures: a friend each (gen_kid_art.py FRIENDS), shown beside the song's name and while it plays,
 # so a child who can't read yet knows which song it is (u/jrej); no two the same
+FLAG = "NL"                             # where this version's songs are from, as a flag beside them in the other versions
 SONG_PICS = {
     'VADER JACOB': 'BEAR',
     'LANG ZAL HIJ': 'CUPCAKE',

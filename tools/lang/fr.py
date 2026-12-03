@@ -8,7 +8,7 @@ PAGE = {   # its page on the site (web/make_lang_page.py)
     'install': 'Installer sur le FM-1',
     'note': "Pas de FM-1 ? On peut jouer quand même, avec les touches à l'écran ou le clavier de l'ordinateur. L'installeur et la page du navigateur sont encore en anglais, mais le jouet parle français.",
     'inside': "Ce qu'il y a dedans",
-    'facts': ["Tout ce qui s'affiche est en français, et les notes s'appellent DO RÉ MI. Chaque touche montre sa note, en grand et dans sa couleur.", '95 amis, chacun avec son dessin, son son, son ciel et son rythme préféré, tous avec un nom français : LICORNE, BONHOMME, HIPPOCAMPE.', "SUIS allume la prochaine touche de 20 chansons, d'Au clair de la lune et Frère Jacques à Une souris verte et Douce nuit.", 'Pour les grands : tenez HOME une seconde, puis OCT- ou OCT+ pour le volume, ou KNOB 1 vers la gauche pour cacher la portée. HOME et SAVE ensemble pendant 3 secondes ramènent au synthé Felucca.'],
+    'facts': ["Tout ce qui s'affiche est en français, et les notes s'appellent DO RÉ MI. Chaque touche montre sa note, en grand et dans sa couleur.", '95 amis, chacun avec son dessin, son son, son ciel et son rythme préféré, tous avec un nom français : LICORNE, BONHOMME, HIPPOCAMPE.', "SUIS allume la prochaine touche de 20 chansons, d'Au clair de la lune et Frère Jacques à Une souris verte et Douce nuit. Ensuite viennent les chansons des autres versions, chacune avec son drapeau.", 'Pour les grands : tenez HOME une seconde, puis OCT- ou OCT+ pour le volume, ou KNOB 1 vers la gauche pour cacher la portée. HOME et SAVE ensemble pendant 3 secondes ramènent au synthé Felucca.'],
     'songs': 'Les chansons',
     'source': 'Les notes de chaque chanson viennent de la partition de son article sur Wikipédia.',
     'footer': "Gratuit et libre (GPL-3.0), construit sur Felucca de Leo Kuroshita et Hügelton Instruments. Un projet de fan : M-VAVE ne l'a pas fait et ne le soutient pas.",
@@ -94,6 +94,7 @@ HATS = {"PARTY": "FÊTE", "CROWN": "COURONNE", "TOP HAT": "HAUT-DE-FORME", "BUCK
 # is played once. Then a few known everywhere, the same notes as kid.c's English list.
 # FOLLOW's songs' pictures: a friend each (gen_kid_art.py FRIENDS), shown beside the song's name and while it plays,
 # so a child who can't read yet knows which song it is (u/jrej); no two the same
+FLAG = "FR"                             # where this version's songs are from, as a flag beside them in the other versions
 SONG_PICS = {
     'AU CLAIR': 'OWL',
     'FRÈRE JACQUES': 'BEAR',

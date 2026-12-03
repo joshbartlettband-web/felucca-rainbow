@@ -8,7 +8,7 @@ PAGE = {   # its page on the site (web/make_lang_page.py)
     'install': 'Mettilo sul FM-1',
     'note': "Niente FM-1? Si può suonare lo stesso, con i tasti sullo schermo o la tastiera del computer. L'installer e la pagina del browser sono ancora in inglese, ma il giocattolo parla italiano.",
     'inside': "Cosa c'è dentro",
-    'facts': ['Tutto sullo schermo è in italiano, e le note si chiamano DO RE MI. Ogni tasto mostra la sua nota, grande e nel suo colore.', '95 amici, ognuno con il suo disegno, il suo suono, il suo cielo e il suo ritmo preferito, tutti con un nome italiano: UNICORNO, PUPAZZO, CAVALLUCCIO.', 'SEGUI accende il prossimo tasto di 10 canzoni, come Fra Martino, Funiculì funiculà e Tu scendi dalle stelle.', 'Per i grandi: tieni premuto HOME un secondo, poi OCT- o OCT+ per il volume, oppure KNOB 1 a sinistra per togliere il pentagramma. HOME e SAVE insieme per 3 secondi riportano al synth Felucca.'],
+    'facts': ['Tutto sullo schermo è in italiano, e le note si chiamano DO RE MI. Ogni tasto mostra la sua nota, grande e nel suo colore.', '95 amici, ognuno con il suo disegno, il suo suono, il suo cielo e il suo ritmo preferito, tutti con un nome italiano: UNICORNO, PUPAZZO, CAVALLUCCIO.', 'SEGUI accende il prossimo tasto di 10 canzoni, come Fra Martino, Funiculì funiculà e Tu scendi dalle stelle. Poi arrivano le canzoni delle altre versioni, ognuna con la sua bandiera.', 'Per i grandi: tieni premuto HOME un secondo, poi OCT- o OCT+ per il volume, oppure KNOB 1 a sinistra per togliere il pentagramma. HOME e SAVE insieme per 3 secondi riportano al synth Felucca.'],
     'songs': 'Le canzoni',
     'source': 'Le note di ogni canzone vengono dalla partitura nella sua voce su Wikipedia.',
     'footer': "Gratuito e open source (GPL-3.0), costruito su Felucca di Leo Kuroshita e Hügelton Instruments. Un progetto di fan: M-VAVE non l'ha fatto e non lo sostiene.",
@@ -94,6 +94,7 @@ HATS = {"PARTY": "FESTA", "CROWN": "CORONA", "TOP HAT": "CILINDRO", "BUCKET": "P
 # is played once. Then a few known everywhere, the same notes as kid.c's English list.
 # FOLLOW's songs' pictures: a friend each (gen_kid_art.py FRIENDS), shown beside the song's name and while it plays,
 # so a child who can't read yet knows which song it is (u/jrej); no two the same
+FLAG = "IT"                             # where this version's songs are from, as a flag beside them in the other versions
 SONG_PICS = {
     'FRA MARTINO': 'BEAR',
     'FUNICULÌ': 'TRAIN',

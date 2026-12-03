@@ -9,7 +9,7 @@ PAGE = {   # its page on the site (web/make_lang_page.py)
     'install': 'Ponlo en el FM-1',
     'note': '¿No tienes un FM-1? Igual se puede tocar, con las teclas de la pantalla o el teclado de la computadora. El instalador y la página del navegador siguen en inglés, pero el juguete habla español.',
     'inside': 'Qué tiene',
-    'facts': ['Todo en la pantalla está en español, y las notas se llaman DO RE MI. Cada tecla muestra su nota, grande y en su color.', '95 amigos, cada uno con su dibujo, su sonido, su cielo y su ritmo favorito, todos con nombre en español: UNICORNIO, AJOLOTE, CABALLITO.', 'SIGUE enciende la próxima tecla de 10 canciones, como Las mañanitas, La cucaracha, Martinillo y Mambrú.', 'Para los grandes: mantén HOME un segundo y luego OCT- u OCT+ para el volumen, o gira KNOB 1 a la izquierda para quitar el pentagrama. HOME y SAVE juntos durante 3 segundos vuelven al sintetizador Felucca.'],
+    'facts': ['Todo en la pantalla está en español, y las notas se llaman DO RE MI. Cada tecla muestra su nota, grande y en su color.', '95 amigos, cada uno con su dibujo, su sonido, su cielo y su ritmo favorito, todos con nombre en español: UNICORNIO, AJOLOTE, CABALLITO.', 'SIGUE enciende la próxima tecla de 10 canciones, como Las mañanitas, La cucaracha, Martinillo y Mambrú. Después vienen las canciones de las otras versiones, cada una con su bandera.', 'Para los grandes: mantén HOME un segundo y luego OCT- u OCT+ para el volumen, o gira KNOB 1 a la izquierda para quitar el pentagrama. HOME y SAVE juntos durante 3 segundos vuelven al sintetizador Felucca.'],
     'songs': 'Las canciones',
     'source': 'Las notas de cada canción vienen de la partitura de su artículo en Wikipedia.',
     'footer': 'Gratis y de código abierto (GPL-3.0), hecho sobre Felucca de Leo Kuroshita y Hügelton Instruments. Un proyecto de fans: M-VAVE no lo hizo y no lo respalda.',
@@ -95,6 +95,8 @@ HATS = {"PARTY": "FIESTA", "CROWN": "CORONA", "TOP HAT": "CHISTERA", "BUCKET": "
 # is played once. Then a few known everywhere, the same notes as kid.c's English list.
 # FOLLOW's songs' pictures: a friend each (gen_kid_art.py FRIENDS), shown beside the song's name and while it plays,
 # so a child who can't read yet knows which song it is (u/jrej); no two the same
+FLAG = "ES"                             # where this version's songs are from, as a flag beside them in the other versions
+FLAGS = {"LAS MAÑANITAS": "MX", "LA CUCARACHA": "MX"}   # (the ones from Mexico)
 SONG_PICS = {
     'LAS MAÑANITAS': 'SUNFLOWER',
     'LA CUCARACHA': 'LADYBUG',

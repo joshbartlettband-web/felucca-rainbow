@@ -88,6 +88,8 @@ HATS = {"PARTY": "FESTA", "CROWN": "COROA", "TOP HAT": "CARTOLA", "BUCKET": "PES
 # everywhere, written as notes. Each has to fit the keys at OCT 0 (F3 .. G5).
 # FOLLOW's songs' pictures: a friend each (gen_kid_art.py FRIENDS), shown beside the song's name and while it plays,
 # so a child who can't read yet knows which song it is (u/jrej); no two the same
+FLAG = "BR"                             # where this version's songs are from, as a flag beside them in the other versions
+SHORT = {"BORBOLETINHA": "BORBOLETA"}   # (where the letters are wider, in the Japanese version)
 SONG_PICS = {
     'CIRANDA': 'SUNFLOWER',
     'ATIREI O PAU': 'KITTY',

@@ -11,7 +11,7 @@ PAGE = {   # its page on the site (web/make_lang_page.py)
     'install': 'Auf den FM-1 spielen',
     'note': 'Kein FM-1? Man kann trotzdem spielen, mit den Tasten auf dem Bildschirm oder der Computertastatur. Der Installer und die Browserseite sind noch auf Englisch, aber das Spielzeug spricht Deutsch.',
     'inside': 'Was drin ist',
-    'facts': ['Alles auf dem Bildschirm ist auf Deutsch, und die Noten heißen C D E F G A H, wie in der Schule. Jede Taste zeigt ihren Ton groß und in seiner Farbe.', '95 Freunde, jeder mit eigenem Bild, Klang, Himmel und Lieblingsbeat, alle mit deutschen Namen: EINHORN, SCHNEEMANN, SEEPFERDCHEN.', 'FOLGEN lässt die nächste Taste von 21 Liedern leuchten, von Alle meine Entchen und Hänschen klein bis Kuckuck, Kuckuck und Stille Nacht.', 'Für Erwachsene: HOME eine Sekunde halten, dann OCT- oder OCT+ für die Lautstärke, oder KNOB 1 nach links, um die Notenlinien auszublenden. HOME und SAVE 3 Sekunden zusammen halten führt zurück zum Felucca-Synth.'],
+    'facts': ['Alles auf dem Bildschirm ist auf Deutsch, und die Noten heißen C D E F G A H, wie in der Schule. Jede Taste zeigt ihren Ton groß und in seiner Farbe.', '95 Freunde, jeder mit eigenem Bild, Klang, Himmel und Lieblingsbeat, alle mit deutschen Namen: EINHORN, SCHNEEMANN, SEEPFERDCHEN.', 'FOLGEN lässt die nächste Taste von 21 Liedern leuchten, von Alle meine Entchen und Hänschen klein bis Kuckuck, Kuckuck und Stille Nacht. Danach kommen die Lieder der anderen Ausgaben, jedes mit seiner Flagge.', 'Für Erwachsene: HOME eine Sekunde halten, dann OCT- oder OCT+ für die Lautstärke, oder KNOB 1 nach links, um die Notenlinien auszublenden. HOME und SAVE 3 Sekunden zusammen halten führt zurück zum Felucca-Synth.'],
     'songs': 'Die Lieder',
     'source': 'Die Noten jedes Liedes stammen aus der Partitur im Wikipedia-Artikel darüber.',
     'footer': 'Kostenlos und quelloffen (GPL-3.0), gebaut auf Felucca von Leo Kuroshita und Hügelton Instruments. Ein Fanprojekt: M-VAVE hat es nicht gemacht und unterstützt es nicht.',
@@ -97,6 +97,8 @@ HATS = {"PARTY": "PARTY", "CROWN": "KRONE", "TOP HAT": "ZYLINDER", "BUCKET": "FI
 # is played once. Then a few known everywhere, the same notes as kid.c's English list.
 # FOLLOW's songs' pictures: a friend each (gen_kid_art.py FRIENDS), shown beside the song's name and while it plays,
 # so a child who can't read yet knows which song it is (u/jrej); no two the same
+FLAG = "DE"                             # where this version's songs are from, as a flag beside them in the other versions
+SHORT = {"VOGELHOCHZEIT": "VOGEL HOCHZEIT"}   # (where the letters are wider, in the Japanese version)
 SONG_PICS = {
     'ALLE ENTCHEN': 'DUCKY',
     'HÄNSCHEN KLEIN': 'TURTLE',

@@ -11,7 +11,7 @@ PAGE = {   # its page on the site (web/make_lang_page.py)
     'install': 'Legg den på FM-1',
     'note': 'Ingen FM-1? Du kan spille likevel, med tangentene på skjermen eller tastaturet på datamaskinen. Installasjonen og nettleserversjonen er fortsatt på engelsk, men leken snakker norsk.',
     'inside': 'Hva som er inni',
-    'facts': ['Alt på skjermen er på norsk, og tonene heter C D E F G A H, som på skolen. Hver tangent viser tonen sin, stort og i sin egen farge.', '95 venner, hver med egen tegning, egen lyd, egen himmel og favorittrytme, alle med norske navn: ENHJØRNING, SNØMANN, SJØHEST.', 'FØLG lyser opp neste tangent i 7 sanger, som Fader Jakob, Hurra for deg som fyller ditt år og Glade jul.', 'For voksne: hold HOME et sekund, og så OCT- eller OCT+ for volumet, eller vri KNOB 1 mot venstre for å skjule notelinjene. HOME og SAVE sammen i 3 sekunder går tilbake til Felucca-synthen.'],
+    'facts': ['Alt på skjermen er på norsk, og tonene heter C D E F G A H, som på skolen. Hver tangent viser tonen sin, stort og i sin egen farge.', '95 venner, hver med egen tegning, egen lyd, egen himmel og favorittrytme, alle med norske navn: ENHJØRNING, SNØMANN, SJØHEST.', 'FØLG lyser opp neste tangent i 7 sanger, som Fader Jakob, Hurra for deg som fyller ditt år og Glade jul. Etterpå kommer sangene fra de andre utgavene, hver med sitt flagg.', 'For voksne: hold HOME et sekund, og så OCT- eller OCT+ for volumet, eller vri KNOB 1 mot venstre for å skjule notelinjene. HOME og SAVE sammen i 3 sekunder går tilbake til Felucca-synthen.'],
     'songs': 'Sangene',
     'source': 'Tonene i hver sang kommer fra notene i Wikipedia-artikkelen om den.',
     'footer': 'Gratis og åpen kildekode (GPL-3.0), bygget på Felucca av Leo Kuroshita og Hügelton Instruments. Et fanprosjekt: M-VAVE har ikke laget den og står ikke bak den.',
@@ -97,6 +97,7 @@ HATS = {"PARTY": "FEST", "CROWN": "KRONE", "TOP HAT": "FLOSSHATT", "BUCKET": "FI
 # is played once. Then a few known everywhere, the same notes as kid.c's English list.
 # FOLLOW's songs' pictures: a friend each (gen_kid_art.py FRIENDS), shown beside the song's name and while it plays,
 # so a child who can't read yet knows which song it is (u/jrej); no two the same
+FLAG = "NO"                             # where this version's songs are from, as a flag beside them in the other versions
 SONG_PICS = {
     'FADER JAKOB': 'BEAR',
     'HURRA FOR DEG': 'CUPCAKE',
