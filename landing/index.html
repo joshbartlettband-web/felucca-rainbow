@@ -8,10 +8,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rainbow mode for the FM-1</title>
-<meta name="description" content="A music toy for little hands on the M-VAVE FM-1. 100 friends, 21 beats and a color for every note. It's free, and you can try it in your browser.">
+<meta name="description" content="A music toy for little hands on the M-VAVE FM-1. 101 friends, 21 beats and a color for every note. It's free, and you can try it in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Rainbow mode for the FM-1">
-<meta property="og:description" content="A music toy for little hands on the M-VAVE FM-1. 100 friends, 21 beats and a color for every note. It's free, and you can try it in your browser.">
+<meta property="og:description" content="A music toy for little hands on the M-VAVE FM-1. 101 friends, 21 beats and a color for every note. It's free, and you can try it in your browser.">
 <meta property="og:image" content="@SITE@/card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23241830'/%3E%3Crect x='3' y='3' width='10' height='2' fill='%23ec3440'/%3E%3Crect x='3' y='6' width='10' height='2' fill='%23ffd82e'/%3E%3Crect x='3' y='9' width='10' height='2' fill='%2350c85a'/%3E%3Crect x='3' y='12' width='10' height='1' fill='%233880f4'/%3E%3C/svg%3E">
@@ -57,6 +57,8 @@
   .facts li:nth-child(4) { --c: var(--green); } .facts li:nth-child(5) { --c: var(--blue); } .facts li:nth-child(6) { --c: var(--purple); }
   .poster { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; border-radius: 18px; image-rendering: auto; }
   .cards { display: grid; gap: 16px; }
+  .howto p { color: var(--soft); max-width: 46rem; }
+  .howto video { margin: 0 auto 10px; }
   .card { background: var(--panel); border-radius: 18px; padding: 22px 20px; }
   .card h3 { margin: 0 0 6px; font-size: 1.25rem; }
   .card p { margin: 0 0 14px; color: var(--soft); }
@@ -134,11 +136,12 @@
       <p class="lede">A music toy for little hands. It's free firmware that turns the M-VAVE FM-1 synth into something a young kid can play. It started as a toy for one four-year-old, and then the r/MVaveFM1 crowd kept sending friends.</p>
       <div class="buttons">
         <a class="btn" href="webapp/try/">Try it in your browser</a>
+        <a class="btn alt" href="#how-to-play">How to play: a video</a>
         <a class="btn alt" href="webapp/installer/">Put it on an FM-1</a>
         <a class="btn alt" href="readme/">Every control</a>
       </div>
       <!--PIN--><p class="lede" style="font-size:1rem;margin:0 0 .6rem">Heads up: the FM-1 installer still has the last version while we check the new one. The browser version has everything.</p><!--/PIN-->
-      <p class="lede" style="font-size:1rem;margin:0 0 .6rem">In other languages, each with its own songs: <a href="pt/" lang="pt-BR">Português</a>, <a href="es/" lang="es">Español</a>, <a href="fr/" lang="fr">Français</a>, <a href="it/" lang="it">Italiano</a>, <a href="de/" lang="de">Deutsch</a>, <a href="nl/" lang="nl">Nederlands</a>, <a href="sv/" lang="sv">Svenska</a>, <a href="no/" lang="nb">Norsk</a>, <a href="da/" lang="da">Dansk</a>, <a href="ja/" lang="ja">日本語</a>, <a href="ru/" lang="ru">Русский</a>.</p>
+      <p class="lede" style="font-size:1rem;margin:0 0 .6rem">In other languages, each with its own songs first: <a href="pt/" lang="pt-BR">Português</a>, <a href="es/" lang="es">Español</a>, <a href="fr/" lang="fr">Français</a>, <a href="it/" lang="it">Italiano</a>, <a href="de/" lang="de">Deutsch</a>, <a href="nl/" lang="nl">Nederlands</a>, <a href="sv/" lang="sv">Svenska</a>, <a href="no/" lang="nb">Norsk</a>, <a href="da/" lang="da">Dansk</a>, <a href="ja/" lang="ja">日本語</a>, <a href="ru/" lang="ru">Русский</a>.</p>
       <p class="lede" style="font-size:1rem;margin:0">No FM-1? You can still play. Use the keys on the screen or your computer keyboard.</p>
       <p class="lede" style="font-size:1rem;margin:.6rem 0 0"><a href="rainbow-mode.mp4" download="rainbow-mode.mp4">Download the video</a> (one minute) if you want to share it.</p>
     </div>
@@ -147,14 +150,23 @@
     </video>
   </section>
 
+  <section class="howto" id="how-to-play" aria-labelledby="howto-h">
+    <h2 id="howto-h">How to play, one step at a time</h2>
+    <p>Seven minutes, narrated, and slow enough to play along with. Sit with your kid, an FM-1 or the <a href="webapp/try/">browser version</a> in front of you, and pause whenever you like. It shows every control as it's used: the friends, the knobs, the silly sounds, beats and skies, the games, writing a song, and the grown-up settings.</p>
+    <video controls playsinline preload="none" poster="how-to-play.jpg" aria-label="How to play Rainbow mode, narrated. An FM-1 is shown from above with its screen large above it. Each control glows before it is used, and a rainbow arrow shows which way to turn each knob. Eight chapters: saying hello, meeting the friends, the four knobs, silly sounds, beats and skies, the games (3 FRIENDS, GUESS, FOLLOW and COPY ME), writing a song, and the settings for grown-ups.">
+      <source src="how-to-play.mp4" type="video/mp4">
+    </video>
+    <p><a href="how-to-play.mp4" download="rainbow-mode-how-to-play.mp4">Download the how-to video</a> to watch it offline.</p>
+  </section>
+
   <h2>What it feels like</h2>
   <ul class="facts">
     <li>Every key shows its note, big and in its own color, like the bells in a music class. C is red, D is orange, E yellow, F green, G teal, A purple and B pink.</li>
-    <li>There are 100 friends, and each one has its own picture, sound, sky and favorite beat. Ducks, a unicorn, a T-Rex, a fire truck with a siren, a piano that plays a real piano recording. Twelve of them came straight from a kid's imagination, like Spider Mom and Dragon Duck. The newest five are a dance squad: Wobble jiggles, Pom-Pom bounces, Boombox thumps, Stretch springs out of its box for the high notes, and the Queen Butterfly waves a magic wand.</li>
+    <li>There are 101 friends, and each one has its own picture, sound, sky and favorite beat. Ducks, a unicorn, a T-Rex, a fire truck with a siren, a piano that plays a real piano recording. Twelve of them came straight from a kid's imagination, like Spider Mom and Dragon Duck. The newest five are a dance squad: Wobble jiggles, Pom-Pom bounces, Boombox thumps, Stretch springs out of its box for the high notes, and the Queen Butterfly waves a magic wand.</li>
     <li>21 beats, from Disco and Reggae to Lofi, Acid and a real drum break. The bass line always fits whatever keys get pressed.</li>
     <li>The knobs make the friend big or small, turn day into night, add an echo and make everything wiggle. The top buttons are sound tricks like hiccup, backwards and freeze.</li>
     <li>The ALGORITHM dial changes how the keys play. One key can play a whole chord. The keys can strum like an Omnichord. Or the black keys hold chords while the white keys play the tune.</li>
-    <li>There are games, too. GUESS is an ear game. FOLLOW lights the next key of 34 old songs. CHORDS teaches chords, from a first C to lofi sevenths. In COPY ME the friend plays a pattern and your kid plays it back.</li>
+    <li>There are games, too. GUESS is an ear game. FOLLOW lights the next key of 34 old songs, then the songs from the other languages, each with its flag. CHORDS teaches chords, from a first C to lofi sevenths. In COPY ME the friend plays a pattern and your kid plays it back.</li>
     <li>Every game won is a star, and stars open secrets. Ten stars gets a new hat. At 25 the northern lights come out.</li>
     <li>SAVE opens a big staff for writing songs, Mario Paint style. Each key puts a friend on the staff, PLAY sings it back, and it's still there tomorrow. Play along while it loops to add more.</li>
     <li>A music staff drops in as you play and writes each note in its color. Hold a key longer and the note gets longer, so a quick tap is a sixteenth and a long press is a whole note.</li>
@@ -166,7 +178,7 @@
   <ul class="screens">
     <li><img src="screen-1.png" width="480" height="480" alt="A rainbow, a rubber duck and a big HI!"><p><b>Hello</b>A greeting every time it starts</p></li>
     <li><img src="screen-2.png" width="480" height="480" alt="A rubber duck among bubbles, with a big letter G at the bottom"><p><b>A color for every note</b>Press a key, see its letter</p></li>
-    <li><img src="screen-3.png" width="480" height="480" alt="A unicorn under a rainbow, named at the bottom"><p><b>100 friends</b>Turn PRESETS to meet them</p></li>
+    <li><img src="screen-3.png" width="480" height="480" alt="A unicorn under a rainbow, named at the bottom"><p><b>101 friends</b>Turn PRESETS to meet them</p></li>
     <li><img src="screen-4.png" width="480" height="480" alt="A ghost in a starry sky, with SPOOKY at the bottom"><p><b>21 beats</b>Press PLAY, and the friend dances</p></li>
     <li><img src="screen-5.png" width="480" height="480" alt="A very big ghost, with GIANT at the bottom"><p><b>Sound tricks</b>Tap a top button: GIANT</p></li>
     <li><img src="screen-6.png" width="480" height="480" alt="A night sky with a moon and three ghosts"><p><b>Day to night</b>A knob changes the sky and the sound</p></li>
@@ -176,7 +188,7 @@
   </ul>
 
   <h2>Meet the friends</h2>
-  <img class="poster" src="friends.png" width="1080" height="1350" alt="All 100 friends with their names">
+  <img class="poster" src="friends.png" width="1080" height="1462" alt="All 101 friends with their names">
 
   <h2>Try it</h2>
   <div class="cards">

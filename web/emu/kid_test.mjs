@@ -41,7 +41,7 @@ const shot = (name) => {
   fs.writeFileSync(`${outDir}/kid_${name}.ppm`, Buffer.concat([Buffer.from("P6 240 240 255\n"), b]));
 };
 const WHITE = 0xFFFF;
-const NF = 101;                                                              // the friends (kid_art.h KID_N), the secret one last
+const NF = 102;                                                              // the friends (kid_art.h KID_N), the secret one last
 const NFP = NF - 1;                                                          // (the ones PRESETS shows before the 50 stars)
 const KID_Y = (step) => 54 - 3 * step;
 const FXB = [B.FX, B.SCL, B.ENV, B.LFO, B.EDIT, B.GLO];
@@ -694,6 +694,22 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
     check(`..and its picture at the band's left, there while it plays too (${inks()} colours)`, inks() >= 4);
     tapb(B.SEQ); render(200);
     check("..the next song: another picture", slot() !== pic1 && inks() >= 4);
+    /* u/comsK, u/Competitive_Tank_150: every version has all the songs, its own first, then the others with a flag */
+    const n = ex.web_kid_nsongs();
+    let f = 0;
+    while (f < n && !ex.web_kid_song_flag(f)) f++;
+    const flagBox = () => { const ink = col(52, 26, 58); for (let x = 38; x < 56; x++) if (px(x, 226) !== ink || px(x, 237) !== ink) return false;
+                            for (let y = 226; y < 238; y++) if (px(38, y) !== ink || px(55, y) !== ink) return false; return true; };
+    check(`all the songs: ${n}, the first ${f} this version's own`, n >= 100 && f >= 7 && f < n);
+    check("..its own songs: no flag", !flagBox());
+    for (let j = 2; j < f; j++) tapb(B.SEQ);
+    render(2000);
+    shot("follow_flag");
+    check(`..a song from another version (song ${f + 1}): its flag at the picture's corner, there while it plays`, flagBox() &&
+          ((ex.web_lit_keys() >> sk(f, 0)) & 1) === 1);
+    for (let j = f; j < n; j++) tapb(B.SEQ);
+    render(200);
+    check("..after the last song, the first again", ((ex.web_lit_keys() >> k0) & 1) === 1);
   }
   // CHORDS (u/Yablan): a lesson's chord lights up with its name; exactly its keys say YES and light the next; four make
   // the loop; SEQ the next lesson; PLAY the LOFI beat, a bar a chord
@@ -785,19 +801,41 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
   check("keys write their notes, a column each (C red, C red, G teal, A purple)",
         ball(0, 0) === C_RED && ball(1, 0) === C_RED && ball(2, 4) === G_TEAL && ball(3, 5) === A_PUR);
   tapb(B.OCTDN);                                                              // back to column 3 (the A)
+  check("WRITE: moving back lights the key for the selected column", ex.web_lit_keys() === (1 << 16));
   key(16);
   check("the same key again takes its note out", ball(3, 5) !== A_PUR);
+  check("WRITE: removing the note turns its LED off", ex.web_lit_keys() === 0);
   key(14);                                                                    // a G there instead, then column 4
   tapb(B.OCTDN); tapb(B.HOME);                                                // HOME wipes column 3
   check("HOME wipes the column", ball(3, 4) !== G_TEAL && ball(2, 4) === G_TEAL);
   ex.web_keys((1 << 7) | (1 << 11)); render(150); ex.web_keys(0); render(250);   // C and E together: one column
   check("two keys together: a chord in one column", ball(3, 0) === C_RED && ball(3, 2) !== ball(3, 1));
+  tapb(B.OCTDN);
+  check("WRITE: both keys light in a column with a chord", ex.web_lit_keys() === ((1 << 7) | (1 << 11)));
   peak = 0;
   tapb(B.PLAY); render(2200);
   shot("write2");
   check(`PLAY: the song plays (peak ${peak.toFixed(3)})`, ex.web_playing() === 1 && peak > 0.03);   // (silence is ~0; a
                                                   // song 0.05 or so: the friend's own level and phase move it a little)
+  const playbackKeys = [1 << 7, 1 << 7, 1 << 14, (1 << 7) | (1 << 11)];
+  const litColumns = new Set();
+  let playbackMatches = true, wraps = 0, previousColumn = ex.web_kid_wat();
+  for (let i = 0; i < 600 && wraps < 2; i++) {
+    render(30);                                             // allow the 15 ms UI frame to refresh the LEDs
+    const column = ex.web_kid_wat();
+    if (column === previousColumn) {
+      litColumns.add(column);
+      playbackMatches &&= ex.web_lit_keys() === playbackKeys[column];
+    }
+    if (column < previousColumn) wraps++;
+    previousColumn = column;
+  }
+  check("WRITE: playback lights each column's notes and chords through two loops",
+        playbackMatches && litColumns.size === 4 && wraps === 2);
   tapb(B.PLAY); render(500);
+  check("WRITE: stopping restores the cursor's chord LEDs", ex.web_lit_keys() === ((1 << 7) | (1 << 11)));
+  tapb(B.OCTUP);
+  check("WRITE: moving forward to an empty column turns the LEDs off", ex.web_lit_keys() === 0);
   for (let i = 0; i < 18; i++) tapb(B.SEQ);                                   // (a late beat: it needs 5 bits to be kept)
   const wb = ex.web_kid_wbeat();
   render(5000);
@@ -845,6 +883,54 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
   check("SAVE again: back to playing (the friend's name, SAVE dark)", !((ex.web_lit_buttons() >> B.SAVE) & 1) && band() !== "");
   key(12); render(300);
   check("and the keys play as before", peak > 0.05);
+}
+
+// A tempo-only edit must survive the save timer, SAVE, and a power cycle.
+{
+  const boot = async (nor) => {
+    const e = (await WebAssembly.instantiate(fs.readFileSync(wasmPath), {})).instance.exports;
+    e._initialize();
+    if (nor) new Uint8Array(e.memory.buffer, e.web_nor(), e.web_nor_size()).set(nor);
+    else e.web_nor_erase();
+    e.web_boot();
+    const tick = (ms) => { for (let k = 0; k < Math.round(ms * 44.1); k += 128) e.web_render(128); };
+    const tap = (b) => { e.web_buttons(1 << b); tick(60); e.web_buttons(0); tick(120); };
+    const flash = () => new Uint8Array(e.memory.buffer, e.web_nor(), e.web_nor_size()).slice();
+    const beatMs = () => {
+      tap(B.PLAY);
+      let last = e.web_kid_wat(), first = 0, elapsed = 0;
+      for (let i = 0; i < 250; i++) {
+        tick(10);
+        const at = e.web_kid_wat();
+        if (at === last) continue;
+        last = at;
+        if (first) { elapsed = e.web_now_ms() - first; break; }
+        first = e.web_now_ms();
+      }
+      tap(B.PLAY);
+      return elapsed;
+    };
+    tick(6500);
+    tap(B.SAVE);
+    return { e, tick, tap, flash, beatMs };
+  };
+  const a = await boot();
+  a.e.web_keys(1 << 7); a.tick(100); a.e.web_keys(0); a.tick(5000);
+  const original = a.beatMs();
+  a.e.web_enc(EN.SELECT, 24); a.tick(5000);                                 // 180 BPM, autosaved while still in WRITE
+  const fast = a.beatMs();
+  check(`WRITE's tempo-only edit speeds up playback (${original} to ${fast} ms)`, fast > 310 && fast < 355 && original > fast + 40);
+  const b = await boot(a.flash());
+  const restoredFast = b.beatMs();
+  check(`..autosave restores the same note and fast tempo (${restoredFast} ms)`, b.e.web_kid_wnote(0, 0) === 8 && Math.abs(restoredFast - fast) < 20);
+  a.e.web_enc(EN.SELECT, -24); a.tick(60);                                   // 60 BPM, then SAVE before the timer
+  a.tap(B.SAVE);
+  const c = await boot(a.flash());
+  const restoredSlow = c.beatMs();
+  check(`..SAVE restores the same note and slow tempo (${restoredSlow} ms)`, c.e.web_kid_wnote(0, 0) === 8 && Math.abs(restoredSlow - 1000) < 20);
+  a.tap(B.SAVE);
+  const reentered = a.beatMs();
+  check(`..going straight back into WRITE keeps its slow tempo (${reentered} ms)`, Math.abs(reentered - 1000) < 20);
 }
 
 // SEQ: ten beats, each named in the band; the friend's bass line plays with them

@@ -12,7 +12,7 @@ at the next power-on.
 | Control | What happens |
 | --- | --- |
 | Keys | Play the friend's sound. The note's letter shows big in the band at the bottom, in its own color, and the friend hops. A music staff drops in at the top and writes the note (see below). |
-| PRESETS | Next or previous friend (100 of them, and a secret one; each with its own picture, sound, home sky and favorite beat). |
+| PRESETS | Next or previous friend (101 of them, and a secret one; each with its own picture, sound, home sky and favorite beat). |
 | ALGORITHM | How the keys play, one step per turn (below): 1 FRIEND, 3 FRIENDS, STRUM, ACCORDION, GUESS, FOLLOW, CHORDS, COPY ME. |
 | SELECT | The beat slower or faster (SLOW, WALK, FAST). |
 | KNOB 1 | Big and small. Low notes make a big friend, high notes a small one. OCT- and OCT+ do the same. |
@@ -126,9 +126,9 @@ friends, the way Mario Paint's composer did, and plays it back.
 | --- | --- |
 | Keys | Write a note in the yellow column (a drum friend's keys write its drums, as they play them): the friend being written with, in a ball of the note's color. It plays as it lands, and the column moves on when the key is let go. Two keys together make a chord (two notes in a column). The same key again takes its note out. |
 | PRESETS | The friend to write with (shown in the band). A song has a band of up to three friends; a fourth takes the place of the one used least (its notes become the new friend's). |
-| OCT- / OCT+ | The yellow column back and forward (32 columns, 4 pages of 8: the dots). |
+| OCT- / OCT+ | Move the yellow cursor back and forward (32 columns, 4 pages of 8). While stopped, the keys for the selected column's notes light up. |
 | HOME | Wipes the column (held 1 s it is the grown-ups' VOLUME, as always). While the song plays, it wipes the column that is playing. |
-| PLAY | Plays the song from the start, in a loop: the column turns green and the friend of each note hops along over it. PLAY again stops. On a song with nothing written yet, the loop is two bars, to play into (below). |
+| PLAY | Plays the song from the start, in a loop: the column turns green, its notes' keys light up, and the friend of each note hops along over it. PLAY again stops. On a song with nothing written yet, the loop is two bars, to play into (below). |
 | Keys, while it plays | Loop and layer: a key is written where the beat is (into the nearest column), and is heard the next time round. The band says LOOP. PRESETS picks another friend for the next layer (up to three friends, two notes a column). A note is only added while it plays; HOME wipes the column being played. |
 | SEQ | A beat under it: none, then each of the 21 (drums only). |
 | SELECT | Slower or faster. |
@@ -290,6 +290,11 @@ and no extra pictures):
 
 Their levels are set like every friend's (the loudness test in `kid_test.mjs`), and the test checks each move.
 
+Then the Hot Dog (release 7), for a fan in Norway whose first song on the piano, 30 years ago, was Pølser her (Hot Cross
+Buns, with words about hot dogs with ketchup and mustard): a hot dog in its bun with zigzags of mustard and ketchup. It
+plays VOICE's VOX LEAD, a kazoo-ish voice, under confetti, with a POLKA. It's the picture for PØLSER HER in the
+Norwegian version.
+
 And the little moves everyone else has (`kid_moves`, `kid_face_px`), with no pictures of their own:
 
 - **Blinks.** Every few seconds a friend closes its eyes for a moment (and now and then blinks twice). The build records where
@@ -362,7 +367,7 @@ installer and browser pages around them are still in English.
 - `installer-pin.txt`: a rollback switch for the public installer. A run number in it makes the site's installer offer that earlier
   run's firmware instead of the newest build (nothing is deleted; the browser version and the private installer stay on the newest, and
   the landing page says so while it is pinned). Empty it and push to follow the newest again.
-- `tools/gen_kid_art.py`: the 101 pictures (100 and a secret), drawn from shapes on a 48 x 48 grid and outlined
+- `tools/gen_kid_art.py`: the 102 pictures (101 and a secret), drawn from shapes on a 48 x 48 grid and outlined
   automatically. `python3 tools/gen_kid_art.py /tmp/kid_art.h --png /tmp/sheet.png` writes a contact
   sheet to look at. The build runs it (`tools/build.py` generate).
 - `firmware/src/kid.c`: everything else (sounds, knobs, buttons, the screen). It takes over the main
@@ -372,6 +377,13 @@ installer and browser pages around them are still in English.
   (`node tools/video/record_langs.mjs build OUT`, after the browser builds are in `build/emu` and `build/langs/LL`). Then
   `compose_tour.py video OUT.mp4` in OUT. `record_short.mjs` is the one-minute cut on the front page: the hellos of
   the languages, quickly, then what is new.
+  `record_howto.mjs` is the narrated how-to on the front page (`landing/how-to-play.mp4`, seven minutes, eight chapters, one
+  control a scene, for a kid and a grown-up together). Its lines are in `howto_narration.json`; to make it again:
+  `python3 tools/video/narrate.py VOICE` (Gemini's text-to-speech, voice Aoede; each take is transcribed back and spoken again
+  if the words are off), `node tools/video/record_howto.mjs build/emu/felucca.wasm OUT VOICE` (each scene stretched to its
+  line), then in OUT `python3 tools/video/mix_narration.py VOICE` and `python3 tools/video/compose_howto.py video DEVICE.png
+  how-to-play.mp4`, where DEVICE.png is the browser version's FM-1 (`#device`, wide, switched on) screenshotted at 2x.
+  Write the lines as they are said (F X, L F O, S E Q), with no direction in them: the voice reads it aloud.
 - `landing/`: the site's front page (the one link to share): a demo video, screenshots, the friends and how to try it. The workflow
   copies it to the site's root and fills in the site's address.
 - `landing/readme/`: every control on one page of the site (`/readme/`), a short version of the tables above. When a control

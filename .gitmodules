@@ -1,0 +1,3 @@
+[submodule "waves/base"]
+	path = waves/base
+	url = https://github.com/charlesvestal/fm1-base

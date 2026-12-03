@@ -11,7 +11,7 @@ PAGE = {   # its page on the site (web/make_lang_page.py)
     'install': 'Læg det på FM-1',
     'note': 'Ingen FM-1? Man kan spille alligevel, med tangenterne på skærmen eller computerens tastatur. Installationen og browsersiden er stadig på engelsk, men legetøjet taler dansk.',
     'inside': 'Hvad der er i det',
-    'facts': ['Alt på skærmen er på dansk, og tonerne hedder C D E F G A H, som i skolen. Hver tangent viser sin tone, stort og i sin egen farve.', '95 venner, hver med sin egen tegning, lyd, himmel og yndlingsrytme, alle med danske navne: ENHJØRNING, SNEMAND, SØHEST.', 'FØLG tænder den næste tangent i 9 sange, som Mester Jakob, Den lille Ole med paraplyen, Jeg ved en lærkerede og Glade jul.', 'For voksne: hold HOME et sekund og så OCT- eller OCT+ for lydstyrken, eller drej KNOB 1 til venstre for at skjule nodelinjerne. HOME og SAVE sammen i 3 sekunder går tilbage til Felucca-synthen.'],
+    'facts': ['Alt på skærmen er på dansk, og tonerne hedder C D E F G A H, som i skolen. Hver tangent viser sin tone, stort og i sin egen farve.', '101 venner, hver med sin egen tegning, lyd, himmel og yndlingsrytme, alle med danske navne: ENHJØRNING, SNEMAND, SØHEST.', 'FØLG tænder den næste tangent i 9 sange, som Mester Jakob, Den lille Ole med paraplyen, Jeg ved en lærkerede og Glade jul. Bagefter kommer sangene fra de andre udgaver, hver med sit flag.', 'For voksne: hold HOME et sekund og så OCT- eller OCT+ for lydstyrken, eller drej KNOB 1 til venstre for at skjule nodelinjerne. HOME og SAVE sammen i 3 sekunder går tilbage til Felucca-synthen.'],
     'songs': 'Sangene',
     'source': 'Tonerne i hver sang kommer fra noderne i Wikipedias artikel om den.',
     'footer': 'Gratis og open source (GPL-3.0), bygget på Felucca af Leo Kuroshita og Hügelton Instruments. Et fanprojekt: M-VAVE har ikke lavet det og står ikke bag det.',
@@ -80,7 +80,7 @@ NAMES = {   # the friends (and the look-alikes' stand-ins): one line of 13, or t
     "SEAHORSE": "SØHEST", "STARFISH": "SØSTJERNE", "SNAIL": "SNEGL", "CATERPILLAR": "LARVE",
     "FIREFLY": "ILDFLUE", "TRICERATOPS": "TRICERATOPS", "STEGOSAURUS": "STEGOSAURUS", "PIZZA": "PIZZA",
     "DONUT": "DONUT", "BANANA": "BANAN", "TRAIN": "TOG", "FIRE TRUCK": "BRANDBIL", "SCHOOL BUS": "SKOLEBUS",
-    "HELICOPTER": "HELIKOPTER", "GOLD DUCKY": "GULDÆLLING", "PEACOCK": "PÅFUGL", "WOBBLE": "GELÉ", "QUEEN BUTTERFLY": "SOMMERFUGLEDRONNING", "BOOMBOX": "RADIO", "POM-POM": "POMPON", "STRETCH": "FJEDER",
+    "HELICOPTER": "HELIKOPTER", "GOLD DUCKY": "GULDÆLLING", "PEACOCK": "PÅFUGL", "WOBBLE": "GELÉ", "QUEEN BUTTERFLY": "SOMMERFUGLEDRONNING", "BOOMBOX": "RADIO", "POM-POM": "POMPON", "STRETCH": "FJEDER", "HOT DOG": "HOTDOG",
     "SPOTTY PUP": "PLETTET HVALP", "FOX": "RÆV", "FUZZY": "LODNE", "BIG BLUE": "STORE BLÅ", "SPIDER": "EDDERKOP",
     "PUMPKIN": "GRÆSKAR", "CHICK": "KYLLING", "BAT": "FLAGERMUS", "HORSE": "HEST", "CACTUS": "KAKTUS",
     "ALIEN": "RUMVÆSEN", "RAINBOW MOM": "REGNBUEMOR", "GREEN GRANNY": "GRØN MORMOR", "PIXIE": "NISSE",
@@ -97,6 +97,7 @@ HATS = {"PARTY": "FEST", "CROWN": "KRONE", "TOP HAT": "HØJ HAT", "BUCKET": "FIS
 # is played once. Then a few known everywhere, the same notes as kid.c's English list.
 # FOLLOW's songs' pictures: a friend each (gen_kid_art.py FRIENDS), shown beside the song's name and while it plays,
 # so a child who can't read yet knows which song it is (u/jrej); no two the same
+FLAG = "DK"                             # where this version's songs are from, as a flag beside them in the other versions
 SONG_PICS = {
     'MESTER JAKOB': 'BEAR',
     'LILLE OLE': 'RAINBOW',

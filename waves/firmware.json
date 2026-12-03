@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "waves",
+  "name": "Rainbow Waves",
+  "author": "Josh Bartlett",
+  "license": "GPL-3.0",
+  "tagline": "Rainbow mode's friends, on wavetables",
+  "description": "A wavetable synth for kids on the M-VAVE FM-1: fourteen friends from Rainbow mode, each a wave that changes shape as it plays, shown as a rainbow landscape.",
+  "tags": ["synth"],
+  "source": "https://github.com/joshbartlettband-web/felucca-rainbow",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["usb-audio-in", "usb-audio-out", "second-core", "velocity", "pressure", "screen-reader", "companion"]
+  },
+  "credits": "Built on fm1-base (Charles Vestal) and felucca-bsp (Leo Kuroshita, Hügelton Instruments), with Rainbow mode's friends."
+}

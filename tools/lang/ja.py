@@ -17,7 +17,7 @@ PAGE = {   # its page on the site (web/make_lang_page.py)
     'install': 'FM-1 に入れる',
     'note': 'FM-1 がなくても、画面の鍵盤やパソコンのキーボードで遊べます。インストーラーとブラウザ版のページはまだ英語ですが、おもちゃは日本語を話します。',
     'inside': '中身',
-    'facts': ['画面の文字はすべて、ひらがなとカタカナです。音の名前はドレミで、鍵盤ごとに大きく、色つきで出ます。', '95 人のともだちには、それぞれ絵と音と空と好きなリズムがあって、名前も日本語です。ユニコーン、ゆきだるま、たつのおとしご。', 'まねっこモードでは、次に弾く鍵盤が光ります。曲は 22 曲。きらきらぼし、ちょうちょう、あかとんぼ、ゆうやけこやけ、かごめかごめ、とおりゃんせなど。', '大人の方へ：HOME を 1 秒押してから OCT- か OCT+ で音量、KNOB 1 を左に回すと五線譜を隠せます。HOME と SAVE を 3 秒いっしょに押すと Felucca シンセに戻ります。'],
+    'facts': ['画面の文字はすべて、ひらがなとカタカナです。音の名前はドレミで、鍵盤ごとに大きく、色つきで出ます。', '101 人のともだちには、それぞれ絵と音と空と好きなリズムがあって、名前も日本語です。ユニコーン、ゆきだるま、たつのおとしご。', 'まねっこモードでは、次に弾く鍵盤が光ります。曲は 22 曲。きらきらぼし、ちょうちょう、あかとんぼ、ゆうやけこやけ、かごめかごめ、とおりゃんせなど。そのあとに、ほかの国の版の曲が、国旗つきで続きます。', '大人の方へ：HOME を 1 秒押してから OCT- か OCT+ で音量、KNOB 1 を左に回すと五線譜を隠せます。HOME と SAVE を 3 秒いっしょに押すと Felucca シンセに戻ります。'],
     'songs': '曲',
     'source': 'どの曲の音も、Wikipedia の記事にある楽譜から一音ずつ写しています。文字は Num Kadoma さんの美咲フォントです。',
     'footer': '無料のオープンソース（GPL-3.0）です。Leo Kuroshita さんと Hügelton Instruments の Felucca をもとに作っています。ファンのプロジェクトで、M-VAVE が作ったものでも、推奨しているものでもありません。',
@@ -85,7 +85,7 @@ NAMES = {   # the friends (and the look-alikes' stand-ins): one line of 9, or tw
     "SEAHORSE": "たつのおとしご", "STARFISH": "ひとで", "SNAIL": "かたつむり", "CATERPILLAR": "いもむし",
     "FIREFLY": "ほたる", "TRICERATOPS": "トリケラ", "STEGOSAURUS": "ステゴ", "PIZZA": "ピザ", "DONUT": "ドーナツ",
     "BANANA": "バナナ", "TRAIN": "きしゃ", "FIRE TRUCK": "しょうぼうしゃ", "SCHOOL BUS": "バス", "HELICOPTER": "ヘリコプター",
-    "GOLD DUCKY": "きんの あひる", "PEACOCK": "くじゃく", "WOBBLE": "ぷるぷる", "QUEEN BUTTERFLY": "じょおうちょう", "BOOMBOX": "ラジカセ", "POM-POM": "ぽんぽん", "STRETCH": "のびのび",
+    "GOLD DUCKY": "きんの あひる", "PEACOCK": "くじゃく", "WOBBLE": "ぷるぷる", "QUEEN BUTTERFLY": "じょおうちょう", "BOOMBOX": "ラジカセ", "POM-POM": "ぽんぽん", "STRETCH": "のびのび", "HOT DOG": "ほっとどっぐ",
     "SPOTTY PUP": "ぶちの こいぬ", "FOX": "きつね", "FUZZY": "もこもこ", "BIG BLUE": "おおきな あお", "SPIDER": "クモ",
     "PUMPKIN": "かぼちゃ", "CHICK": "ひよこ", "BAT": "こうもり", "HORSE": "うま", "CACTUS": "サボテン",
     "ALIEN": "うちゅうじん", "RAINBOW MOM": "にじの ママ", "GREEN GRANNY": "みどりの おばあちゃん", "PIXIE": "ようせい",
@@ -101,6 +101,15 @@ HATS = {"PARTY": "パーティー", "CROWN": "おうかん", "TOP HAT": "シル�
 # traditional or out of copyright (the newest, Yamada Kosaku's, since 2016). Then a few known everywhere.
 # FOLLOW's songs' pictures: a friend each (gen_kid_art.py FRIENDS), shown beside the song's name and while it plays,
 # so a child who can't read yet knows which song it is (u/jrej); no two the same
+FLAG = "JP"                             # where this version's songs are from, as a flag beside them in the other versions
+ROMAJI = {                               # their names in the other versions, in capitals
+    'きらきらぼし': 'KIRAKIRA BOSHI', 'ちょうちょう': 'CHOCHO', 'ぶんぶんぶん': 'BUN BUN BUN', 'かっこう': 'KAKKO',
+    'むすんで ひらいて': 'MUSUNDE', 'メリーさん': 'MERII SAN', 'おおきな くりのき': 'OKINA KURINOKI',
+    'はるが きた': 'HARU GA KITA', 'かたつむり': 'KATATSUMURI', 'とおりゃんせ': 'TORYANSE', 'こもりうた': 'KOMORIUTA',
+    'ななつのこ': 'NANATSU NO KO', 'あかとんぼ': 'AKATOMBO', 'ゆき': 'YUKI', 'ゆうやけ こやけ': 'YUYAKE KOYAKE',
+    'ずいずい': 'ZUI ZUI', 'かごめ かごめ': 'KAGOME KAGOME', 'あめふり': 'AMEFURI', 'たんじょうび': 'TANJOBI',
+    'よろこびの うた': 'YOROKOBI', 'ジングルベル': 'JINGURU BERU', 'きよしこのよる': 'KIYOSHI KONO YORU',
+}
 SONG_PICS = {
     'きらきらぼし': 'STAR',
     'ちょうちょう': 'BUTTERFLY',

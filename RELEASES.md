@@ -16,6 +16,41 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 7 · Giraffe · December 3, 2026
+
+- A new friend, the Hot Dog, in its bun with mustard and ketchup. It plays a kazoo-ish voice and loves a polka. A fan
+  in Norway asked for it: their first song on the piano, 30 years ago, was Pølser her, the Norwegian Hot Cross Buns,
+  which is all about hot dogs with ketchup and mustard.
+- The Norwegian version has 14 songs now, from the same fan's list of the ones kids there learn first: Pølser her,
+  Lisa gikk til skolen, Lille Petter edderkopp, Gratulerer med dagen, Sov i ro, Veldig glad, Alle fugler and the ones
+  it had. Pølser her shows the Hot Dog.
+- Every version now has 102 songs, with Lisa gikk til skolen joining the other versions' songs under the Norwegian
+  flag.
+
+## 6 · Flute Bird · December 3, 2026
+
+- Every version has all the songs now, 101 in each. FOLLOW plays the version's own songs first, then the songs from
+  the other languages, each tune once, with a little flag at the corner of its picture to show where it's from. The
+  idea came from u/comsK and u/Competitive_Tank_150 on Reddit.
+- In the Japanese version, the songs from the other languages show their names in capitals, and the Japanese songs
+  show theirs in romaji everywhere else.
+
+## 5.2 · Elephant · December 2, 2026
+
+- Fixes from Felucca 1.8.4. The biggest is for the screen: some newer FM-1s showed washed-out colors, no reds or a
+  blank screen. The toy now sets the screen up the way the FM-1's own firmware does.
+- Friends that use TRIO don't click any more when a note plays again before the last one has faded.
+- Smaller fixes from Felucca for MIDI over the TRS jack, the Felucca editor, FX LATCH and LOFI's tone at extreme
+  settings. The names of everyone who made them are in CREDITS.md.
+
+## 5.1 · Elephant · December 1, 2026
+
+- In WRITE, the keys for the notes in the yellow column light up, so a child can see what's written there. While the
+  song plays, the keys light along with it (@mentoc3000 on GitHub, as are the next two).
+- A song in WRITE keeps its tempo. Before, turning only SELECT and nothing else lost the new speed at the next save.
+- The browser version open in two tabs can't wipe a saved song any more. One tab saves, and the other says its changes
+  are only for now.
+
 ## 5 · Elephant · November 30, 2026
 
 - Twelve effects on the top row, two on each button: a tap for the first, another tap for the second, another for off.

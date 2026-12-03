@@ -1,0 +1,72 @@
+# Rainbow Waves in the host simulator: from waves/, base/tools/build.py app --host, then
+#   app/build/host/app_host app/tests/basic.txt app/build/host
+wait 300
+expect booting 1
+shot boot_roll.png
+leds
+wait 1600
+expect booting 0
+expect cores 2
+expect friend 0
+shot ducky.png
+key 7 down
+wait 120
+expect voices 1
+shot ducky_playing.png
+leds
+key 11 down
+key 14 down
+wait 200
+expect voices 3
+wav chord.wav
+wait 600
+wavstop
+expect peak_db_min -30
+key 7 up
+key 11 up
+key 14 up
+wait 1500
+turn PRESET 5
+wait 100
+expect friend 5
+shot queen.png
+turn K1 6
+wait 50
+expect knob0 22
+tap OCT+
+wait 30
+expect octave 1
+key 0 down
+wait 300
+shot queen_playing.png
+key 0 up
+tap SAVE
+wait 30
+expect dirty 0
+reboot
+wait 2000
+expect friend 5
+expect octave 1
+expect knob0 22
+turn PRESET 4
+wait 100
+expect friend 9
+shot unicorn.png
+midi 90 3C 64
+midi 90 40 64
+midi 90 43 64
+midi 90 48 64
+midi 90 4C 64
+midi 90 4F 64
+midi 90 54 64
+midi 90 58 64
+wait 400
+expect voices 8
+wav eight.wav
+wait 500
+wavstop
+expect peak_db_min -30
+press HOME
+wait 1100
+shot home.png
+release HOME

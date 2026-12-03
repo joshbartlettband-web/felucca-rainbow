@@ -5,6 +5,13 @@
 Rainbow mode is built on [Felucca](https://github.com/hugelton/Felucca), the multi-engine synthesizer firmware for the M-VAVE FM-1 by
 Leo Kuroshita and Hügelton Instruments (GPL-3.0). Every sound, the sequencer, the screen and the web installer are Felucca's.
 
+Rainbow mode 5.2 brought in these fixes from Felucca 1.8.4 and [Felucca-Engines](https://github.com/hugelton/Felucca-Engines)
+(MIT), each by its author: the screen's full setup for newer FM-1 panels (Leo Kuroshita, with foomatic), TRIO keeping its
+filter on a retrigger (Leo Kuroshita), LOFI's tone filter within 32 bits (Paul Walsh), TRS MIDI read only on receive
+events and signed DSP scaling (Mario Faúndez Vidal), TRS MIDI timestamps under load (Felix Gebhard), Editor SysEx kept
+across an update's dispatch and FX LATCH letting go of a held effect (Jan Kampling), and no divide by a tempo of 0
+(Leo Kuroshita).
+
 ## Ideas from the community
 
 Thank you to the people who suggested these on r/MVaveFM1:
@@ -20,7 +27,7 @@ Thank you to the people who suggested these on r/MVaveFM1:
 | u/veecheech | Omnichord strumming with chords (as dxsloop's arp mode does it) | **STRUM** (ALGORITHM): black keys pick a chord, white keys strum it |
 | u/nutty_cartoon | Show chords, not only the last key | Keys held together show their letters and the chord's name |
 | u/nutty_cartoon | An ear game: a note plays, find the key | **GUESS** (ALGORITHM), gentle: TRY AGAIN with no sound of its own |
-| u/nutty_cartoon | Simple songs to learn by following lit keys | **FOLLOW** (ALGORITHM): old songs to learn (34 now), the next key lit |
+| u/nutty_cartoon | Simple songs to learn by following lit keys | **FOLLOW** (ALGORITHM): old songs to learn (34 in English, 101 with the other languages'), the next key lit |
 | u/theskyisfalling1 | Show the note value on the staff by how long a key is held, so kids learn rhythm too | The staff writes sixteenths, eighths, quarters, halves and wholes, and a held note grows while the key is down |
 | u/Yablan | Learning really basic lofi chords | **CHORDS** (ALGORITHM): lessons from first chords to lofi, the chord's keys lit and named, and a slow, swung LOFI beat to practice over |
 | u/litomanu | 303-style acid sounds | **SCIENTIST**, **FLYTRAP** and **SUNFLOWER** on ANALOG's ACID (the Scientist set like a TD-3), and the **ACID** beat with a 303-style line |
@@ -30,6 +37,8 @@ Thank you to the people who suggested these on r/MVaveFM1:
 | @eyeball226 (YouTube) | CHORDS should sound the chords: on a one-note friend it played a single note | **CHORDS** now plays every chord in full on every friend that plays notes. One-note leads and basses get their voices there, as in 3 FRIENDS, and the sub octave steps aside so the chord keeps all its notes over the LOFI beat |
 | u/Quaglek's daughter | A peacock | **PEACOCK**: its tail fanned out, with a shimmer that runs across it, and a harp in a great hall |
 | u/Competitive_Tank_150 | Brazilian songs | **Rainbow mode in Portuguese** (its own firmware, on the site at /pt/): Do Re Mi from the start and 15 Brazilian children's songs in FOLLOW |
+| u/comsK and u/Competitive_Tank_150 | All the songs in every language | **FOLLOW** in every version: its own songs first, then the other versions' (each tune once), each with a little flag for where it's from |
+| A fan in Norway | The songs Norwegian kids learn first on the piano, and a hot dog for Pølser her | **Rainbow mode in Norwegian**: 14 songs in FOLLOW; the **HOT DOG** friend |
 
 The characters are original drawings in the spirit of the suggestions, not copies. They are credited on the website and on the
 installer page too.
