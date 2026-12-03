@@ -364,6 +364,13 @@ installer and browser pages around them are still in English.
   (`node tools/video/record_langs.mjs build OUT`, after the browser builds are in `build/emu` and `build/langs/LL`). Then
   `compose_tour.py video OUT.mp4` in OUT. `record_short.mjs` is the one-minute cut on the front page: the hellos of
   the languages, quickly, then what is new.
+  `record_howto.mjs` is the narrated how-to on the front page (`landing/how-to-play.mp4`, seven minutes, eight chapters, one
+  control a scene, for a kid and a grown-up together). Its lines are in `howto_narration.json`; to make it again:
+  `python3 tools/video/narrate.py VOICE` (Gemini's text-to-speech, voice Aoede; each take is transcribed back and spoken again
+  if the words are off), `node tools/video/record_howto.mjs build/emu/felucca.wasm OUT VOICE` (each scene stretched to its
+  line), then in OUT `python3 tools/video/mix_narration.py VOICE` and `python3 tools/video/compose_howto.py video DEVICE.png
+  how-to-play.mp4`, where DEVICE.png is the browser version's FM-1 (`#device`, wide, switched on) screenshotted at 2x.
+  Write the lines as they are said (F X, L F O, S E Q), with no direction in them: the voice reads it aloud.
 - `landing/`: the site's front page (the one link to share): a demo video, screenshots, the friends and how to try it. The workflow
   copies it to the site's root and fills in the site's address.
 - `landing/readme/`: every control on one page of the site (`/readme/`), a short version of the tables above. When a control
