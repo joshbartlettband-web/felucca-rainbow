@@ -226,8 +226,56 @@ jobs:
           path: build/langs
           if-no-files-found: error
 
+  # Rainbow Waves (waves/, on fm1-base): its host simulator checks, then its browser version for the site's /waves/.
+  # Its own job: if it fails, Rainbow mode's site still goes out, without /waves/.
+  waves:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python packages
+        run: pip install Pillow fonttools
+
+      - name: The host simulator's checks
+        working-directory: waves
+        run: |
+          python3 base/tools/build.py app --host
+          app/build/host/waves_host app/tests/basic.txt app/build/host
+
+      - name: Restore Emscripten
+        id: emcache
+        uses: actions/cache@v4
+        with:
+          path: ~/emsdk
+          key: emsdk-${{ env.EMSDK_VERSION }}-v1
+
+      - name: Install Emscripten
+        if: steps.emcache.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git ~/emsdk
+          ~/emsdk/emsdk install "$EMSDK_VERSION"
+
+      - name: The browser version
+        working-directory: waves
+        run: |
+          ~/emsdk/emsdk activate "$EMSDK_VERSION" >/dev/null
+          . ~/emsdk/emsdk_env.sh >/dev/null
+          python3 base/tools/build.py app --web
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waves
+          path: waves/app/build/emu
+          if-no-files-found: error
+
   publish:
-    needs: [firmware, browser]
+    needs: [firmware, browser, waves]
     permissions:                               # (contents: write only to make the counter's release, once)
       contents: write
       pages: write
@@ -253,6 +301,13 @@ jobs:
         with:
           name: browser
           path: site/webapp/try
+
+      - name: Get Rainbow Waves' browser version (/waves/)
+        if: needs.waves.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: waves
+          path: site/waves
 
       - name: Get the other languages' browser builds
         uses: actions/download-artifact@v4
