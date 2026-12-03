@@ -8,7 +8,7 @@ for the friends' and the hats' names. FOLLOW's songs are replaced by the languag
 (world()), each tune once, with its flag.
   gen_kid_lang.py world OUT.h       (build.py: the other versions' songs for kid.c's English list, kid_world.h)
 NAME_ALPHABET: the letters the grown-ups' NAME turns through (a space first; the default is A to Z), all of them in
-the script's byte table.
+the script's byte table. LATIN: the songs' names in the other versions, which can't draw those letters.
 A language with letters of its own sets SCRIPT (SCRIPTS below says what each does). Its letters are bytes from \\200 up, in the
 order of their code points, drawn into kid.c's KID_KANA table (the name is from the first, kana, build):
   "kana" (Japanese): 7 px letters on an 8 px step (KID_ADV 8), drawn from tools/fonts/misaki_kana.bdf (Misaki Gothic 2nd,
@@ -220,7 +220,7 @@ def song_line(name, keys, pic, flag=None):
 # own, each other version's in this order, every tune once. A tune is known by its first 8 steps up or down (repeated
 # notes left out, so it's the same in any key and any rhythm); two songs of one version are always both kept. A tune
 # several versions have comes from its home (HOME), wherever that is in the order.
-ORDER = ["en", "es", "fr", "de", "it", "pt", "nl", "sv", "no", "da", "ja"]
+ORDER = ["en", "es", "fr", "de", "it", "pt", "nl", "sv", "no", "da", "ja", "ru"]
 HOME = {("en", "MARY"), ("en", "JINGLE BELLS"), ("en", "HAPPY BIRTHDAY"), ("fr", "VOUS DIRAI-JE"),
         ("fr", "FRÈRE JACQUES"), ("fr", "AU CLAIR"), ("fr", "SUR LE PONT"), ("de", "FREUDE"), ("de", "STILLE NACHT"),
         ("de", "O TANNENBAUM"), ("de", "HÄNSCHEN KLEIN"), ("de", "GUTEN ABEND"), ("de", "KUCKUCK"),
@@ -250,7 +250,7 @@ def songs_of(code):
                  None)
                 for m in re.finditer(r'\{"([^"]+)",((?:\s*K_\w+)+),\s*KID_PIC_(\w+)\}', body)]
     m = load(code)
-    pics, flags, latin, short = m.SONG_PICS, getattr(m, "FLAGS", {}), getattr(m, "ROMAJI", {}), getattr(m, "SHORT", {})
+    pics, flags, latin, short = m.SONG_PICS, getattr(m, "FLAGS", {}), getattr(m, "LATIN", {}), getattr(m, "SHORT", {})
     return [(code, latin.get(n, n), solfa_keys(t, sh), pics[n], flags.get(n, m.FLAG), short.get(n))
             for n, sh, _, t in m.SOLFA_SONGS] + \
            [(code, latin.get(n, n), note_keys(t), pics[n], flags.get(n, m.FLAG), short.get(n)) for n, t in m.SONGS]
@@ -284,7 +284,7 @@ def world(code):
             if any(t2 == t and c2 != c for c2, t2 in homes):
                 continue                                   # (it comes from its home)
             seen.append((c, t))
-            if KANA:                                       # (Japanese: the capitals stay, the accents don't)
+            if LETTERS:                                    # (own letters: the capitals stay, the accents don't)
                 name = name.translate(PLAIN).replace("Æ", "AE")
             if not band_fits(name) and short:
                 name = short

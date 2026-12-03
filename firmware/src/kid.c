@@ -1652,7 +1652,7 @@ typedef struct { const char *name, *notes; uint8_t pic, flag; } kid_song_t;   /*
                                                                      * (KID_PIC_*), so a child who can't read knows it;
                                                                      * flag: where a song from another version is from */
 enum { KID_FLAG_NONE, KID_FLAG_US, KID_FLAG_GB, KID_FLAG_FR, KID_FLAG_DE, KID_FLAG_ES, KID_FLAG_MX, KID_FLAG_IT,
-       KID_FLAG_BR, KID_FLAG_NL, KID_FLAG_SE, KID_FLAG_NO, KID_FLAG_DK, KID_FLAG_JP };
+       KID_FLAG_BR, KID_FLAG_NL, KID_FLAG_SE, KID_FLAG_NO, KID_FLAG_DK, KID_FLAG_JP, KID_FLAG_RU };
 static const kid_song_t KID_SONGS[] = {
     {"TWINKLE", K_C4 K_C4 K_G4 K_G4 K_A4 K_A4 K_G4 K_F4 K_F4 K_E4 K_E4 K_D4 K_D4 K_C4 K_G4 K_G4 K_F4 K_F4 K_E4 K_E4
                 K_D4 K_G4 K_G4 K_F4 K_F4 K_E4 K_E4 K_D4 K_C4 K_C4 K_G4 K_G4 K_A4 K_A4 K_G4 K_F4 K_F4 K_E4 K_E4 K_D4
@@ -3379,6 +3379,7 @@ static uint16_t kid_flag_px(uint32_t f, int32_t x, int32_t y)    /* (x, y) insid
         if ((x >= 5 && x <= 6) || (y >= 4 && y <= 5)) return blue;
         return (x >= 4 && x <= 7) || (y >= 3 && y <= 6) ? white : red;
     case KID_FLAG_JP: return dx * dx + dy * dy <= 40 ? red : white;
+    case KID_FLAG_RU: return y < 3 ? white : y < 7 ? blue : red;
     default: return white;
     }
 }

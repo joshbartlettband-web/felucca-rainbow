@@ -353,6 +353,8 @@ Each language is its own firmware file, so nothing has to be cut to fit: each pa
   The hello before a name is `ПРИВЕТ`: six letters are 5 px too wide at the usual size 7, so `kid_hello_fit` draws a longer
   greeting a size smaller (as the name's is).
   FOLLOW has the songs known everywhere (the English list's notes under Russian names) and two Russian ones, "Ёлочка" and "Во поле берёза стояла", from the scores in Wikipedia's articles on them.
+  The other versions can't draw Cyrillic, so they spell the names in Latin letters (`LATIN` in `ru.py`), and a build with
+  letters of its own drops the accents from the other versions' names (FRERE JACQUES).
 - The songs: Portuguese's from Cifra Visual's recorder pages. The others' from the scores in Wikipedia's articles on them,
   with `tools/wiki_song.py LL "Article" [block] [NAME]` (it renders the article's LilyPond to MIDI and reads the tune back;
   needs lilypond and mido, and only for adding songs). Then a few known everywhere, as in the English list. German and French
