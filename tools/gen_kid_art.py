@@ -37,6 +37,7 @@ C = dict(
     # across them; a little apart from teal, green and gold so they are never merged with those
     pk_teal=(20, 186, 176), pk_green=(48, 172, 84), pk_gold=(248, 196, 40),
     coral=(255, 122, 98), dcoral=(220, 82, 70),
+    sausage=(206, 92, 70), dsausage=(156, 56, 48),
     # sparkle colours, for the same glint (mb_b: the Queen Butterfly's sparkles)
     mb_a=(196, 214, 255), mb_b=(240, 236, 255), mb_c=(150, 168, 222),
 )
@@ -1940,6 +1941,25 @@ def donut():
     return p.done()
 
 
+def hotdog():                                                    # a hot dog with ketchup and mustard (for Pølser her)
+    p = Pic()
+    p.ball(24, 24, 18, 7, "tan", "dtan")                          # the bun, behind
+    p.ball(24, 22, 22, 8, "sausage", "dsausage")                  # the sausage, its round ends out of the bun
+    p.ell(24, 19, 19, 2, "dsausage"); p.ell(23, 18, 18, 1, "coral")   # (its shine)
+    for i in range(9):                                            # a zigzag of mustard along the top
+        x = 6 + i * 4
+        p.line([(x, 16 + (i & 1) * 3), (x + 4, 16 + ((i + 1) & 1) * 3)], "yellow", 2)
+    for i in range(8):                                            # and one of ketchup under it
+        x = 8 + i * 4
+        p.line([(x, 22 - (i & 1) * 2), (x + 4, 22 - ((i + 1) & 1) * 2)], "red", 2)
+    p.ball(24, 33, 19, 8, "tan", "dtan")                          # the bun, in front
+    p.rect(9, 27, 39, 27, "dtan")                                 # (its edge under the sausage)
+    p.eye(17, 33, 3); p.eye(31, 33, 3)
+    p.smile(24, 38, 2)
+    p.cheek(11, 36); p.cheek(37, 36)
+    return p.done()
+
+
 def banana():
     p = Pic()
     p.rect(17, 2, 21, 6, "dbrown")                                # the stem
@@ -2277,6 +2297,7 @@ FRIENDS = [
     ("BOOMBOX", boombox),
     ("POM-POM", pompom),
     ("STRETCH", stretch),
+    ("HOT DOG", hotdog),                                          # (a request from Norway, for Pølser her)
     ("GOLD DUCKY", ducky("gold", "dyellow", goldcrown)),       # the secret friend (50 stars): always the last
 ]
 SECRET_FRIEND = "GOLD DUCKY"

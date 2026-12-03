@@ -16,6 +16,17 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 7 · Giraffe · December 3, 2026
+
+- A new friend, the Hot Dog, in its bun with mustard and ketchup. It plays a kazoo-ish voice and loves a polka. A fan
+  in Norway asked for it: their first song on the piano, 30 years ago, was Pølser her, the Norwegian Hot Cross Buns,
+  which is all about hot dogs with ketchup and mustard.
+- The Norwegian version has 14 songs now, from the same fan's list of the ones kids there learn first: Pølser her,
+  Lisa gikk til skolen, Lille Petter edderkopp, Gratulerer med dagen, Sov i ro, Veldig glad, Alle fugler and the ones
+  it had. Pølser her shows the Hot Dog.
+- Every version now has 102 songs, with Lisa gikk til skolen joining the other versions' songs under the Norwegian
+  flag.
+
 ## 6 · Flute Bird · December 3, 2026
 
 - Every version has all the songs now, 101 in each. FOLLOW plays the version's own songs first, then the songs from
