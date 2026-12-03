@@ -249,6 +249,7 @@ static const kid_sound_t KID_SOUND[KID_N] = {
     {10, "DRUM KIT", 104, KS_CONFETTI, KB_HIPHOP, 0, 0, 50, 0},      /* BOOMBOX: every key a drum, driven like a boombox's */
     {12, "PLUCK", 114, KS_HEARTS, KB_DANCE, 0, 20},                  /* POM-POM: a boingy pluck, each note sliding in */
     {3, "WAVE LEAD", 107, KS_RAINBOW, KB_FUNK, 1, 30, 0, 0, TW_SWOOP},   /* STRETCH: a lead that slides from note to note */
+    {5, "VOX LEAD", 89, KS_CONFETTI, KB_POLKA},       /* HOT DOG (a request from Norway): a kazoo-ish voice, and a polka */
     {7, "ROCK DRIVE", 93, KS_AURORA, KB_ROCK},     /* GOLD DUCKY (the secret friend): a rock star's organ */
 };
 

@@ -11,7 +11,7 @@ PAGE = {   # its page on the site (web/make_lang_page.py)
     'install': 'Legg den på FM-1',
     'note': 'Ingen FM-1? Du kan spille likevel, med tangentene på skjermen eller tastaturet på datamaskinen. Installasjonen og nettleserversjonen er fortsatt på engelsk, men leken snakker norsk.',
     'inside': 'Hva som er inni',
-    'facts': ['Alt på skjermen er på norsk, og tonene heter C D E F G A H, som på skolen. Hver tangent viser tonen sin, stort og i sin egen farge.', '95 venner, hver med egen tegning, egen lyd, egen himmel og favorittrytme, alle med norske navn: ENHJØRNING, SNØMANN, SJØHEST.', 'FØLG lyser opp neste tangent i 7 sanger, som Fader Jakob, Hurra for deg som fyller ditt år og Glade jul. Etterpå kommer sangene fra de andre utgavene, hver med sitt flagg.', 'For voksne: hold HOME et sekund, og så OCT- eller OCT+ for volumet, eller vri KNOB 1 mot venstre for å skjule notelinjene. HOME og SAVE sammen i 3 sekunder går tilbake til Felucca-synthen.'],
+    'facts': ['Alt på skjermen er på norsk, og tonene heter C D E F G A H, som på skolen. Hver tangent viser tonen sin, stort og i sin egen farge.', '101 venner, hver med egen tegning, egen lyd, egen himmel og favorittrytme, alle med norske navn: ENHJØRNING, SNØMANN, SJØHEST.', 'FØLG lyser opp neste tangent i 14 sanger, som Pølser her, Lisa gikk til skolen, Fader Jakob og Glade jul. Etterpå kommer sangene fra de andre utgavene, hver med sitt flagg.', 'For voksne: hold HOME et sekund, og så OCT- eller OCT+ for volumet, eller vri KNOB 1 mot venstre for å skjule notelinjene. HOME og SAVE sammen i 3 sekunder går tilbake til Felucca-synthen.'],
     'songs': 'Sangene',
     'source': 'Tonene i hver sang kommer fra notene i Wikipedia-artikkelen om den.',
     'footer': 'Gratis og åpen kildekode (GPL-3.0), bygget på Felucca av Leo Kuroshita og Hügelton Instruments. Et fanprosjekt: M-VAVE har ikke laget den og står ikke bak den.',
@@ -80,7 +80,7 @@ NAMES = {   # the friends (and the look-alikes' stand-ins): one line of 13, or t
     "SEAHORSE": "SJØHEST", "STARFISH": "SJØSTJERNE", "SNAIL": "SNEGLE", "CATERPILLAR": "LARVE",
     "FIREFLY": "ILDFLUE", "TRICERATOPS": "TRICERATOPS", "STEGOSAURUS": "STEGOSAURUS", "PIZZA": "PIZZA",
     "DONUT": "SMULTRING", "BANANA": "BANAN", "TRAIN": "TOG", "FIRE TRUCK": "BRANNBIL", "SCHOOL BUS": "SKOLEBUSS",
-    "HELICOPTER": "HELIKOPTER", "GOLD DUCKY": "GULLANDUNGE", "PEACOCK": "PÅFUGL", "WOBBLE": "GELÉ", "QUEEN BUTTERFLY": "SOMMERFUGLDRONNING", "BOOMBOX": "RADIO", "POM-POM": "POMPOM", "STRETCH": "SPRETTEN",
+    "HELICOPTER": "HELIKOPTER", "GOLD DUCKY": "GULLANDUNGE", "PEACOCK": "PÅFUGL", "WOBBLE": "GELÉ", "QUEEN BUTTERFLY": "SOMMERFUGLDRONNING", "BOOMBOX": "RADIO", "POM-POM": "POMPOM", "STRETCH": "SPRETTEN", "HOT DOG": "PØLSE",
     "SPOTTY PUP": "PRIKKETE VALP", "FOX": "REV", "FUZZY": "LODDEN", "BIG BLUE": "STORE BLÅ", "SPIDER": "EDDERKOPP",
     "PUMPKIN": "GRESSKAR", "CHICK": "KYLLING", "BAT": "FLAGGERMUS", "HORSE": "HEST", "CACTUS": "KAKTUS",
     "ALIEN": "ROMVESEN", "RAINBOW MOM": "REGNBUEMAMMA", "GREEN GRANNY": "GRØNN MORMOR", "PIXIE": "NISSE",
@@ -99,26 +99,42 @@ HATS = {"PARTY": "FEST", "CROWN": "KRONE", "TOP HAT": "FLOSSHATT", "BUCKET": "FI
 # so a child who can't read yet knows which song it is (u/jrej); no two the same
 FLAG = "NO"                             # where this version's songs are from, as a flag beside them in the other versions
 SONG_PICS = {
-    'FADER JAKOB': 'BEAR',
-    'HURRA FOR DEG': 'CUPCAKE',
     'BLINKE BLINKE': 'STAR',
-    'ODE TIL GLEDEN': 'PIANO PAL',
+    'PØLSER HER': 'HOT DOG',
+    'FADER JAKOB': 'BEAR',
     'BJELLEKLANG': 'SNOWMAN',
-    'O JULETRE': 'PENGUIN',
+    'GRATULERER MED': 'CUPCAKE',
+    'HURRA FOR DEG': 'ICE CREAM',
+    'LILLE PETTER': 'SPIDER',
     'GLADE JUL': 'NIGHT LIGHT',
+    'SOV I RO': 'PANDA',
+    'VELDIG GLAD': 'FROG',
+    'ALLE FUGLER': 'FLUTE BIRD',
+    'ODE TIL GLEDEN': 'PIANO PAL',
+    'O JULETRE': 'PENGUIN',
+    'LISA GIKK TIL': 'PRINCESS DUCKY',
 }
 
 SOLFA_SONGS = []
+# December 2026: the list a fan in Norway sent (checked with a tool of their own): the songs kids here learn first on
+# the piano, many sung to the English tune. Pølser her (Hot Cross Buns) was their own first song, 30 years ago.
 SONGS = [
+    ("BLINKE BLINKE", "C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4 G4 G4 F4 F4 E4 E4 D4 G4 G4 F4 F4 E4 E4 D4 C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4"),
+    ("PØLSER HER", "E4 D4 C4 E4 D4 C4 C4 C4 C4 C4 D4 D4 D4 D4 E4 D4 C4"),
     # Fader Jakob (other.wikipedia.org, its score, moved -2)
     ("FADER JAKOB", "C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4 E4 F4 G4 G4 A4 G4 F4 E4 C4 G4 A4 G4 F4 E4 C4 C4 G3 C4 C4 G3 C4"),
+    ("BJELLEKLANG", "E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 G4 G4 F4 D4 C4"),
+    ("GRATULERER MED", "G3 G3 A3 G3 C4 B3 G3 G3 A3 G3 D4 C4 G3 G3 G4 E4 C4 B3 A3 F4 F4 E4 C4 D4 C4"),
     # Hurra for deg som fyller ditt år (other.wikipedia.org, its score, moved -5)
     ("HURRA FOR DEG", "C4 E4 G4 E4 C4 B3 D4 B3 G3 G3 C4 E4 G4 E4 C4 B3 C4 C4 E4 G4 E4 C4 B3 D4 B3 G3 G3 C4 E4 G4 E4 C4 B3 C4 F4 F4 F4 F4 F4 F4 E4 E4 E4 E4 D4 D4 D4 D4 D4 C4 D4 E4 F4 G4 F4 A4 A4 A4 A4 F4 E4 G4 G4 G4 G4 E4 D4 D4 D4 E4 F4 B3 D4 C4 E4 B3 D4 C4"),
-    ("BLINKE BLINKE", "C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4 G4 G4 F4 F4 E4 E4 D4 G4 G4 F4 F4 E4 E4 D4 C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4"),   # known everywhere (as kid.c's English list)
-    ("ODE TIL GLEDEN", "E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4"),   # known everywhere (as kid.c's English list)
-    ("BJELLEKLANG", "E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 G4 G4 F4 D4 C4"),   # known everywhere (as kid.c's English list)
-    # O Tannenbaum (de.wikipedia.org, its score, moved -7)
-    ("O JULETRE", "G3 C4 C4 C4 D4 E4 E4 E4 E4 D4 E4 F4 B3 D4 C4 G4 G4 E4 A4 G4 G4 F4 F4 F4 F4 D4 G4 F4 F4 E4 E4 G3 C4 C4 C4 D4 E4 E4 E4 E4 D4 E4 F4 B3 D4 C4"),
+    ("LILLE PETTER", "G3 C4 C4 C4 D4 E4 E4 E4 D4 C4 D4 E4 C4 E4 E4 F4 G4 G4 F4 E4 F4 G4 E4 C4 C4 D4 E4 E4 D4 C4 D4 E4 C4"),
     # Stille Nacht, heilige Nacht (de.wikipedia.org, its score, moved -2)
     ("GLADE JUL", "G4 A4 G4 E4 G4 A4 G4 E4 D5 CS5 D5 B4 C5 B4 C5 G4 A4 A4 C5 B4 A4 G4 A4 G4 E4 A4 A4 C5 B4 A4 G4 A4 G4 E4 B4 B4 B4 D5 C5 B4 C5 E5 C5 G4 E4 G4 F4 D4 C4"),
+    ("SOV I RO", "E4 E4 G4 E4 E4 G4 E4 G4 C5 B4 A4 A4 G4 D4 E4 F4 D4 D4 E4 F4 D4 F4 B4 A4 G4 B4 C5 C4 C4 C5 A4 F4 G4 E4 C4 F4 G4 A4 G4 C4 C4 C5 A4 F4 G4 E4 C4 F4 E4 D4 C4"),
+    ("VELDIG GLAD", "G3 G3 C4 C4 C4 C4 C4 C4 B3 C4 D4 F4 F4 G3 G3 D4 D4 D4 D4 D4 D4 C4 D4 E4 F4 F4 E4 E4 F4 F4 F4 F4 A3 A3 F4 F4 E4 E4 E4 D4 C4 C4 E4 E4 D4 D4 D4 C4 B3 B3 A3 B3 C4 F4 F4"),
+    ("ALLE FUGLER", "C4 E4 G4 C5 A4 C5 A4 G4 F4 G4 E4 C4 D4 C4 G4 G4 F4 F4 E4 G4 E4 D4 G4 G4 F4 F4 E4 G4 E4 D4 C4 E4 G4 C5 A4 C5 A4 G4 F4 G4 E4 C4 D4 C4"),
+    ("ODE TIL GLEDEN", "E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4"),
+    # O Tannenbaum (de.wikipedia.org, its score, moved -7)
+    ("O JULETRE", "G3 C4 C4 C4 D4 E4 E4 E4 E4 D4 E4 F4 B3 D4 C4 G4 G4 E4 A4 G4 G4 F4 F4 F4 F4 D4 G4 F4 F4 E4 E4 G3 C4 C4 C4 D4 E4 E4 E4 E4 D4 E4 F4 B3 D4 C4"),
+    ("LISA GIKK TIL", "C4 D4 E4 F4 G4 G4 A4 A4 A4 A4 G4 F4 F4 F4 F4 E4 E4 D4 D4 D4 D4 C4"),
 ]
