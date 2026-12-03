@@ -16,6 +16,14 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 6 · Flute Bird · December 3, 2026
+
+- Every version has all the songs now, 101 in each. FOLLOW plays the version's own songs first, then the songs from
+  the other languages, each tune once, with a little flag at the corner of its picture to show where it's from. The
+  idea came from u/comsK and u/Competitive_Tank_150 on Reddit.
+- In the Japanese version, the songs from the other languages show their names in capitals, and the Japanese songs
+  show theirs in romaji everywhere else.
+
 ## 5.2 · Elephant · December 2, 2026
 
 - Fixes from Felucca 1.8.4. The biggest is for the screen: some newer FM-1s showed washed-out colors, no reds or a

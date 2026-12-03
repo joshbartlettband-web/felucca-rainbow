@@ -1639,8 +1639,11 @@ static void kw_clear(void)
 #define K_FS5 "\x1a"
 #define K_G5 "\x1b"
 /* FOLLOW's songs (old ones, free to use), a note a key (K_*); each fits the keys at OCT 0 (F3 .. G5) */
-typedef struct { const char *name, *notes; uint8_t pic; } kid_song_t;   /* pic: a friend's picture for the song
-                                                                     * (KID_PIC_*), so a child who can't read knows it */
+typedef struct { const char *name, *notes; uint8_t pic, flag; } kid_song_t;   /* pic: a friend's picture for the song
+                                                                     * (KID_PIC_*), so a child who can't read knows it;
+                                                                     * flag: where a song from another version is from */
+enum { KID_FLAG_NONE, KID_FLAG_US, KID_FLAG_GB, KID_FLAG_FR, KID_FLAG_DE, KID_FLAG_ES, KID_FLAG_MX, KID_FLAG_IT,
+       KID_FLAG_BR, KID_FLAG_NL, KID_FLAG_SE, KID_FLAG_NO, KID_FLAG_DK, KID_FLAG_JP };
 static const kid_song_t KID_SONGS[] = {
     {"TWINKLE", K_C4 K_C4 K_G4 K_G4 K_A4 K_A4 K_G4 K_F4 K_F4 K_E4 K_E4 K_D4 K_D4 K_C4 K_G4 K_G4 K_F4 K_F4 K_E4 K_E4
                 K_D4 K_G4 K_G4 K_F4 K_F4 K_E4 K_E4 K_D4 K_C4 K_C4 K_G4 K_G4 K_A4 K_A4 K_G4 K_F4 K_F4 K_E4 K_E4 K_D4
@@ -1729,6 +1732,10 @@ static const kid_song_t KID_SONGS[] = {
                   K_G4 K_F4 K_G4 K_F4 K_D4 K_C4 K_A3 K_C4 K_D4 K_G4 K_F4 K_E4 K_D4 K_E4 K_F4 K_C4 K_F4 K_D4 K_G4
                   K_E4 K_E4 K_E4 K_E4 K_D4 K_E4 K_F4 K_G4 K_A4 K_C4 K_F4 K_D4 K_G4 K_E4 K_E4 K_E4 K_E4 K_D4 K_E4
                   K_F4, KID_PIC_OCTOPUS},
+    /* then every other version's songs (u/comsK's and u/Competitive_Tank_150's idea), each tune once, with its flag:
+     * tools/gen_kid_lang.py world makes them from the languages in tools/lang (a translated build: its own songs, then
+     * the rest) */
+#include "kid_world.h"
 };
 #define KID_NSONGS (sizeof KID_SONGS / sizeof KID_SONGS[0])
 
@@ -2581,6 +2588,7 @@ static struct {
     uint16_t ccol[24];                  /* KB_CHORD: the colour of each of l1's letters */
     int8_t icon;                        /* ALGORITHM's mode as a picture at the band's left (KID_ICON_*), -1 none */
     int16_t pic;                        /* .. or, in FOLLOW, the song's friend picture (an art index), -1 none */
+    uint8_t flag;                       /* .. and the flag of a song from another version (KID_FLAG_*), 0 none */
     int16_t ol;                         /* its outline (px) */
     uint16_t ink, bg, bg2;
     int8_t meter;                       /* dots lit (HINT), -1 none */
@@ -3106,8 +3114,8 @@ static uint32_t kid_band_setup(uint32_t now)
         kf.ink = KID_WHITE;
         kf.bg = RGB(150, 110, 230);
         kf.bg2 = RGB(120, 84, 200);
-        sig = 0x200u | (uint32_t)kid.hint << 4 | (uint32_t)(v + 1) << 12 | (uint32_t)kid.beat << 20 | (uint32_t)kid.f_song << 26 |
-              (uint32_t)kid.c_lesson << 29;
+        sig = (0x200u | (uint32_t)kid.hint << 4 | (uint32_t)(v + 1) << 12 | (uint32_t)kid.beat << 20 |
+               (uint32_t)kid.c_lesson << 29) + (uint32_t)kid.f_song * 0x01000193u;   /* (any song: drawn again) */
         if (kid.hint == KH_KEY)
             sig ^= (KID_KEY + 1u) << 20;                  /* (another key: drawn again) */
     } else {
@@ -3197,6 +3205,7 @@ static uint32_t kid_band_icon(uint32_t sig)
     int32_t m = -1, pic = -1, w1, w2 = 0;
     kf.icon = -1;
     kf.pic = -1;
+    kf.flag = 0;
     if (kf.band == KB_HINT && kid.hint == KH_ABOUT) {             /* the release: its friend's picture, its number big */
         int32_t sc = 2;                                           /* over the friend's name (translated, as on PRESETS) */
         const char *nm = KID_NAME[RAINBOW_FRIEND];
@@ -3252,7 +3261,9 @@ static uint32_t kid_band_icon(uint32_t sig)
         kf.bt2.x = (int16_t)(58 + (178 - w2) / 2);
     kf.icon = (int8_t)m;
     kf.pic = (int16_t)pic;
-    return sig * 31u + (uint32_t)(pic >= 0 ? 1000 + pic : m + 1);
+    if (pic >= 0)
+        kf.flag = KID_SONGS[kid.f_song % KID_NSONGS].flag;
+    return sig * 31u + (uint32_t)(pic >= 0 ? 1000 + pic + 4096 * kf.flag : m + 1);
 }
 
 /* LOW BATTERY: a little battery at the band's top right, only when the battery is low, so a grown-up knows to charge
@@ -3319,9 +3330,56 @@ static int32_t kid_batt_px(int32_t x, int32_t y)
     return KID_WHITE;
 }
 
+/* A song from another version: its flag at the corner of its picture (18 x 12, outlined), so a child sees where it's
+ * from */
+#define KID_FLAG_X 38
+#define KID_FLAG_Y ((int32_t)KID_BAND_Y + 42)
+static uint16_t kid_flag_px(uint32_t f, int32_t x, int32_t y)    /* (x, y) inside the outline: 0 .. 15, 0 .. 9 */
+{
+    const uint16_t red = RGB(220, 40, 52), white = RGB(255, 255, 255), blue = RGB(30, 60, 160), green = RGB(0, 140, 70),
+                   yellow = RGB(255, 204, 0);
+    int32_t dx = 2 * x - 15, dy = 2 * y - 9;                      /* (from the middle, in half pixels) */
+    switch (f) {
+    case KID_FLAG_US:                                             /* stripes, the blue corner with stars */
+        if (x < 7 && y < 5)
+            return x & y & 1 ? white : blue;
+        return y & 1 ? white : red;
+    case KID_FLAG_GB: {                                           /* the crosses, upright and from corner to corner */
+        int32_t d1 = 10 * x - 16 * y, d2 = 10 * x + 16 * y - 150;
+        if (x >= 7 && x <= 8) return red;
+        if (y >= 4 && y <= 5) return red;
+        if (x >= 6 && x <= 9) return white;
+        if (y >= 3 && y <= 6) return white;
+        if ((d1 > -12 && d1 < 12) || (d2 > -12 && d2 < 12)) return (d1 > -4 && d1 < 4) || (d2 > -4 && d2 < 4) ? red : white;
+        return blue;
+    }
+    case KID_FLAG_FR: return x < 5 ? blue : x < 11 ? white : red;
+    case KID_FLAG_IT: return x < 5 ? green : x < 11 ? white : red;
+    case KID_FLAG_MX:
+        if (x >= 7 && x <= 8 && y >= 4 && y <= 5) return RGB(140, 90, 40);   /* (the eagle) */
+        return x < 5 ? green : x < 11 ? white : red;
+    case KID_FLAG_DE: return y < 3 ? RGB(30, 30, 30) : y < 7 ? red : yellow;
+    case KID_FLAG_NL: return y < 3 ? red : y < 7 ? white : blue;
+    case KID_FLAG_ES: return y < 3 || y > 6 ? red : yellow;
+    case KID_FLAG_BR:                                             /* the yellow diamond, the blue globe */
+        if (dx * dx + dy * dy <= 26) return blue;
+        return 4 * (dx < 0 ? -dx : dx) + 7 * (dy < 0 ? -dy : dy) <= 52 ? yellow : green;
+    case KID_FLAG_SE: return (x >= 5 && x <= 6) || (y >= 4 && y <= 5) ? yellow : RGB(0, 100, 180);
+    case KID_FLAG_DK: return (x >= 5 && x <= 6) || (y >= 4 && y <= 5) ? white : red;
+    case KID_FLAG_NO:
+        if ((x >= 5 && x <= 6) || (y >= 4 && y <= 5)) return blue;
+        return (x >= 4 && x <= 7) || (y >= 3 && y <= 6) ? white : red;
+    case KID_FLAG_JP: return dx * dx + dy * dy <= 40 ? red : white;
+    default: return white;
+    }
+}
+
 static uint16_t kid_band_px(int32_t x, int32_t y)
 {
     int k;
+    if (kf.flag && x >= KID_FLAG_X && x < KID_FLAG_X + 18 && y >= KID_FLAG_Y && y < KID_FLAG_Y + 12)
+        return x == KID_FLAG_X || x == KID_FLAG_X + 17 || y == KID_FLAG_Y || y == KID_FLAG_Y + 11
+                   ? KID_INK : kid_flag_px(kf.flag, x - KID_FLAG_X - 1, y - KID_FLAG_Y - 1);
     if (kf.batt >= 0 && x >= KID_BAT_X && y < KID_BAT_Y + KID_BAT_H && (k = kid_batt_px(x, y)) >= 0)
         return (uint16_t)k;                                       /* (LOW BATTERY) */
     if (kf.icon >= 0 && x >= 6 && x < 54 && y >= (int32_t)KID_BAND_Y + 5 && y < (int32_t)KID_BAND_Y + 53) {

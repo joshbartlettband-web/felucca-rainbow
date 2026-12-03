@@ -4,7 +4,9 @@
 kid.c stays the English source. Each word to translate is one of its string literals, exactly ("BIG", "YES!", a card
 with its \\n), and must be there, or this stops: a literal that changed in kid.c is a translation to look at again.
 The accented capitals become the bytes kid.c's font has (\\200 .. \\213, its KID_FONT after 4); gen_kid_art.py uses enc()
-for the friends' and the hats' names. FOLLOW's songs are replaced by the language's own.
+for the friends' and the hats' names. FOLLOW's songs are replaced by the language's own, then every other version's
+(world()), each tune once, with its flag.
+  gen_kid_lang.py world OUT.h       (build.py: the other versions' songs for kid.c's English list, kid_world.h)
 A language written in kana (SCRIPT = "kana": Japanese) gets 7 px letters on an 8 px step (KID_ADV 8): each kana it uses
 is a byte from \200 up, in the order of their code points, drawn from tools/fonts/misaki_kana.bdf (Misaki Gothic 2nd,
 Num Kadoma's free 8x8 font) into KID_KANA; the capitals and digits stay, centred in the wider step."""
@@ -24,14 +26,19 @@ ADV = 6                                  # a letter's step at scale 1 (kid.c KID
 KANA = {}                                # a kana language's letters: character -> byte (from 0x80)
 
 
-def lang(code):
-    global ADV, KANA
+def load(code):
     p = ROOT / "tools" / "lang" / f"{code}.py"
     if not p.exists():
         raise SystemExit(f"gen_kid_lang: no tools/lang/{code}.py")
     spec = importlib.util.spec_from_file_location(f"lang_{code}", p)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
+    return m
+
+
+def lang(code):
+    global ADV, KANA
+    m = load(code)
     ADV, KANA = 6, {}
     if getattr(m, "SCRIPT", "") == "kana":
         ADV = 8
@@ -138,7 +145,7 @@ def note_keys(text):
     return keys
 
 
-def song_line(name, keys, pic):
+def song_line(name, keys, pic, flag=None):
     if not keys or min(keys) < 0 or max(keys) > 26:
         raise SystemExit(f"gen_kid_lang: {name}: a note off the keys (F3 .. G5)")
     toks = [f"K_{KEYS[k]}" for k in keys]
@@ -149,7 +156,90 @@ def song_line(name, keys, pic):
             lines.append(line.rstrip())
             line = " " * len(head)
         line += t + " "
-    return "\n".join(lines + [line.rstrip() + f", KID_PIC_{re.sub(r'[^A-Z0-9]', '_', pic)}}},"])
+    end = f", KID_PIC_{re.sub(r'[^A-Z0-9]', '_', pic)}" if not pic.startswith("KID_PIC_") else ", " + pic
+    end += f", KID_FLAG_{flag}" if flag else ""
+    if len(line) + len(end) + 2 > 120:
+        lines.append(line.rstrip())
+        line = " " * len(head)
+    return "\n".join(lines + [line.rstrip() + end + "},"])
+
+
+# The other versions' songs (u/comsK and u/Competitive_Tank_150: every version with all the songs): after a version's
+# own, each other version's in this order, every tune once. A tune is known by its first 8 steps up or down (repeated
+# notes left out, so it's the same in any key and any rhythm); two songs of one version are always both kept. A tune
+# several versions have comes from its home (HOME), wherever that is in the order.
+ORDER = ["en", "es", "fr", "de", "it", "pt", "nl", "sv", "no", "da", "ja"]
+HOME = {("en", "MARY"), ("en", "JINGLE BELLS"), ("en", "HAPPY BIRTHDAY"), ("fr", "VOUS DIRAI-JE"),
+        ("fr", "FRÈRE JACQUES"), ("fr", "AU CLAIR"), ("fr", "SUR LE PONT"), ("de", "FREUDE"), ("de", "STILLE NACHT"),
+        ("de", "O TANNENBAUM"), ("de", "HÄNSCHEN KLEIN"), ("de", "GUTEN ABEND"), ("de", "KUCKUCK"),
+        ("de", "SUMM SUMM SUMM"), ("de", "HOPP HOPP HOPP")}
+EN_GB = {"HOT CROSS BUNS", "LONDON BRIDGE", "WE WISH YOU", "POP WEASEL", "HICKORY DOCK", "HUMPTY DUMPTY",
+         "LAVENDER BLUE", "JOLLY FELLOW", "MULBERRY BUSH", "HEY DIDDLE", "MY BONNIE"}   # (English's songs from Britain; the rest: US)
+PLAIN = str.maketrans("ÁÀÂÃÄÅÇÉÊÈËÍÎÏÌÑÓÔÕÒÖØÚÙÛÜ", "AAAAAACEEEEIIIINOOOOOOUUUU")
+
+
+def tune(keys):
+    steps, last = [], None
+    for k in keys:
+        if k != last:
+            steps.append(k)
+        last = k
+    return tuple(b - a for a, b in zip(steps, steps[1:]))[:8]
+
+
+def songs_of(code):
+    """a version's songs: (version, name as it shows anywhere but Japanese, keys, picture, flag, a shorter name for the
+    versions with wider letters (Japanese), or None)"""
+    if code == "en":
+        src = (ROOT / "firmware" / "src" / "kid.c").read_text()
+        i = src.index("static const kid_song_t KID_SONGS[] = {")
+        body = src[i:src.index("\n};", i)]
+        return [("en", m[1], [KEYS.index(t[2:]) for t in m[2].split()], "KID_PIC_" + m[3], "GB" if m[1] in EN_GB else "US",
+                 None)
+                for m in re.finditer(r'\{"([^"]+)",((?:\s*K_\w+)+),\s*KID_PIC_(\w+)\}', body)]
+    m = load(code)
+    pics, flags, latin, short = m.SONG_PICS, getattr(m, "FLAGS", {}), getattr(m, "ROMAJI", {}), getattr(m, "SHORT", {})
+    return [(code, latin.get(n, n), solfa_keys(t, sh), pics[n], flags.get(n, m.FLAG), short.get(n))
+            for n, sh, _, t in m.SOLFA_SONGS] + \
+           [(code, latin.get(n, n), note_keys(t), pics[n], flags.get(n, m.FLAG), short.get(n)) for n, t in m.SONGS]
+
+
+def band_fits(name):
+    """a song's name beside its picture (kid.c kid_band_setup, kid_band_icon): one line, or two split at the space nearest
+    the middle, each at scale 2 in the 178 px beside the picture"""
+    n = shown(name)
+    if n * ADV * 3 - 3 <= 232:
+        return n * ADV * 2 - 2 <= 178
+    cuts = [i for i, ch in enumerate(name) if ch == " "]
+    if not cuts:                                       # (one long word: a size smaller)
+        return n * ADV * 2 - 2 <= 178
+    cut = min(cuts, key=lambda i: abs(i - n // 2))
+    return max(shown(name[:cut]), shown(name[cut + 1:])) * ADV * 2 - 2 <= 178
+
+
+def world(code):
+    """the song lines after a version's own: every other version's, each tune once"""
+    own = songs_of(code)
+    lists = {c: songs_of(c) for c in ORDER if c != code}
+    homes = [(c, tune(k)) for c in lists for c2, n, k, *_ in lists[c] if (c2, n) in HOME]
+    seen = [(code, tune(k)) for _, _, k, *_ in own]
+    lines = []
+    for c, songs in lists.items():
+        for _, name, keys, pic, flag, short in songs:
+            t = tune(keys)
+            if any(c2 != c and t2 == t for c2, t2 in seen):
+                continue                                   # (a tune already there)
+            if any(t2 == t and c2 != c for c2, t2 in homes):
+                continue                                   # (it comes from its home)
+            seen.append((c, t))
+            if KANA:                                       # (Japanese: the capitals stay, the accents don't)
+                name = name.translate(PLAIN).replace("Æ", "AE")
+            if not band_fits(name) and short:
+                name = short
+            if not band_fits(name):
+                raise SystemExit(f"gen_kid_lang: {code}: {c}'s song {name!r} is too long for the band")
+            lines.append(song_line(name, keys, pic, flag))
+    return lines
 
 
 def main(code, out):
@@ -183,6 +273,8 @@ def main(code, out):
         raise SystemExit(f"gen_kid_lang: {code}: two songs with the same picture")
     songs = [song_line(n, solfa_keys(t, sh), pics[n]) for n, sh, _, t in L.SOLFA_SONGS] + \
             [song_line(n, note_keys(t), pics[n]) for n, t in L.SONGS]
+    own = len(songs)
+    songs += ["    /* then every other version's songs, each tune once, with its flag */"] + world(code)
     for n, *_ in L.SOLFA_SONGS + L.SONGS:
         if shown(n) > 14 * 6 // ADV:
             raise SystemExit(f"gen_kid_lang: {code}: the song {n!r}: {14 * 6 // ADV} letters at most")
@@ -194,8 +286,19 @@ def main(code, out):
                  "static const uint8_t KID_KANA[KID_KANA_N][7] = {   /* tools/fonts/misaki_kana.bdf: Misaki Gothic 2nd, "
                  "(C) Num Kadoma, free */\n" + "\n".join(kana_glyphs()) + "\n};\n")
     Path(out).write_text(head + src)
-    print(f"kid lang: {code}, {len(L.WORDS)} words, {len(songs)} songs -> {out}")
+    print(f"kid lang: {code}, {len(L.WORDS)} words, {own} songs and {len(songs) - own - 1} more -> {out}")
+
+
+def main_world(out):
+    """kid_world.h: the other versions' songs, for the end of kid.c's English list"""
+    lines = world("en")
+    Path(out).write_text("/* generated by tools/gen_kid_lang.py world from the languages in tools/lang: FOLLOW's songs from the "
+                         "other versions. Do not edit. */\n" + "\n".join(lines) + "\n")
+    print(f"kid world: {len(lines)} songs -> {out}")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    if sys.argv[1] == "world":
+        main_world(sys.argv[2])
+    else:
+        main(sys.argv[1], sys.argv[2])

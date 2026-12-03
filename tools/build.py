@@ -121,6 +121,7 @@ def generate():
             [tools / "gen_fm6_patches.py", GEN / "felucca_fm6.h"],
             [tools / "gen_samples.py", GEN / "felucca_samples.h"],
             [tools / "gen_kid_art.py", GEN / "kid_art.h"],
+            [tools / "gen_kid_lang.py", "world", GEN / "kid_world.h"],
             [tools / "releases.py", "header", GEN / "rainbow_release.h"]]
     procs = [subprocess.Popen([sys.executable, *map(str, c)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               text=True) for c in cmds]
