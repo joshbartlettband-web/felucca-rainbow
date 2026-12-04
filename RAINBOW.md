@@ -378,6 +378,8 @@ installer and browser pages around them are still in English.
   Write the lines as they are said (F X, L F O, S E Q), with no direction in them: the voice reads it aloud.
 - `landing/`: the site's front page (the one link to share): a demo video, screenshots, the friends and how to try it. The workflow
   copies it to the site's root and fills in the site's address.
+  The installer's package is also at `firmware/rainbow-mode.fwsc` (and `LL/firmware/rainbow-mode.fwsc` for each language), a
+  link that stays put for people who install with RemoteFM1 or m-flasher. It follows installer-pin.txt, as the installer does.
 - `landing/readme/`: every control on one page of the site (`/readme/`), a short version of the tables above. When a control
   changes here, change it there too.
 - `.github/workflows/rainbow.yml`: GitHub builds the firmware and the browser version on every push to
