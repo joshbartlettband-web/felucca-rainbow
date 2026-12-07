@@ -710,6 +710,36 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
     for (let j = f; j < n; j++) tapb(B.SEQ);
     render(200);
     check("..after the last song, the first again", ((ex.web_lit_keys() >> k0) & 1) === 1);
+    /* u/recore_87: FAVORITES. HOME held 1 s: SEQ goes through every song, REC puts a heart on it (shown only then);
+     * without HOME, SEQ goes through the hearted ones, and the hearts are kept over a power-off */
+    const hstep = (b) => { ex.web_buttons((1 << B.HOME) | (1 << b)); render(80); ex.web_buttons(1 << B.HOME); render(150); };
+    const heart = () => px(5, 193) === col(236, 52, 96) && px(2, 192) === col(52, 26, 58);
+    ex.web_buttons(1 << B.HOME); render(1300);
+    hstep(B.SEQ); hstep(B.SEQ);
+    const noHeart = !heart();
+    hstep(B.REC);
+    check(`FAVORITES: HOME held, SEQ twice goes to song ${ex.web_kid_fsong()} (every song), REC puts a heart on it`,
+          ex.web_kid_fsong() === 2 && noHeart && heart() && ex.web_kid_faved(2) === 1);
+    for (let j = 0; j < 3; j++) hstep(B.SEQ);
+    hstep(B.REC);
+    ex.web_buttons(0); render(2200);
+    const went = [];
+    for (let j = 0; j < 3; j++) { tapb(B.SEQ); render(100); went.push(ex.web_kid_fsong()); }
+    check(`..let go, SEQ goes through only the hearted songs (${went.join(", ")}), no heart shown`,
+          went.join() === "2,5,2" && !heart());
+    const norF = new Uint8Array(mem.buffer, ex.web_nor(), ex.web_nor_size()).slice();
+    const fi = (await WebAssembly.instantiate(fs.readFileSync(wasmPath), {})).instance.exports;
+    fi._initialize();
+    new Uint8Array(fi.memory.buffer, fi.web_nor(), fi.web_nor_size()).set(norF);
+    fi.web_boot();
+    for (let k = 0; k < 200; k++) fi.web_render(128);
+    check("..kept over a power-off", fi.web_kid_faved(2) === 1 && fi.web_kid_faved(5) === 1 && fi.web_kid_faved(3) === 0);
+    ex.web_buttons(1 << B.HOME); render(1300); hstep(B.REC); ex.web_buttons(0); render(2200);   // (the hearts off again:
+    tapb(B.SEQ); render(100);                                                                 //  2's, then 5's)
+    ex.web_buttons(1 << B.HOME); render(1300); hstep(B.REC); ex.web_buttons(0); render(2200);
+    tapb(B.SEQ); render(100);
+    check(`..both off: SEQ goes through every song again (song ${ex.web_kid_fsong()})`,
+          !ex.web_kid_faved(2) && !ex.web_kid_faved(5) && ex.web_kid_fsong() === 6);
   }
   // CHORDS (u/Yablan): a lesson's chord lights up with its name; exactly its keys say YES and light the next; four make
   // the loop; SEQ the next lesson; PLAY the LOFI beat, a bar a chord

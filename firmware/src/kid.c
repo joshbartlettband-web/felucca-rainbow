@@ -41,6 +41,8 @@
  *               together (kept over power-off)
  *   HOME held 1 s, then PRESETS   the grown-ups' LOOK-ALIKES: left shows original stand-ins for the friends drawn
  *               after TV and film characters (the same sounds), right the originals (kept over power-off)
+ *   HOME held 1 s, then SEQ / REC FOLLOW's FAVORITES: SEQ goes through every song, REC puts a heart on it or takes
+ *               it off; then SEQ alone goes through the hearted songs only (all of them while none is), kept over power-off
  * MASTER is capped at that level (the default is about half) for small ears, and the output limiter's ceiling
  * follows it, so an effect cannot make the toy louder than a plain note (kid_master). Everything else (USB, MIDI,
  * the editor, the web installer) works as in the full Felucca.
@@ -1749,6 +1751,67 @@ static uint32_t kid_song_key(uint32_t song_i, uint32_t i)       /* note i of a s
     return 99u;
 }
 
+/* FOLLOW's FAVORITES (u/recore_87's idea): a grown-up holds HOME 1 s, then SEQ goes through every song and REC puts a
+ * heart on the one showing, or takes it off. Once any song has a heart, SEQ (without HOME) goes through only those; with
+ * none, through all. Up to KID_FAV_N hearts, kept over power-off: each one the song's tune as a 16-bit fingerprint (its
+ * notes), so a heart stays on its song when a release adds songs and moves the list, and a song that's gone just drops
+ * out. Kept in bytes no engine's favourites reach: 24 .. 31 of engines 2 .. 9 (their presets 192 .. 255; none has
+ * near that many) */
+#define KID_FAV_N 32u
+static uint8_t *kid_fav_at(uint32_t i) { return &favorites.factory[2u + i / 4u][24u + (i % 4u) * 2u]; }
+static uint32_t kid_song_id(uint32_t song)                       /* the tune's fingerprint, 1 .. 0xFFFF */
+{
+    const char *n = KID_SONGS[song % KID_NSONGS].notes;
+    uint32_t h = 2166136261u;
+    for (; *n; n++)
+        h = (h ^ (uint8_t)*n) * 16777619u;
+    h = (h ^ (h >> 16)) & 0xFFFFu;
+    return h ? h : 1u;
+}
+static int32_t kid_fav_slot(uint32_t id)                         /* the heart's place, -1 none (id 0: a free place) */
+{
+    uint32_t i;
+    for (i = 0; i < KID_FAV_N; i++) {
+        const uint8_t *b = kid_fav_at(i);
+        if (((uint32_t)b[0] | (uint32_t)b[1] << 8) == id)
+            return (int32_t)i;
+    }
+    return -1;
+}
+static int kid_faved(uint32_t song) { return kid_fav_slot(kid_song_id(song)) >= 0; }
+static int kid_fav_any(void)                                     /* a heart on any of this build's songs */
+{
+    uint32_t s;
+    for (s = 0; s < KID_NSONGS; s++)
+        if (kid_faved(s))
+            return 1;
+    return 0;
+}
+static void kid_fav_toggle(uint32_t song)                        /* (all KID_FAV_N in use: no new one) */
+{
+    int32_t i = kid_fav_slot(kid_song_id(song));
+    uint32_t id = 0;
+    if (i < 0) {
+        i = kid_fav_slot(0);
+        id = kid_song_id(song);
+    }
+    if (i < 0)
+        return;
+    kid_fav_at((uint32_t)i)[0] = (uint8_t)id;
+    kid_fav_at((uint32_t)i)[1] = (uint8_t)(id >> 8);
+    settings_save();
+}
+static uint32_t kid_song_next(uint32_t song, int all)           /* the next song: a hearted one, unless all or none */
+{
+    uint32_t n;
+    if (all || !kid_fav_any())
+        return (song + 1u) % KID_NSONGS;
+    for (n = 1; n <= KID_NSONGS; n++)
+        if (kid_faved((song + n) % KID_NSONGS))
+            return (song + n) % KID_NSONGS;
+    return song;
+}
+
 /* CHORDS (u/Yablan's idea): lessons of four chords, from first chords to lofi. A chord's keys light up and its name and
  * letters show; holding exactly its keys plays it, says YES and lights the next. With PLAY a slow, swung LOFI beat runs,
  * each chord gets a bar (the bass plays its root) and the next one blinks a beat early. Voiced so the hand barely
@@ -1989,6 +2052,11 @@ static void kid_mode_set(uint32_t m)
         kid_copy_stop();
     kid_cheer_stop();
     kid.mode = (uint8_t)(m % KM_COUNT);
+    if (kid.mode == KM_FOLLOW && kid_fav_any() && !kid_faved(kid.f_song)) {   /* (FOLLOW: on a hearted song) */
+        kid.f_song = (uint8_t)kid_song_next(kid.f_song, 0);
+        kid.f_pos = 0;
+        kid.f_done_ms = 0;
+    }
     kid.c_pos = kid.c_ok = 0;
     kid.c_held = fm1_in.notes;
     kid.c_yes_ms = 0;
@@ -2222,8 +2290,8 @@ static void kid_input(void)
                 kid_hint(KH_SONG);
                 break;
             }
-            if (kid.mode == KM_FOLLOW && !kw.on) {   /* FOLLOW: the next song */
-                kid.f_song = (uint8_t)((kid.f_song + 1u) % KID_NSONGS);
+            if (kid.mode == KM_FOLLOW && !kw.on) {   /* FOLLOW: the next song (a hearted one; HOME held 1 s: any) */
+                kid.f_song = (uint8_t)kid_song_next(kid.f_song, kid.vol_open);
                 kid.f_pos = 0;
                 kid.f_done_ms = 0;
                 kid.st_n = 0;
@@ -2243,6 +2311,11 @@ static void kid_input(void)
             kid_hint(KH_BEAT);
             break;
         case B_REC:                               /* the next sky, with a party; WRITE: held 2 s, a new song */
+            if (kid.vol_open && kid.mode == KM_FOLLOW && !kw.on) {   /* HOME held 1 s, FOLLOW: the song's heart */
+                kid_fav_toggle(kid.f_song);
+                kid_hint(KH_SONG);
+                break;
+            }
             if (kw.on) {
                 kw.clear_on = 1;
                 kw.clear_ms = fm1_ms | 1u;
@@ -2590,6 +2663,7 @@ static struct {
     int8_t icon;                        /* ALGORITHM's mode as a picture at the band's left (KID_ICON_*), -1 none */
     int16_t pic;                        /* .. or, in FOLLOW, the song's friend picture (an art index), -1 none */
     uint8_t flag;                       /* .. and the flag of a song from another version (KID_FLAG_*), 0 none */
+    uint8_t heart;                      /* .. and its heart, while a grown-up holds HOME (FAVORITES) */
     int16_t ol;                         /* its outline (px) */
     uint16_t ink, bg, bg2;
     int8_t meter;                       /* dots lit (HINT), -1 none */
@@ -3207,6 +3281,7 @@ static uint32_t kid_band_icon(uint32_t sig)
     kf.icon = -1;
     kf.pic = -1;
     kf.flag = 0;
+    kf.heart = 0;
     if (kf.band == KB_HINT && kid.hint == KH_ABOUT) {             /* the release: its friend's picture, its number big */
         int32_t sc = 2;                                           /* over the friend's name (translated, as on PRESETS) */
         const char *nm = KID_NAME[RAINBOW_FRIEND];
@@ -3262,9 +3337,11 @@ static uint32_t kid_band_icon(uint32_t sig)
         kf.bt2.x = (int16_t)(58 + (178 - w2) / 2);
     kf.icon = (int8_t)m;
     kf.pic = (int16_t)pic;
-    if (pic >= 0)
+    if (pic >= 0) {
         kf.flag = KID_SONGS[kid.f_song % KID_NSONGS].flag;
-    return sig * 31u + (uint32_t)(pic >= 0 ? 1000 + pic + 4096 * kf.flag : m + 1);
+        kf.heart = (uint8_t)(kid.vol_open && kid_faved(kid.f_song));
+    }
+    return sig * 31u + (uint32_t)(pic >= 0 ? 1000 + pic + 4096 * kf.flag + 65536 * kf.heart : m + 1);
 }
 
 /* LOW BATTERY: a little battery at the band's top right, only when the battery is low, so a grown-up knows to charge
@@ -3375,9 +3452,27 @@ static uint16_t kid_flag_px(uint32_t f, int32_t x, int32_t y)    /* (x, y) insid
     }
 }
 
+/* a hearted song's heart (FAVORITES), at the top left of its picture: 9 x 8, at twice the size */
+#define KID_HEART_X 2
+#define KID_HEART_Y ((int32_t)KID_BAND_Y + 2)
+static int32_t kid_heart_px(int32_t x, int32_t y)
+{
+    static const char *const H[8] = {".##...##.", "#ww#.#rr#", "#wrr#rrr#", "#rrrrrrr#", ".#rrrrr#.", "..#rrr#..",
+                                     "...#r#...", "....#...."};
+    char c;
+    x = (x - KID_HEART_X) / 2;
+    y = (y - KID_HEART_Y) / 2;
+    if (x < 0 || y < 0 || x > 8 || y > 7)
+        return -1;
+    c = H[y][x];
+    return c == '#' ? KID_INK : c == 'r' ? RGB(236, 52, 96) : c == 'w' ? RGB(255, 190, 210) : -1;
+}
+
 static uint16_t kid_band_px(int32_t x, int32_t y)
 {
     int k;
+    if (kf.heart && x < KID_HEART_X + 18 && y < KID_HEART_Y + 16 && (k = kid_heart_px(x, y)) >= 0)
+        return (uint16_t)k;
     if (kf.flag && x >= KID_FLAG_X && x < KID_FLAG_X + 18 && y >= KID_FLAG_Y && y < KID_FLAG_Y + 12)
         return x == KID_FLAG_X || x == KID_FLAG_X + 17 || y == KID_FLAG_Y || y == KID_FLAG_Y + 11
                    ? KID_INK : kid_flag_px(kf.flag, x - KID_FLAG_X - 1, y - KID_FLAG_Y - 1);
