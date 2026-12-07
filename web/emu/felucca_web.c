@@ -516,6 +516,8 @@ EXPORT uint32_t web_kid_txt(uint32_t i) { return kf.txt && i < str_len(kf.txt) ?
 EXPORT uint32_t web_kid_song_key(uint32_t song, uint32_t i) { return kid_song_key(song, i); }   /* (kid_test.mjs: FOLLOW's songs, in any language) */
 EXPORT uint32_t web_kid_nsongs(void) { return KID_NSONGS; }
 EXPORT uint32_t web_kid_song_flag(uint32_t song) { return KID_SONGS[song % KID_NSONGS].flag; }   /* (.. and the other versions') */
+EXPORT uint32_t web_kid_fsong(void) { return kid.f_song; }                       /* (.. the one FOLLOW is on, */
+EXPORT uint32_t web_kid_faved(uint32_t song) { return (uint32_t)kid_faved(song); }   /*  and its heart) */
 EXPORT uint32_t web_kid_card(void) { return kf.card ? 1u + kid.mode : 0u; }   /* (kid_test.mjs: ALGORITHM's card, mode + 1) */
 EXPORT uint32_t web_kid_knobs(void) { return kid.echo | (uint32_t)kid.wiggle << 8 | (uint32_t)kid.night << 16; }   /* (kid_test.mjs: KNOB 3, 4, 2) */
 EXPORT uint32_t web_kid_cheer(void) { return kid.cheer_n | ((uint32_t)kid.cheer_on << 8); }   /* (kid_test.mjs: the cheer's notes left, and sounding) */

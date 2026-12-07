@@ -38,6 +38,7 @@ Thank you to the people who suggested these on r/MVaveFM1:
 | u/Quaglek's daughter | A peacock | **PEACOCK**: its tail fanned out, with a shimmer that runs across it, and a harp in a great hall |
 | u/Competitive_Tank_150 | Brazilian songs | **Rainbow mode in Portuguese** (its own firmware, on the site at /pt/): Do Re Mi from the start and 15 Brazilian children's songs in FOLLOW |
 | u/comsK and u/Competitive_Tank_150 | All the songs in every language | **FOLLOW** in every version: its own songs first, then the other versions' (each tune once), each with a little flag for where it's from |
+| u/recore_87 | Pick a subset of FOLLOW's songs for their kid | **FAVORITES**: HOME held 1 s, then SEQ goes through every song and REC puts a heart on it; then SEQ alone goes through the hearted ones |
 | A fan in Norway | The songs Norwegian kids learn first on the piano, and a hot dog for Pølser her | **Rainbow mode in Norwegian**: 14 songs in FOLLOW; the **HOT DOG** friend |
 
 The characters are original drawings in the spirit of the suggestions, not copies. They are credited on the website and on the
