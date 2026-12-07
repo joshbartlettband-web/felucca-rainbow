@@ -35,7 +35,7 @@ env:
   EMSDK_VERSION: 3.1.74
   BUILD_TAG: rb                           # added to the version with Rainbow mode's release (RELEASES.md), so ABOUT
                                           # shows this is our build and which one (v1.1.5-rb4)
-  LANGS: pt de fr es it nl sv no da ja    # Rainbow mode's other languages (tools/lang/LL.py)
+  LANGS: pt de fr es it nl sv no da ja ru # Rainbow mode's other languages (tools/lang/LL.py)
 
 jobs:
   firmware:
