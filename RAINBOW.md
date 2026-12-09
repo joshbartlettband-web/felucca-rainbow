@@ -62,7 +62,9 @@ and stays at the left of the band while any setting but 1 FRIEND is on.
 
 When ALGORITHM turns, a card at the top of the screen says in a few words how that setting plays, for a grown-up to
 read out (EVERY KEY PLAYS A BIG CHORD FIND MAGIC ONES, A FRIEND SINGS FIND THE NOTE PLAY HEARS AGAIN, ...). It goes at the
-first key, or after 7 seconds (`kid.c` KID_HELP).
+first key, or after 7 seconds (`kid.c` KID_HELP). Since 8.1 it looks like Rainbow Wave's: a box in the friend's own color
+(`KID_TINT`, the color it has the most of, darkened so white letters read on it), edged in white, the letters white and
+outlined.
 
 In every setting, keys held together show their letters in their colors and, when it has one, the chord's name (MAJOR, MINOR,
 SEVEN, DIM, SUS), whatever their order (u/nutty_cartoon). GUESS and FOLLOW keep the keys at their own notes (OCT 0).

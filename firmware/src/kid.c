@@ -4119,7 +4119,7 @@ static uint32_t kid_staff_setup(uint32_t now)
             p = *e ? e + 1 : e;
         }
         kf.card_y = (int16_t)(KID_ST_Y0 + (KID_ST_Y1 - KID_ST_Y0 - ((int32_t)kf.card_n * 18 - 4)) / 2);
-        return 0xCA4D0000u + kid.mode;
+        return 0xCA4D0000u + kid.mode + (kid_art(kid.fr) << 4);   /* (another friend: its colour) */
     }
     kf.staff = KID_STAFF && kid.st_n && now - kid.st_ms < KID_ST_MS;   /* (the grown-ups' STAFF off: none) */
     if (!kf.staff) {
@@ -4166,6 +4166,17 @@ static int kid_staff_in(int32_t x, int32_t y, int32_t in, int32_t r)    /* in th
     return (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r + r;
 }
 
+static int kid_card_ink(int32_t x, int32_t y)                    /* on a letter of ALGORITHM's card */
+{
+    int32_t li = (y - kf.card_y) / 18, n, x0, ci;
+    if (y < kf.card_y || li >= (int32_t)kf.card_n || y - kf.card_y - li * 18 >= 14)
+        return 0;
+    n = kf.card_len[li];
+    x0 = 120 - (n * 2 * KID_ADV - 2) / 2;
+    ci = (x - x0) / (2 * KID_ADV);
+    return x >= x0 && ci < n && kid_char_ink(kf.card_s[li][ci], x0 + ci * 2 * KID_ADV, kf.card_y + li * 18, 2, x, y);
+}
+
 /* a pixel of the panel: the picture through a pale glass, the clef, five lines, the notes in their colours */
 static uint16_t kid_staff_px(int32_t x, int32_t y)
 {
@@ -4176,14 +4187,17 @@ static uint16_t kid_staff_px(int32_t x, int32_t y)
         return pic;
     if (!kid_staff_in(x, y, 2, 4))
         return KID_INK;
-    if (kf.card) {                                                    /* ALGORITHM's card: a few words, 2x capitals */
-        int32_t li = (y - kf.card_y) / 18;
-        if (y >= kf.card_y && li < (int32_t)kf.card_n && y - kf.card_y - li * 18 < 14) {
-            int32_t n = kf.card_len[li], x0 = 120 - (n * 2 * KID_ADV - 2) / 2, ci = (x - x0) / (2 * KID_ADV);
-            if (x >= x0 && ci < n && kid_char_ink(kf.card_s[li][ci], x0 + ci * 2 * KID_ADV, kf.card_y + li * 18, 2, x, y))
+    if (kf.card) {                                                    /* ALGORITHM's card, as Rainbow Wave draws it: a */
+        static const int8_t OX[8] = {-1, 1, 0, 0, -1, 1, -1, 1}, OY[8] = {0, 0, -1, 1, -1, -1, 1, 1};   /* box in */
+        int32_t k;                                                    /* the friend's own colour, white edged, and */
+        if (!kid_staff_in(x, y, 5, 2))                                /* white letters outlined in ink (2x capitals) */
+            return KID_WHITE;
+        if (kid_card_ink(x, y))
+            return KID_WHITE;
+        for (k = 0; k < 8; k++)
+            if (kid_card_ink(x + OX[k], y + OY[k]))
                 return KID_INK;
-        }
-        return kid_mix(pic, KID_WHITE, 214u);
+        return KID_TINT[kid_art(kid.fr)];
     }
     if (i >= 1 && i <= (int32_t)kid.st_n && (x - 44) % 21 == 0 && y >= 24 && y <= 48 && kf.st_bar[i - 1])
         return KID_INK;                                               /* a barline after slot i - 1: its measure is full */

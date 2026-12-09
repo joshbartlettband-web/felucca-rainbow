@@ -16,6 +16,12 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 8.1 · Hot Dog · December 9, 2026
+
+- The cards that explain each game when ALGORITHM turns now look like Rainbow Wave's: a box in the friend's own color,
+  with a white edge and white letters.
+- GUESS's picture has a clearer question mark, with a proper hook, stem and dot.
+
 ## 8 · Hot Dog · December 7, 2026
 
 - Favorite songs for FOLLOW, an idea from u/recore_87 on Reddit. Hold HOME for a second and keep holding it: SEQ goes
