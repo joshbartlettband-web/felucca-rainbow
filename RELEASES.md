@@ -16,6 +16,15 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 9 · Ice Cream · December 9, 2026
+
+- Two new games on ALGORITHM, from Rainbow Wave. ECHO BEAT: the friend plays a rhythm and writes it on the staff as it
+  goes, quarters and eighths and dotted quarters, so it can be read as well as heard. Then your kid taps it back on any
+  key, at their own speed, and each note tapped turns green. The rhythms get harder as they get them right.
+- HIGH OR LOW: two notes play, then OCT+ if the second was higher, OCT- if lower. An octave apart at first, then
+  closer, down to a half step. No key lights up while the notes play, so the keys never give the answer away.
+- Both are on every language's version.
+
 ## 8.2 · Hot Dog · December 9, 2026
 
 - GUESS's question mark is now the same one Rainbow Wave uses, so the two match.
