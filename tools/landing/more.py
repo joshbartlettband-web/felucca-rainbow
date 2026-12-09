@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """"Other projects by Josh": the menu at the top of the landing page and the moving pictures at the bottom. The same
-script (and the same landing/more/*.gif) lives in all three repos: Double Rainbow, Rainbow mode and Fretbound.
+script (and the same landing/more/*.gif) lives in the projects' repos: Double Rainbow, Rainbow mode and others.
   python3 tools/landing/more.py landing/index.html THIS_SLUG
-Fills <!--MORE-TOP-->...<!--/MORE-TOP--> and <!--MORE-BOTTOM-->...<!--/MORE-BOTTOM--> with the other two projects.
+Fills <!--MORE-TOP-->...<!--/MORE-TOP--> and <!--MORE-BOTTOM-->...<!--/MORE-BOTTOM--> with the other projects.
 Run it again after changing PROJECTS; it replaces what it wrote before. Styles are self-contained (class jbm-*), so
 the block sits on any of the three pages without touching their own CSS."""
 import re
@@ -16,9 +16,15 @@ PROJECTS = [
     ("rainbow-mode", "Rainbow mode", "https://joshbartlettband-web.github.io/felucca-rainbow/",
      "A music toy for little hands on the M-VAVE FM-1. 101 friends, 21 beats and a color for every note.",
      "A music toy for little hands, on the FM-1"),
+    ("rainbow-wave", "Rainbow Wave", "https://joshbartlettband-web.github.io/rainbow-wave/",
+     "Firmware for the M-VAVE FM-1 with Rainbow mode's friends. Each one is a wave that changes shape as the note "
+     "plays, and the screen shows it as a rainbow landscape.", "Rainbow mode's friends as wavetables, on the FM-1"),
     ("fretbound", "Fretbound", "https://joshbartlettband-web.github.io/Fretbound/",
      "An ear-training game for guitarists. A rival plays a phrase and you play it back on the fretboard. "
      "It runs in your browser.", "Ear training for guitarists, in your browser"),
+    ("album", "Album", "https://joshbartlettband-web.github.io/album-fm1/",
+     "Firmware for the M-VAVE FM-1, one record at a time. The first has 11 sounds, each made from a photograph, and "
+     "the photo moves while you play.", "Sounds made from photographs, for the FM-1"),
 ]
 
 STYLE = """<style>
