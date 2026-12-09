@@ -16,6 +16,10 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 8.2 · Hot Dog · December 9, 2026
+
+- GUESS's question mark is now the same one Rainbow Wave uses, so the two match.
+
 ## 8.1 · Hot Dog · December 9, 2026
 
 - The cards that explain each game when ALGORITHM turns now look like Rainbow Wave's: a box in the friend's own color,

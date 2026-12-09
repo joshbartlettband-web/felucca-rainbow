@@ -909,24 +909,23 @@ def icon_guess():                                                # a speech bubb
     p = Pic()
     p.ell(24, 20, 21, 17, "white")
     p.poly([(12, 32), (20, 34), (8, 44)], "white")               # its tail
-    p.ell(11, 27, 4, 3, "blue"); p.rect(14, 12, 15, 27, "blue"); p.rect(14, 12, 19, 14, "blue")   # a note
-    QM = ["..#####..",                                           # a "?", a pixel at a time (2 x 2 each), so it
-          ".#######.",                                           # reads as one at any size: its hook, its stem
-          "###...###",                                           # and its dot
-          "##.....##",
-          ".......##",
-          "......###",
-          "....####.",
-          "...####..",
-          "...###...",
-          "...###...",
-          ".........",
-          "...###...",
-          "...###..."]
-    for r, row in enumerate(QM):
-        for c, ch in enumerate(row):
-            if ch == "#":
-                p.rect(23 + 2 * c, 6 + 2 * r, 24 + 2 * c, 7 + 2 * r, "orange")
+    p.ell(14, 26, 4, 3, "blue"); p.rect(17, 10, 18, 26, "blue"); p.rect(17, 10, 23, 12, "blue")   # a note
+    QUESTION = ["..XXXX..",                                       # a "?", a pixel at a time (2 x 2 each): its hook,
+                ".XXXXXX.",                                       # its stem and its dot, the same as Rainbow Wave's
+                "XX....XX",
+                "XX....XX",
+                "......XX",
+                ".....XX.",
+                "....XX..",
+                "...XX...",
+                "...XX...",
+                "........",
+                "...XX...",
+                "...XX..."]
+    for y, row in enumerate(QUESTION):
+        for x, c in enumerate(row):
+            if c == "X":
+                p.rect(26 + 2 * x, 7 + 2 * y, 27 + 2 * x, 8 + 2 * y, "orange")
     return p.done()
 
 
