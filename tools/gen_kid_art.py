@@ -909,11 +909,24 @@ def icon_guess():                                                # a speech bubb
     p = Pic()
     p.ell(24, 20, 21, 17, "white")
     p.poly([(12, 32), (20, 34), (8, 44)], "white")               # its tail
-    p.ell(14, 26, 4, 3, "blue"); p.rect(17, 10, 18, 26, "blue"); p.rect(17, 10, 23, 12, "blue")   # a note
-    p.ell(33, 14, 6, 6, "orange"); p.ell(33, 14, 3, 3, "white")  # a "?"
-    p.rect(27, 12, 30, 16, "white")
-    p.rect(32, 19, 35, 25, "orange")
-    p.ell(33, 30, 2, 2, "orange")
+    p.ell(11, 27, 4, 3, "blue"); p.rect(14, 12, 15, 27, "blue"); p.rect(14, 12, 19, 14, "blue")   # a note
+    QM = ["..#####..",                                           # a "?", a pixel at a time (2 x 2 each), so it
+          ".#######.",                                           # reads as one at any size: its hook, its stem
+          "###...###",                                           # and its dot
+          "##.....##",
+          ".......##",
+          "......###",
+          "....####.",
+          "...####..",
+          "...###...",
+          "...###...",
+          ".........",
+          "...###...",
+          "...###..."]
+    for r, row in enumerate(QM):
+        for c, ch in enumerate(row):
+            if ch == "#":
+                p.rect(23 + 2 * c, 6 + 2 * r, 24 + 2 * c, 7 + 2 * r, "orange")
     return p.done()
 
 
@@ -2609,6 +2622,23 @@ def face(name, im, pic, cols):
     return (eyes + [0, 0, 0, 0])[:4], mouth
 
 
+def tint(im):
+    """a friend's own colour: the one it has the most of, leaving out the outline, black, white and near-white (eyes,
+    sparkles), and darkened until white letters read on it"""
+    n = {}
+    for y in range(N):
+        for x in range(N):
+            p = im.getpixel((x, y))
+            c = p[:3]
+            if not p[3] or c in (OUT, C["black"], C["white"]) or min(c) > 225:
+                continue
+            n[c] = n.get(c, 0) + 1
+    c = max(n, key=n.get) if n else (150, 110, 230)
+    luma = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+    k = min(1.0, 150.0 / luma) if luma else 1.0
+    return tuple(int(v * k) for v in c)
+
+
 def main(out, png=None):
     tr_name, tr_hat, enc, adv = lang_names()        # (adv: a letter's step, 8 for kana)
     names = [n for n, _ in FRIENDS]
@@ -2646,7 +2676,7 @@ def main(out, png=None):
              f'#define KID_HELLO_NAME "{hello}"', f"#define KID_HELLO_SC {5 if len(hello) <= 8 else 4}",
              "static const uint16_t KID_PAL[KID_NART][16] = {"]
     data, shim = [], []
-    faces, glows = [], []
+    faces, glows, tints = [], [], []
     for name, im, pic in pics:
         cols = []
         idx = []
@@ -2667,10 +2697,13 @@ def main(out, png=None):
         data.append(rle(idx))
         faces.append(face(name, im, pic, cols))
         glows.append(sum(1 << (cols.index(C[c]) + 1) for c in GLOW.get(name, ()) if C[c] in cols))
+        tints.append(rgb565(tint(im)))
         shim.append(sum(1 << (cols.index(C[c]) + 1) for c in SHIMMER if C[c] in cols))   # (which palette slots kid.c
     lines.append("};")                                           #  sweeps a glint over: the peacock's, the moth's)
     lines.append("static const uint16_t KID_SHIMMER[KID_NART] = {" + ", ".join(f"0x{v:04X}" for v in shim) + "};"
                  "   /* a glint runs across these palette slots (kid_friends_px): the peacock's tail, the moth's wings */")
+    lines.append("static const uint16_t KID_TINT[KID_NART] = {" + ", ".join(f"0x{v:04X}" for v in tints) + "};"
+                 "   /* a friend's own colour, dark enough under white letters: ALGORITHM's card (kid_staff_px) */")
     lines.append("static const uint16_t KID_GLOW[KID_NART] = {" + ", ".join(f"0x{v:04X}" for v in glows) + "};"
                  "   /* these palette slots glow brighter and back (the firefly's light, the night light's egg) */")
     lines.append("/* a picture's eyes (x | y << 6 | rx << 12 | ry << 15 | the eyelid's palette slot << 18, 0 none) and its mouth (x | y << 6 |"
