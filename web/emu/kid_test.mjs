@@ -811,7 +811,54 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
   for (const k of pat()) press(k);
   render(300);
   check("..played back: STAR! and a fresh start from two notes", until(2, 9000) && cl() === 2);
-  algo(-1); algo(-1); algo(-1); algo(-1); algo(-1); algo(-1); algo(-1); render(1500);
+  // ECHO BEAT and HIGH OR LOW (Rainbow Wave's games, Josh's pick): the friend plays a rhythm on G, lit, and writes it on
+  // the staff; the child taps it back at their own speed on any key. Two notes, then OCT+ for higher, OCT- for lower;
+  // nothing lights the answer before the first miss
+  const starsBefore = ex.web_kid_stars();                                     // (their wins: stars, from none, so no
+  ex.web_kid_stars_set(0);                                                    //  NEW HAT on the way; put back after)
+  algo(1);
+  const es = () => ex.web_kid_echo() & 15, ink = col(52, 26, 58), orange = col(255, 140, 30);
+  const euntil = (st, max = 8000) => { let t = 0; while (es() !== st && t < max) { render(10); t += 10; } return es() === st; };
+  let gLit = 0, headOrange = 0;
+  euntil(1, 6000);
+  for (let t = 0; t < 2000 && es() === 1; t += 10) { render(10); gLit |= ex.web_lit_keys(); headOrange |= px(60, 42) === orange; }
+  shot("echo");
+  check(`ECHO BEAT: the friend plays the rhythm on G, its key lit (${gLit.toString(2)}), the note sounding orange on the staff`,
+        gLit === (1 << 14) && headOrange && es() === 2);
+  check("..then YOUR TURN, the rhythm written: its notes on G, a quarter apart", px(60, 42) === ink && px(116, 42) === ink && px(63, 30) === ink);
+  const tap = (k, gap) => { ex.web_keys(1 << k); render(60); ex.web_keys(0); render(gap - 60); };
+  tap(7, 400); tap(19, 400); tap(11, 400);                                    // (the first rhythm, "22": a slower child)
+  check("..tapped back at the child's own speed, on any keys: YES!", bandHas(col(56, 170, 80)));
+  euntil(2, 9000);
+  const r2 = (ex.web_kid_echo() >> 4) & 15;
+  tap(7, 150); tap(7, 900); tap(7, 150); tap(7, 150); tap(7, 300);
+  check(`..a rhythm off its spacing: TRY AGAIN (rhythm ${r2})`, bandHas(col(236, 120, 40)));
+  algo(1);
+  const hl = () => ex.web_kid_hilo(), hs = () => hl() & 15;
+  const huntil = (st, max = 8000) => { let t = 0; while (hs() !== st && t < max) { render(10); t += 10; } return hs() === st; };
+  let litFirst = 0;
+  huntil(1, 4000);
+  for (let t = 0; t < 2500 && hs() !== 2; t += 10) { render(10); litFirst |= ex.web_lit_keys() & 0x7FFFFFF; }
+  let octBlink = 0;
+  for (let t = 0; t < 700; t += 20) { render(20); octBlink |= ex.web_lit_buttons() & ((1 << B.OCTUP) | (1 << B.OCTDN)); }
+  shot("hilo");
+  check(`HIGH OR LOW: two notes, no key lit while they play (${litFirst}), then OCT+ and OCT- blink`,
+        hs() === 2 && litFirst === 0 && octBlink === ((1 << B.OCTUP) | (1 << B.OCTDN)));
+  const up = (hl() >> 4) & 1;
+  tapb(up ? B.OCTUP : B.OCTDN); render(100);
+  check(`..the right way (${up ? "OCT+, higher" : "OCT-, lower"}): YES!`, bandHas(col(56, 170, 80)));
+  huntil(2, 9000);
+  const pair = hl() & 0xFFFF10, up2 = (hl() >> 4) & 1;
+  tapb(up2 ? B.OCTDN : B.OCTUP); render(100);
+  check("..the wrong way: TRY AGAIN", bandHas(col(236, 120, 40)));
+  let litAfter = 0;
+  huntil(1, 4000);
+  for (let t = 0; t < 2500 && hs() !== 2; t += 10) { render(10); litAfter |= ex.web_lit_keys() & 0x7FFFFFF; }
+  const lo = (hl() >> 8) & 255, hi = (hl() >> 16) & 255;
+  check(`..then the same two again, and now their keys light as they play (${lo}, ${hi})`,
+        (hl() & 0xFFFF10) === pair && litAfter === ((1 << lo) | (1 << hi)));
+  ex.web_kid_stars_set(starsBefore);
+  algo(-1); algo(-1); algo(-1); algo(-1); algo(-1); algo(-1); algo(-1); algo(-1); algo(-1); render(1500);
 }
 
 // WRITE (SAVE): the child's own song. A key writes a note (a friend in a ball of the note's color) and the column moves on, the

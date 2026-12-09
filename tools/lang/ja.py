@@ -36,6 +36,11 @@ WORDS = {
     "PLAY THE KEY\\nTHAT LIGHTS UP\\nSEQ PICKS A SONG": "ひかった けんばん\\nを おしてね\\nSEQ で うたを",
     "HOLD ALL THE KEYS\\nTHAT LIGHT UP\\nSEQ PICKS LESSONS": "ひかった けんばん\\nを ぜんぶ おさえて\\nSEQ で つぎ",
     "LISTEN TO THE\\nFRIEND\\nTHEN PLAY IT BACK": "よく きいて\\nおなじに ひこう",
+    "ECHO BEAT": "リズム まね",
+    "HIGH OR LOW": "たかい ひくい",
+    "LISTEN TO THE\\nRHYTHM THEN TAP\\nIT ON ANY KEY": "リズムを きいて\\nおなじ リズムで\\nキーを たたこう",
+    "TWO NOTES PLAY\\nHIGHER PRESS OCT+\\nLOWER PRESS OCT-": "おとが ふたつ なる\\nたかいなら OCT+\\nひくいなら OCT-",
+    "UP OR DOWN?": "たかい? ひくい?",
     # the top row's tricks
     "HICCUP": "しゃっくり", "BACKWARDS": "さかさま", "SLEEPY": "ねむねむ", "SQUEAKY": "ちゅうちゅう",
     "GIANT": "きょじん", "FREEZE": "ストップ", "BUZZ": "ブンブン", "CAVE": "どうくつ", "UNDERWATER": "すいちゅう", "MAGIC": "まほう", "ROBOT": "ロボット", "RADIO": "ラジオ",

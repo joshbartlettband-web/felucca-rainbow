@@ -429,6 +429,7 @@ static const uint8_t KID_FONT[][7] = {
     {0x01, 0x0E, 0x13, 0x15, 0x19, 0x0E, 0x10},                                               /* \x9A O slash */
     {0x0E, 0x11, 0x13, 0x15, 0x19, 0x11, 0x0E}, {0x0E, 0x11, 0x01, 0x02, 0x04, 0x08, 0x1F},   /* 0 2 (the release's */
     {0x06, 0x08, 0x10, 0x1E, 0x11, 0x11, 0x0E}, {0x00, 0x00, 0x00, 0x00, 0x00, 0x0C, 0x0C},   /* 6 . number: 4.1) */
+    {0x00, 0x04, 0x04, 0x1F, 0x04, 0x04, 0x00},                                               /* + (HIGH OR LOW's OCT+) */
 };
 #define KID_GLYPH_N ((int32_t)(sizeof KID_FONT / sizeof KID_FONT[0]))
 static int32_t kid_glyph_of(char c)
@@ -442,7 +443,7 @@ static int32_t kid_glyph_of(char c)
     if ((uint8_t)c >= 0x80u && (uint8_t)c <= 0x9Au)               /* (an accented capital: a translated build) */
         return 37 + ((uint8_t)c - 0x80);
     return c == '1' ? 26 : c == '3' ? 27 : c == '#' ? 28 : c == '!' ? 29 : c == '5' ? 30 : c == '8' ? 31 : c == '-' ? 32 : c == '?' ? 33 : c == '7' ? 34 : c == '9' ? 35 : c == '4' ? 36 :
-           c == '0' ? 64 : c == '2' ? 65 : c == '6' ? 66 : c == '.' ? 67 : -1;
+           c == '0' ? 64 : c == '2' ? 65 : c == '6' ? 66 : c == '.' ? 67 : c == '+' ? 68 : -1;
 }
 
 /* a glyph's row gy: KID_ADV - 1 bits, the left one highest (the 5 px letters centred in a wider step) */
@@ -463,9 +464,9 @@ enum { KH_NONE, KH_SIZE, KH_NIGHT, KH_ECHO, KH_WIGGLE, KH_SPEED, KH_CHORD, KH_SP
 enum { KB_NAME, KB_NOTE, KB_HINT, KB_CHORD };
 /* ALGORITHM: how the keys play (kid_mode_set). CHOIR: three friends sing a chord; STRUM: an Omnichord (seq.c
  * kb_strum_map); GUESS: an ear game; FOLLOW: songs to learn, the next key lit */
-enum { KM_ONE, KM_CHOIR, KM_STRUM, KM_ACCORD, KM_GUESS, KM_FOLLOW, KM_CHORDS, KM_COPY, KM_COUNT };
+enum { KM_ONE, KM_CHOIR, KM_STRUM, KM_ACCORD, KM_GUESS, KM_FOLLOW, KM_CHORDS, KM_COPY, KM_ECHO, KM_HILO, KM_COUNT };
 static const char *const KID_MODE_NAME[KM_COUNT] = {"1 FRIEND", "3 FRIENDS", "STRUM", "ACCORDION", "GUESS", "FOLLOW",
-                                                    "CHORDS", "COPY ME"};
+                                                    "CHORDS", "COPY ME", "ECHO BEAT", "HIGH OR LOW"};
 /* a few words on how each one plays, for the grown-up to read out: the card in the staff's panel when ALGORITHM turns,
  * for KID_HELP_MS or until a key is pressed. Up to 3 lines of 17, the band's capitals (no punctuation in its font) */
 static const char *const KID_HELP[KM_COUNT] = {
@@ -476,7 +477,9 @@ static const char *const KID_HELP[KM_COUNT] = {
     "A FRIEND SINGS\nFIND THE NOTE\nPLAY HEARS AGAIN",
     "PLAY THE KEY\nTHAT LIGHTS UP\nSEQ PICKS A SONG",
     "HOLD ALL THE KEYS\nTHAT LIGHT UP\nSEQ PICKS LESSONS",
-    "LISTEN TO THE\nFRIEND\nTHEN PLAY IT BACK"};
+    "LISTEN TO THE\nFRIEND\nTHEN PLAY IT BACK",
+    "LISTEN TO THE\nRHYTHM THEN TAP\nIT ON ANY KEY",
+    "TWO NOTES PLAY\nHIGHER PRESS OCT+\nLOWER PRESS OCT-"};
 #define KID_HELP_MS 7000u
 #define KID_LESSON_LEN 4u                /* CHORDS: chords a lesson (kid_lesson_chord), a bar each with the beat */
 static uint32_t kid_lesson_chord(uint32_t lesson, uint32_t i, uint32_t *root, char *name, uint32_t cap);
@@ -512,6 +515,15 @@ static struct {
                                                                              * the friend's place, the state, a note sounding, wrong
                                                                              * tries, rounds won */
     uint32_t m_ms, m_yes_ms, m_try_ms, m_done_ms;   /* .. the next step, the last YES, TRY AGAIN, the last full round */
+    uint8_t e_rhythm, e_level, e_streak, e_wrong, e_state, e_i, e_on, e_taps;   /* ECHO BEAT: the rhythm, how hard, right
+                                                                             * in a row, wrong, the state, the friend's
+                                                                             * note, sounding, the child's taps */
+    uint32_t e_ms, e_yes_ms, e_try_ms, e_tap[8];
+    uint8_t h_lo, h_hi, h_up, h_level, h_streak, h_wrong, h_state, h_i, h_on, h_new;   /* HIGH OR LOW: the two keys, the
+                                                                             * second higher, how hard, right in a row,
+                                                                             * wrong, the state, the note, sounding, a
+                                                                             * new pair wanted */
+    uint32_t h_ms, h_yes_ms, h_try_ms;
     uint32_t f_done_ms;
     uint8_t c_lesson, c_pos, c_ok, c_beat;   /* CHORDS: the lesson, its chord, played this bar, the bass is the lesson's */
     uint32_t c_held, c_yes_ms;          /* .. the keys held when last looked, the last YES */
@@ -2043,6 +2055,220 @@ static void kid_copy(int32_t lo, uint32_t now)
     }
 }
 
+/* ECHO BEAT and HIGH OR LOW: Rainbow Wave's two games, the same here (felucca-rainbow's sister, rainbow-wave games.c).
+ * ECHO BEAT: the friend plays a rhythm on G (its key lit), the child taps it back on any key, at any speed: what counts
+ * is the notes' spacing against each other. Two right in a row and harder rhythms join in; three wrong and an easier
+ * one. The rhythm is written in the staff's panel as it plays, a note at a time (kid_staff_px), to be read as well as
+ * heard. HIGH OR LOW: two notes, OCT+ if the second is higher, OCT- if lower. An octave first, smaller as three in a row
+ * come right, down to a half step; two wrong and a step easier, and after a miss the keys light as the notes play
+ * (before the first answer, nothing lights: the keys never give it away). PLAY: again, in both */
+static const char *const KID_RHYTHM[] = {"22", "222", "211", "112", "121", "2211", "1122", "2112", "312", "1212"};   /* the
+                                                                  * gaps between the notes, in eighths, easiest first */
+#define KID_NRHYTHMS (sizeof KID_RHYTHM / sizeof KID_RHYTHM[0])
+#define KID_ECHO_KEY 14u                                         /* G4 */
+#define KID_ECHO_EIGHTH 240u                                     /* ms */
+#define KID_ECHO_TAPS 8u
+static const uint8_t KID_HILO_STEP[7] = {12, 7, 5, 4, 3, 2, 1};  /* HIGH OR LOW's leaps, a level each */
+enum { HS_PAUSE, HS_PLAY, HS_WAIT };
+
+static uint32_t kid_echo_n(void)                                 /* the rhythm's notes (a gap fewer) */
+{
+    return str_len(KID_RHYTHM[kid.e_rhythm % KID_NRHYTHMS]) + 1u;
+}
+
+static void kid_echo_stop(void)
+{
+    if (kid.e_on) {
+        kid_sing(KID_ECHO_KEY, 0);
+        kid.e_on = 0;
+    }
+}
+
+static void kid_echo_again(uint32_t now, uint32_t in)           /* the friend plays the rhythm, in ms */
+{
+    kid_echo_stop();
+    kid.e_state = MS_PAUSE;
+    kid.e_ms = now + in;
+    kid.e_i = kid.e_taps = 0;
+}
+
+/* a tap's gaps against the rhythm's, the child's own speed found from the whole (from about half the friend's speed to
+ * twice it), each gap within a third of where it should be (and a little more, for small hands) */
+static int kid_echo_match(void)
+{
+    const char *r = KID_RHYTHM[kid.e_rhythm % KID_NRHYTHMS];
+    uint32_t i, n = kid.e_taps - 1u, sum = 0, want = 0, sp;
+    for (i = 0; i < n; i++) {
+        sum += kid.e_tap[i + 1u] - kid.e_tap[i];
+        want += (uint32_t)(r[i] - '0');
+    }
+    sp = want ? sum / want : 0;                                   /* the child's eighth, ms */
+    if (sp < 110u || sp > 520u)
+        return 0;
+    for (i = 0; i < n; i++) {
+        int32_t g = (int32_t)(kid.e_tap[i + 1u] - kid.e_tap[i]), q = (int32_t)(sp * (uint32_t)(r[i] - '0'));
+        if ((g > q ? g - q : q - g) > q * 34 / 100 + 50)
+            return 0;
+    }
+    return 1;
+}
+
+static void kid_echo_judge(uint32_t now, int ok)
+{
+    if (ok) {
+        uint32_t pool, t;
+        kid.e_yes_ms = now | 1u;
+        kid.e_try_ms = 0;
+        kid.e_wrong = 0;
+        kid.party_ms = now | 1u;
+        kid_win(0);
+        if (++kid.e_streak >= 2u && kid.e_level < KID_NRHYTHMS - 2u) {
+            kid.e_level++;
+            kid.e_streak = 0;
+        }
+        pool = 2u + kid.e_level;                                  /* the next rhythm, not this one */
+        t = rng() % pool;
+        while (t == kid.e_rhythm)
+            t = rng() % pool;
+        kid.e_rhythm = (uint8_t)t;
+        kid_echo_again(now, 1800u);
+    } else {
+        kid.e_try_ms = now | 1u;
+        kid.e_yes_ms = 0;
+        kid.e_streak = 0;
+        if (++kid.e_wrong >= 3u && kid.e_level > 0u) {           /* three misses: an easier one */
+            kid.e_level--;
+            kid.e_rhythm = (uint8_t)(rng() % (2u + kid.e_level));
+            kid.e_wrong = 0;
+        }
+        kid_echo_again(now, 1400u);
+    }
+}
+
+static void kid_echo(int32_t lo, uint32_t now)
+{
+    const char *r = KID_RHYTHM[kid.e_rhythm % KID_NRHYTHMS];
+    uint32_t n = kid_echo_n();
+    if (kid.e_state == MS_PAUSE && (int32_t)(now - kid.e_ms) >= 0) {
+        if (kid.help_ms && now - kid.help_ms < 3000u)             /* (the card first, a moment: then it goes, so the */
+            return;                                               /*  rhythm can be read on the staff it covered) */
+        kid.help_ms = 0;
+        kid.e_state = MS_SHOW;
+        kid.e_i = 0;
+        kid.e_on = 0;
+        kid.e_ms = now;
+    } else if (kid.e_state == MS_SHOW) {
+        if (!kid.e_on && (int32_t)(now - kid.e_ms) >= 0) {
+            kid_sing(KID_ECHO_KEY, 1);
+            kid.e_on = 1;
+            kid.hop_ms = now;
+            kid.e_ms = now + 130u;
+        } else if (kid.e_on && (int32_t)(now - kid.e_ms) >= 0) {
+            kid_sing(KID_ECHO_KEY, 0);
+            kid.e_on = 0;
+            if (kid.e_i + 1u >= n) {
+                kid.e_state = MS_WAIT;                            /* the child's turn */
+                kid.e_taps = 0;
+                kid.e_ms = now;
+            } else {
+                kid.e_ms += (uint32_t)(r[kid.e_i] - '0') * KID_ECHO_EIGHTH - 130u;
+                kid.e_i++;
+            }
+        }
+    } else if (kid.e_state == MS_WAIT) {
+        if (lo >= 0 && kid.e_taps < KID_ECHO_TAPS) {
+            kid.e_tap[kid.e_taps++] = now;
+            kid.e_ms = now;
+            if (kid.e_taps >= n)
+                kid_echo_judge(now, kid_echo_match());
+        } else if (kid.e_taps && now - kid.e_ms > 1600u) {       /* stopped short */
+            kid_echo_judge(now, 0);
+        } else if (!kid.e_taps && now - kid.e_ms > 6000u) {      /* nothing yet: the rhythm again */
+            kid_echo_again(now, 0u);
+        }
+    }
+}
+
+static uint32_t kid_hilo_key(uint32_t i) { return (kid.h_up ? i == 0u : i != 0u) ? kid.h_lo : kid.h_hi; }   /* note i */
+
+static void kid_hilo_stop(void)
+{
+    if (kid.h_on) {
+        kid_sing(kid_hilo_key(kid.h_i), 0);
+        kid.h_on = 0;
+    }
+}
+
+static void kid_hilo_again(uint32_t now, uint32_t in, int fresh)   /* the two notes, in ms; fresh: a new pair */
+{
+    kid_hilo_stop();
+    kid.h_state = HS_PAUSE;
+    kid.h_ms = now + in;
+    kid.h_i = 0;
+    kid.h_new = (uint8_t)(fresh || kid.h_new);
+}
+
+static void kid_hilo(uint32_t now)                               /* two notes, 600 ms each, a little apart */
+{
+    if (kid.h_state == HS_PAUSE && (int32_t)(now - kid.h_ms) >= 0) {
+        if (kid.h_new) {                                          /* a new pair: this level's leap, up or down */
+            uint32_t step = KID_HILO_STEP[kid.h_level % sizeof KID_HILO_STEP];
+            kid.h_lo = (uint8_t)(2u + rng() % (23u - step));
+            kid.h_hi = (uint8_t)(kid.h_lo + step);
+            kid.h_up = (uint8_t)(rng() & 1u);
+            kid.h_new = 0;
+            kid.h_wrong = 0;
+        }
+        kid.h_state = HS_PLAY;
+        kid.h_i = 0;
+        kid.h_on = 0;
+        kid.h_ms = now;
+    } else if (kid.h_state == HS_PLAY) {
+        if (!kid.h_on && (int32_t)(now - kid.h_ms) >= 0) {
+            kid_sing(kid_hilo_key(kid.h_i), 1);
+            kid.h_on = 1;
+            kid.hop_ms = now;
+            kid.h_ms = now + 600u;
+        } else if (kid.h_on && (int32_t)(now - kid.h_ms) >= 0) {
+            kid_sing(kid_hilo_key(kid.h_i), 0);
+            kid.h_on = 0;
+            if (++kid.h_i >= 2u)
+                kid.h_state = HS_WAIT;
+            else
+                kid.h_ms = now + 250u;
+        }
+    }
+}
+
+static int kid_hilo_answer(int up, uint32_t now)                 /* OCT+ or OCT-: 0 when it is not an answer yet */
+{
+    if (kid.h_state == HS_PAUSE || (kid.h_state == HS_PLAY && kid.h_i == 0u))
+        return 0;                                                 /* (once the second note has begun) */
+    kid_hilo_stop();
+    if (!up == !kid.h_up) {                                       /* right */
+        kid.h_yes_ms = now | 1u;
+        kid.h_try_ms = 0;
+        kid.h_wrong = 0;
+        kid.party_ms = now | 1u;
+        kid_win(0);
+        if (++kid.h_streak >= 3u && kid.h_level < sizeof KID_HILO_STEP - 1u) {
+            kid.h_level++;
+            kid.h_streak = 0;
+        }
+        kid_hilo_again(now, 1600u, 1);
+    } else {                                                      /* not that way: the same two again */
+        kid.h_try_ms = now | 1u;
+        kid.h_yes_ms = 0;
+        kid.h_streak = 0;
+        if (++kid.h_wrong >= 2u && kid.h_level > 0u) {
+            kid.h_level--;
+            kid.h_wrong = 1;                                      /* (still a miss: the keys light) */
+        }
+        kid_hilo_again(now, 1300u, 0);
+    }
+    return 1;
+}
+
 static void kid_mode_set(uint32_t m)
 {
     uint32_t was = kid.mode;
@@ -2050,6 +2276,8 @@ static void kid_mode_set(uint32_t m)
         kid_sing(kid.g_note, 0);
     if (kid.mode == KM_COPY)
         kid_copy_stop();
+    kid_echo_stop();
+    kid_hilo_stop();
     kid_cheer_stop();
     kid.mode = (uint8_t)(m % KM_COUNT);
     if (kid.mode == KM_FOLLOW && kid_fav_any() && !kid_faved(kid.f_song)) {   /* (FOLLOW: on a hearted song) */
@@ -2075,6 +2303,12 @@ static void kid_mode_set(uint32_t m)
     kid.m_len = kid.m_stars = kid.m_wrong = 0;                    /* (COPY ME: a new game, the first pattern in a moment) */
     kid.m_yes_ms = kid.m_try_ms = kid.m_done_ms = 0;
     kid_copy_again(fm1_ms, 900u);
+    kid.e_level = kid.e_streak = kid.e_wrong = kid.e_rhythm = 0;   /* (ECHO BEAT, HIGH OR LOW: from the start) */
+    kid.e_yes_ms = kid.e_try_ms = 0;
+    kid_echo_again(fm1_ms, 900u);
+    kid.h_level = kid.h_streak = kid.h_wrong = 0;
+    kid.h_yes_ms = kid.h_try_ms = 0;
+    kid_hilo_again(fm1_ms, 900u, 1);
     kid_knobs();
 }
 
@@ -2128,6 +2362,10 @@ static void kid_game(int32_t lo)
         }
     } else if (kid.mode == KM_COPY) {
         kid_copy(lo, now);
+    } else if (kid.mode == KM_ECHO) {
+        kid_echo(lo, now);
+    } else if (kid.mode == KM_HILO) {
+        kid_hilo(now);
     } else if (kid.mode == KM_FOLLOW) {
         if (kid.f_done_ms && now - kid.f_done_ms > 3000u) {      /* the song again from the start */
             kid.f_done_ms = 0;
@@ -2179,6 +2417,10 @@ static int32_t kid_lit_key(uint32_t now)                         /* the key to l
         return kid.g_target;
     if (kid.mode == KM_COPY && kid.m_state == MS_SHOW && kid.m_on)   /* COPY ME: the key the friend is playing */
         return kid.m_seq[kid.m_i];
+    if (kid.mode == KM_ECHO && kid.e_state == MS_SHOW && kid.e_on)   /* ECHO BEAT: the friend's drum */
+        return KID_ECHO_KEY;
+    if (kid.mode == KM_HILO && kid.h_on && kid.h_wrong)          /* HIGH OR LOW: after a miss, where the notes are */
+        return (int32_t)kid_hilo_key(kid.h_i);
     return -1;
 }
 
@@ -2246,6 +2488,14 @@ static void kid_input(void)
         case B_PLAY:
             if (kid.mode == KM_COPY && !kw.on) {  /* COPY ME: the pattern again */
                 kid_copy_again(fm1_ms, 100u);
+                break;
+            }
+            if (kid.mode == KM_ECHO && !kw.on) {  /* ECHO BEAT: the rhythm again */
+                kid_echo_again(fm1_ms, 100u);
+                break;
+            }
+            if (kid.mode == KM_HILO && !kw.on) {  /* HIGH OR LOW: the two notes again */
+                kid_hilo_again(fm1_ms, 100u, 0);
                 break;
             }
             if (kid.mode == KM_GUESS && !kw.on) { /* GUESS: the note again */
@@ -2347,6 +2597,8 @@ static void kid_input(void)
         case B_OCTUP:
             if (kid.vol_open)
                 kid_vol_step(b == B_OCTUP ? 1 : -1);
+            else if (kid.mode == KM_HILO && !kw.on)   /* HIGH OR LOW: the answer (not the friend's size) */
+                kid_hilo_answer(b == B_OCTUP, fm1_ms);
             else if (kw.on) {                     /* WRITE: the column back / on */
                 kw.cur = (uint8_t)((kw.cur + (b == B_OCTUP ? 1u : KW_COLS - 1u)) % KW_COLS);
                 kw.adv = 0;
@@ -2584,6 +2836,10 @@ static void kid_leds(void)
     led_put(nl, panel.btn[B_SEQ], (kid.mode == KM_FOLLOW || kid.mode == KM_CHORDS) && !kw.on);   /* (SEQ picks the song or
                                                   * the lesson there: lit, so it is easy to find; u/jrej) */
     led_put(nl, panel.btn[B_SAVE], kw.on);        /* (WRITE: SAVE lit) */
+    if (kid.mode == KM_HILO && !kw.on && kid.h_state == HS_WAIT && (fm1_ms / 300u) & 1u) {   /* HIGH OR LOW: the */
+        led_put(nl, panel.btn[B_OCTDN], 1);                                                 /* answers, blinking */
+        led_put(nl, panel.btn[B_OCTUP], 1);
+    }
     lit = kid_lit_mask(fm1_ms);
     for (k = 0; k < 27u; k++) {
         led_put(nl, 14u + k, (int)((fm1_in.notes >> k) & 1u) || (int)((lit >> k) & 1u));
@@ -2673,6 +2929,10 @@ static struct {
     uint8_t card, card_n;               /* .. as ALGORITHM's card instead (KID_HELP): it shows, its lines */
     int16_t card_y;                     /* .. its first line's top */
     const char *card_s[3];              /* .. each line's start */
+    uint8_t rhythm, rh_n;               /* .. or ECHO BEAT's rhythm (kid_rhythm_px): its notes */
+    uint8_t rh_dur[8], rh_col[8];       /* .. each one's length in eighths, and colour (0 ink, 1 sounding, 2 tapped) */
+    uint8_t rh_beam[8];                 /* .. 1: the first of two eighths beamed, 2: the second, 0 neither */
+    int16_t rh_x[8];                    /* .. and its head's middle */
     uint8_t card_len[3];                /* .. and length */
     uint8_t st_ty[KID_ST_N];            /* .. each entry's note value (KT_*) */
     uint8_t st_bar[KID_ST_N];           /* .. a barline after it (its note ends a 4/4 measure, or crosses into the next) */
@@ -3019,6 +3279,24 @@ static uint32_t kid_play_band(uint32_t now)
             return kid.m_state == MS_WAIT ? kid_band_word("YOUR TURN", 4, RGB(56, 128, 244), 0x707u) :
                                             kid_band_word("LISTEN", 5, RGB(150, 110, 230), 0x708u);
         return 0;
+    }
+    if (kid.mode == KM_ECHO) {                                    /* ECHO BEAT: listen, then your turn */
+        if (kid.e_yes_ms && (now | 1u) - kid.e_yes_ms < 1500u)
+            return kid_band_word("YES!", 6, RGB(56, 170, 80), 0x70Bu);
+        if (kid.e_try_ms && (now | 1u) - kid.e_try_ms < 1300u)
+            return kid_band_word("TRY AGAIN", 4, RGB(236, 120, 40), 0x70Cu);
+        if (!keyed || kid.e_state == MS_WAIT)
+            return kid.e_state == MS_WAIT ? kid_band_word("YOUR TURN", 4, RGB(56, 128, 244), 0x70Du) :
+                                            kid_band_word("LISTEN", 5, RGB(150, 110, 230), 0x70Eu);
+        return 0;
+    }
+    if (kid.mode == KM_HILO) {                                    /* HIGH OR LOW: listen, then up or down */
+        if (kid.h_yes_ms && (now | 1u) - kid.h_yes_ms < 1400u)
+            return kid_band_word("YES!", 6, RGB(56, 170, 80), 0x70Fu);
+        if (kid.h_try_ms && (now | 1u) - kid.h_try_ms < 1200u)
+            return kid_band_word("TRY AGAIN", 4, RGB(236, 120, 40), 0x710u);
+        return kid.h_state == HS_WAIT ? kid_band_word("UP OR DOWN?", 3, RGB(56, 128, 244), 0x711u) :
+                                        kid_band_word("LISTEN", 5, RGB(150, 110, 230), 0x712u);
     }
     if (kid.mode == KM_CHORDS) {                                  /* CHORDS: the chord to play, its letters and name */
         uint32_t keys, r;
@@ -4102,6 +4380,7 @@ static uint32_t kid_staff_setup(uint32_t now)
     static const char *const MARK[5] = {"15MB", "8VB", 0, "8VA", "15MA"};
     uint32_t i, j, sig = 7, pos;
     kf.card = 0;
+    kf.rhythm = 0;
     if (kid.help_ms && ((int32_t)(now - kid.help_ms) >= (int32_t)KID_HELP_MS || (int32_t)(kid.key_ms - kid.help_ms) > 0))
         kid.help_ms = 0;                                  /* (the card goes after a while, or at the first key; signed:
                                                            * a frame's now can be a moment before the turn) */
@@ -4120,6 +4399,38 @@ static uint32_t kid_staff_setup(uint32_t now)
         }
         kf.card_y = (int16_t)(KID_ST_Y0 + (KID_ST_Y1 - KID_ST_Y0 - ((int32_t)kf.card_n * 18 - 4)) / 2);
         return 0xCA4D0000u + kid.mode + (kid_art(kid.fr) << 4);   /* (another friend: its colour) */
+    }
+    if (kid.mode == KM_ECHO && !kw.on) {                  /* ECHO BEAT: its rhythm, written (whatever the STAFF) */
+        const char *r = KID_RHYTHM[kid.e_rhythm % KID_NRHYTHMS];
+        uint32_t n = 0, total = 0, sounding = kid.e_state == MS_SHOW && kid.e_on ? kid.e_i : 99u;
+        int32_t w, x;
+        while (r[n] && n + 1u < 8u) {
+            kf.rh_dur[n] = (uint8_t)(r[n] - '0');
+            total += kf.rh_dur[n++];
+        }
+        kf.rh_dur[n++] = 2;                               /* (the last: a quarter) */
+        total += 2;
+        w = 168 / (int32_t)total;                         /* an eighth's width */
+        w = w > 28 ? 28 : w;
+        x = 56 + (168 - w * (int32_t)total) / 2;
+        for (i = 0; i < n; i++) {
+            kf.rh_x[i] = (int16_t)(x + 4);
+            kf.rh_col[i] = (uint8_t)(i == sounding ? 1u : i < kid.e_taps && kid.e_state == MS_WAIT ? 2u : 0u);
+            x += w * kf.rh_dur[i];
+            sig = sig * 7u + kf.rh_col[i];
+        }
+        for (i = 0; i < n; i++)                           /* two eighths side by side: beamed, in pairs from the left */
+            kf.rh_beam[i] = 0;
+        for (i = 0; i + 1u < n; i++)
+            if (kf.rh_dur[i] == 1u && kf.rh_dur[i + 1u] == 1u) {
+                kf.rh_beam[i] = 1;
+                kf.rh_beam[++i] = 2;
+            }
+        kf.rh_n = (uint8_t)n;
+        kf.rhythm = 1;
+        kf.staff = 1;
+        kf.stl.sc = 0;
+        return 0xEC000000u + sig * 16u + kid.e_rhythm;
     }
     kf.staff = KID_STAFF && kid.st_n && now - kid.st_ms < KID_ST_MS;   /* (the grown-ups' STAFF off: none) */
     if (!kf.staff) {
@@ -4177,6 +4488,34 @@ static int kid_card_ink(int32_t x, int32_t y)                    /* on a letter 
     return x >= x0 && ci < n && kid_char_ink(kf.card_s[li][ci], x0 + ci * 2 * KID_ADV, kf.card_y + li * 18, 2, x, y);
 }
 
+/* ECHO BEAT's rhythm on the staff, as Rainbow Wave writes it: the notes on G (the friend's note), each as long as it
+ * lasts (an eighth, a quarter, a dotted quarter; the last a quarter) and spaced so, stems up, two eighths together
+ * beamed, one alone flagged. The note sounding is orange; each one tapped back turns green. -1: none here */
+static int32_t kid_rhythm_px(int32_t x, int32_t y)
+{
+    static const int8_t FLAG[12] = {0, 1, 2, 3, 4, 5, 6, 6, 6, 5, 4, 3};
+    const int32_t gy = KID_ST_Y(4), top = gy - 21;
+    uint32_t i;
+    for (i = 0; i < kf.rh_n; i++) {
+        int32_t hx = kf.rh_x[i], dx = x - hx, dy = y - gy;
+        uint16_t c = kf.rh_col[i] == 1u ? RGB(255, 140, 30) : kf.rh_col[i] == 2u ? RGB(47, 168, 74) : KID_INK;
+        if (dx >= -4 && dx <= 4 && dy >= -3 && dy <= 3 && 49 * dx * dx + 81 * dy * dy <= 992)
+            return c;                                             /* the head */
+        if ((dx == 3 || dx == 4) && y >= top && y < gy)
+            return c;                                             /* the stem, up on the right */
+        if (kf.rh_dur[i] == 3u && dx >= 8 && dx <= 10 && y >= gy - 5 && y <= gy - 3)
+            return c;                                             /* dotted: the dot in the space above */
+        if (kf.rh_beam[i] == 1u && x >= hx + 3 && x <= kf.rh_x[i + 1u] + 4 && y >= top && y < top + 4)
+            return KID_INK;                                       /* two eighths: one beam */
+        if (kf.rh_dur[i] == 1u && !kf.rh_beam[i] && y >= top && y < top + 12) {   /* an eighth alone: a flag */
+            int32_t k = y - top, f0 = hx + 5 + FLAG[k] - (k < 6 ? 2 : 1);
+            if (x >= f0 && x < f0 + (k < 6 ? 3 : 2))
+                return c;
+        }
+    }
+    return -1;
+}
+
 /* a pixel of the panel: the picture through a pale glass, the clef, five lines, the notes in their colours */
 static uint16_t kid_staff_px(int32_t x, int32_t y)
 {
@@ -4198,6 +4537,12 @@ static uint16_t kid_staff_px(int32_t x, int32_t y)
             if (kid_card_ink(x + OX[k], y + OY[k]))
                 return KID_INK;
         return KID_TINT[kid_art(kid.fr)];
+    }
+    if (kf.rhythm) {                                                  /* ECHO BEAT: the rhythm, not the child's notes */
+        int32_t r = kid_rhythm_px(x, y);
+        if (r >= 0)
+            return (uint16_t)r;
+        i = -1;
     }
     if (i >= 1 && i <= (int32_t)kid.st_n && (x - 44) % 21 == 0 && y >= 24 && y <= 48 && kf.st_bar[i - 1])
         return KID_INK;                                               /* a barline after slot i - 1: its measure is full */

@@ -2204,7 +2204,36 @@ STAND_INS = {                    # the look-alike's name: the stand-in's name an
     "RACCOON": ("SQUIRREL", squirrel),
 }
 
-ICONS = [icon_one, icon_choir, icon_strum, icon_accordion, icon_guess, icon_follow, icon_chords, icon_copy]
+def icon_echo():                                                 # ECHO BEAT: a drum, its beat coming back as rings
+    p = Pic()                                                    # (Rainbow Wave's game and picture)
+    for r, c in ((22, "lpurple"), (18, "purple")):               # the echo: rings behind it
+        p.ell(24, 24, r, r, c)
+    p.ell(24, 24, 15, 15, "dpurple")
+    p.rect(11, 22, 37, 38, "red")                                # the drum: its side
+    for x in (14, 20, 26, 32):                                   # its laces
+        p.line([(x, 23), (x + 4, 37)], "cream", 1)
+    p.ell(24, 38, 13, 4, "dred")
+    p.ell(24, 22, 13, 5, "cream")                                # its head
+    p.line([(8, 6), (21, 20)], "tan", 2)                         # two sticks
+    p.line([(40, 6), (28, 20)], "tan", 2)
+    p.ell(8, 6, 2, 2, "dtan"); p.ell(40, 6, 2, 2, "dtan")
+    return p.done()
+
+
+def icon_hilo():                                                 # HIGH OR LOW: a note going up, a note going down
+    p = Pic()                                                    # (Rainbow Wave's game and picture)
+    p.poly([(12, 2), (22, 15), (16, 15), (16, 24), (8, 24), (8, 15), (2, 15)], "green")
+    p.poly([(35, 45), (45, 32), (39, 32), (39, 23), (31, 23), (31, 32), (25, 32)], "orange")
+
+    def note(x, y, c):
+        p.ell(x, y, 4, 3, c); p.rect(x + 3, y - 10, x + 4, y, c); p.rect(x + 3, y - 10, x + 8, y - 9, c)
+    note(30, 14, "blue")
+    note(10, 40, "purple")
+    return p.done()
+
+
+ICONS = [icon_one, icon_choir, icon_strum, icon_accordion, icon_guess, icon_follow, icon_chords, icon_copy, icon_echo,
+         icon_hilo]
 
 
 # order = the firmware's (kid.c KID_SOUND)
