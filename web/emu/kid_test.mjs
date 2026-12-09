@@ -653,9 +653,12 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
   ex.web_kid_friend_set(59); render(1200);       // (a friend that sings: HOME's surprise friend above is anyone, and
   algo(1);                                        //  the bass, drum and noise friends cheer with no notes, on purpose)
   render(400);
-  peak = 0; render(1200);
+  peak = 0;
+  let litWhile = 0;                                // (nothing gives the note away: no key lights while it sings, or after)
+  for (let i = 0; i < 60; i++) { render(20); litWhile |= ex.web_lit_keys() & 0x7FFFFFF; }
   shot("guess");
-  check(`GUESS: a friend sings a note by itself (peak ${peak.toFixed(3)}) and the band asks`, peak > 0.02);   // (which friend
+  check(`GUESS: a friend sings a note by itself (peak ${peak.toFixed(3)}) and the band asks`, peak > 0.02);
+  check(`..no key lights while it sings or after (${litWhile.toString(2)}), so the keys don't give the answer away`, litWhile === 0);   // (which friend
                                                   // this is depends on how many there are; a vowel peaks low)
   const t = ex.web_kid_guess();
   const wrong = t === 7 ? 14 : 7;
