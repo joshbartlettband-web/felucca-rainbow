@@ -2408,6 +2408,87 @@ def rle(idx):                          # a picture's colour indexes (N x N) as k
     return bytes(lens) + bytes(body)
 
 
+# The pictures, packed (2026-12, to make room for Plaits' engines): each row as runs, a run either one colour (up to 16
+# pixels) or a copy of the row above (up to 16 pixels, never on a KID_KEY_ROW row, so a row needs at most 7 others
+# decoded first), the row's clear end left off; every run one Huffman code, one code for all the pictures (KID_HUF_*:
+# how many codes of each length, then the runs in code order, canonical), a row's codes packed from the top bit,
+# padded with 1s to a whole byte (never a whole code: a shorter all-ones string is no code). 57 KB of runs became 39.
+KID_KEY_ROW = 8
+
+
+def row_runs(idx, y):
+    """row y's runs: c * 16 + n - 1 (colour c, n pixels) or 256 + n - 1 (n pixels as the row above)"""
+    r, up = idx[y * N:(y + 1) * N], idx[(y - 1) * N:y * N] if y % KID_KEY_ROW else None
+    end = N
+    while end and r[end - 1] == 0:
+        end -= 1
+    out, i = [], 0
+    while i < end:
+        j = i
+        while up and j < end and r[j] == up[j] and j - i < 16:
+            j += 1
+        k = i
+        while k < end and r[k] == r[i] and k - i < 16:
+            k += 1
+        if j - i >= 2 and j - i >= k - i:
+            out.append(256 + j - i - 1)
+            i = j
+        else:
+            out.append(r[i] * 16 + k - i - 1)
+            i = k
+    return out
+
+
+def huffman(counts):
+    """{run: code length} for counts {run: n}, 15 bits at most; and the canonical codes {run: (code, length)}"""
+    import heapq
+    h = [[n, i, [r]] for i, (r, n) in enumerate(sorted(counts.items()))]
+    heapq.heapify(h)
+    ln, k = {r: 0 for r in counts}, len(h)
+    while len(h) > 1:
+        a, b = heapq.heappop(h), heapq.heappop(h)
+        for r in a[2] + b[2]:
+            ln[r] += 1
+        k += 1
+        heapq.heappush(h, [a[0] + b[0], k, a[2] + b[2]])
+    if max(ln.values()) > 15:
+        raise SystemExit("kid art: a run's code is over 15 bits (kid.c kid_huf reads 15 at most)")
+    codes, code, prev = {}, 0, 0
+    for r in sorted(ln, key=lambda r: (ln[r], r)):
+        code <<= ln[r] - prev
+        prev = ln[r]
+        codes[r] = (code, ln[r])
+        code += 1
+    for r, (c, l) in codes.items():
+        if l < 8 and c == (1 << l) - 1:
+            raise SystemExit("kid art: an all-ones code shorter than a byte (the rows' padding would read as one)")
+    return ln, codes
+
+
+def pack(idxs):
+    """the pictures as KID_RLE's bytes (each its 48 rows' lengths, then the rows), and the code's tables"""
+    from collections import Counter
+    runs = [[row_runs(idx, y) for y in range(N)] for idx in idxs]
+    ln, codes = huffman(Counter(r for pic in runs for row in pic for r in row))
+    data = []
+    for pic in runs:
+        lens, body = [], bytearray()
+        for row in pic:
+            bits = "".join(format(codes[r][0], "0%db" % codes[r][1]) for r in row)
+            bits += "1" * (-len(bits) % 8)
+            b = bytes(int(bits[i:i + 8], 2) for i in range(0, len(bits), 8))
+            if len(b) > 255:
+                raise SystemExit("kid art: a row over 255 bytes")
+            lens.append(len(b))
+            body += b
+        data.append(bytes(lens) + bytes(body))
+    count = [0] * 16
+    for l in ln.values():
+        count[l] += 1
+    order = sorted(ln, key=lambda r: (ln[r], r))
+    return data, count, order
+
+
 def rgb565(c):
     r, g, b = c[:3]
     return ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3)
@@ -2734,7 +2815,7 @@ def main(out, png=None):
             raise SystemExit(f"{name}: {len(cols)} colours, 15 at most")
         pal = [0] + [rgb565(c) for c in cols] + [0] * (15 - len(cols))
         lines.append("    {" + ", ".join(f"0x{v:04X}" for v in pal) + "},")
-        data.append(rle(idx))
+        data.append(idx)
         faces.append(face(name, im, pic, cols))
         glows.append(sum(1 << (cols.index(C[c]) + 1) for c in GLOW.get(name, ()) if C[c] in cols))
         tints.append(rgb565(tint(im)))
@@ -2765,7 +2846,8 @@ def main(out, png=None):
         if len(cols) > 15:
             raise SystemExit(f"{f.__name__}: {len(cols)} colours, 15 at most")
         icons.append([0] + [rgb565(c) for c in cols] + [0] * (15 - len(cols)))
-        data.append(rle(idx))
+        data.append(idx)
+    data, huf_count, huf_order = pack(data)
     at, n = [], 0
     for d in data:
         at.append(n)
@@ -2774,8 +2856,12 @@ def main(out, png=None):
         raise SystemExit(f"kid art: {n} B of runs, KID_RLE_AT is 16-bit")
     lines.append(f"#define KID_ICON_N {len(icons)}")
     lines.append("#define KID_ICON_ART KID_NART             /* ALGORITHM's picture i is kid_row's picture KID_ICON_ART + i */")
-    lines.append("/* each picture: its 48 rows' lengths in bytes, then the rows, a byte a run (colour << 4 | length - 1),")
-    lines.append(" * a row's clear end left off; kid.c kid_row decodes a row */")
+    lines.append("/* each picture: its 48 rows' lengths in bytes, then the rows, each run a Huffman code (KID_HUF_*), a run")
+    lines.append(" * colour << 4 | length - 1, or 256 + length - 1 copied from the row above (never on a row that is a multiple")
+    lines.append(f" * of KID_KEY_ROW); a row's clear end left off, padded with 1s; kid.c kid_row decodes a row (gen_kid_art.py pack) */")
+    lines.append(f"#define KID_KEY_ROW {KID_KEY_ROW}u")
+    lines.append("static const uint8_t KID_HUF_COUNT[16] = {" + ", ".join(map(str, huf_count)) + "};   /* codes of each length */")
+    lines.append(f"static const uint16_t KID_HUF_RUN[{len(huf_order)}] = {{" + ", ".join(map(str, huf_order)) + "};   /* in code order */")
     lines.append("static const uint16_t KID_RLE_AT[KID_NART + KID_ICON_N] = {" + ", ".join(map(str, at)) + "};")
     lines.append(f"static const uint8_t KID_RLE[{n}] = {{")
     for d in data:

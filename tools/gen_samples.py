@@ -114,6 +114,40 @@ def name_note(name):
     return (int(m.group(2)), NOTE[m.group(1)]) if m else None
 
 
+# Short sustain loops (Josh listened, 2026-12): the attack, then a loop of the flute's one vibrato cycle (about 0.21 s,
+# so it still breathes) or a tenth of a second of the sax (no vibrato). Each pair of ends is where the wave matches
+# itself best, a whole number of periods apart: (loop start, loop end) in samples at TR after the onset, found by
+# short_loop (head and length in seconds below, the match in the comment). Flute and sax went from 0.95 s a note to
+# about 0.5 and 0.36 s: about 34 KB. New recordings: run short_loop (it needs numpy) and write its answer here.
+SUS_LOOP = {
+    "00_LDFlute_susvib_C4_v1_1.wav": (6795, 11435),             # 0.980  (head 0.30 s, length 0.21 s)
+    "01_LDFlute_susvib_C5_v1_1.wav": (6737, 11331),             # 0.979
+    "02_LDFlute_susvib_C6_v1_1.wav": (6531, 11143),             # 0.997
+    "00_BrettTenor_NV_Main_A#1_vl2_rr1.wav": (5592, 7862),      # 0.995  (head 0.25 s, length 0.12 s)
+    "01_BrettTenor_NV_Main_A#2_vl2_rr1.wav": (5710, 8264),      # 0.992
+    "02_BrettTenor_NV_Main_A#3_vl2_rr1.wav": (5402, 8004),      # 0.999
+}
+
+
+def short_loop(x, root, head, length):
+    """(loop start, loop end) near head seconds and length long, where x matches itself best (numpy; for SUS_LOOP)"""
+    import numpy as np
+    x = np.asarray(x, float)
+    per = TR / (440.0 * 2 ** ((root - 69) / 12))
+    w = int(max(3 * per, 256))
+    best = (-2.0, 0, 0)
+    for ls in range(int(head * TR) - 200, int(head * TR) + 200, 2):
+        a = x[ls:ls + w]
+        for le in range(int(ls + length * TR - 2 * per), int(ls + length * TR + 2 * per)):
+            if le + w >= len(x):
+                continue
+            b = x[le:le + w]
+            c = float(np.dot(a, b) / np.sqrt(np.dot(a, a) * np.dot(b, b) + 1e-9))
+            if c > best[0]:
+                best = (c, ls, le)
+    return best[1], best[2]
+
+
 def cc0_entries(setname, kind):
     """-> [(file name, int16 samples at TR, loop or None, root)]"""
     files = sorted((CC0 / setname).glob("*.wav"))
@@ -149,7 +183,15 @@ def cc0_entries(setname, kind):
         keep = SET_KEEP.get(setname) or {"oneshot": 1.0, "sus": 0.95, "kit": 0.6}[kind]
         x = x[:int(keep * TR)]
         n = len(x)
-        if kind == "sus":                            # crossfaded sustain loop in the steady part
+        if kind == "sus" and p.name in SUS_LOOP:    # a short loop where the wave meets itself again (SUS_LOOP)
+            ls, le = SUS_LOOP[p.name]
+            x, xf = x[:le], int(0.02 * TR)
+            for i in range(xf):                      # (the end crossfaded into what came just before the start)
+                a = i / xf
+                x[le - xf + i] = x[le - xf + i] * (1 - a) + x[ls - xf + i] * a
+            n = len(x)
+            loop = (ls, le)
+        elif kind == "sus":                          # crossfaded sustain loop in the steady part
             ls, le, xf = int(0.40 * TR), n - 1, int(0.06 * TR)
             for i in range(xf):
                 a = i / xf

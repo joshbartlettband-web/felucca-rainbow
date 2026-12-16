@@ -16,6 +16,12 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 10.1 · Jellyfish · December 16, 2026
+
+- Room for new sounds: the friends' pictures are packed tighter, and the flute's and sax's held notes loop over a
+  shorter stretch of the recording. The firmware is 53 KB smaller. Nothing looks different, and Flute Bird and Sax Cat
+  sound the same. Rainbow is a little quieter, because its cloud of sound is made from the same recordings.
+
 ## 10 · Jellyfish · December 16, 2026
 
 - Every friend sings with its face now. Their mouths open while their sound plays, ducks through their beaks. The friends

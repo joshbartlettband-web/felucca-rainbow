@@ -601,9 +601,10 @@ static uint32_t kid_art(uint32_t fr)
     return (KID_VOL_BYTE & KID_HIDE_BIT) && KID_ALT[fr] ? KID_ALT[fr] : fr;
 }
 
-/* row ry of picture art as colour indexes (0 clear), from its runs (KID_RLE, tools/gen_kid_art.py): a few rows kept, as
+/* row ry of picture art as colour indexes (0 clear), from its runs (KID_RLE, tools/gen_kid_art.py pack): a few rows kept, as
  * the screen is drawn a line at a time and a line meets only a few friends' rows (the friend and its echoes, WRITE's
- * band). Read it before the next call */
+ * band). A run may copy the row above, so a row not on a KID_KEY_ROW needs the row above first (at most 7 more, mostly
+ * kept already). Read it before the next call */
 #define KID_ROWS 16u
 static struct {
     uint16_t key[KID_ROWS];             /* art * 64 + row + 1, 0 none */
@@ -611,11 +612,30 @@ static struct {
     uint8_t last, next;
 } krow;
 
+static int32_t kid_huf(const uint8_t *p, uint32_t *bit, uint32_t end)   /* the next run's code, -1 at the row's end */
+{
+    uint32_t len, code = 0, first = 0, index = 0;
+    for (len = 1; len < 16u; len++) {
+        uint32_t count = KID_HUF_COUNT[len];
+        if (*bit >= end)
+            return -1;                                            /* (only the padding's 1s were left) */
+        code |= (p[*bit >> 3] >> (7u - (*bit & 7u))) & 1u;
+        (*bit)++;
+        if (code - first < count)
+            return KID_HUF_RUN[index + code - first];
+        index += count;
+        first = (first + count) << 1;
+        code <<= 1;
+    }
+    return -1;
+}
+
 static const uint8_t *kid_row(uint32_t art, uint32_t ry)
 {
-    uint32_t key = art * 64u + ry + 1u, i, r, x = 0;
-    const uint8_t *len, *p, *e;
+    uint32_t key = art * 64u + ry + 1u, i, r, x = 0, bit = 0, end;
+    const uint8_t *len, *p, *up = 0;
     uint8_t *o;
+    int32_t run;
     if (krow.key[krow.last] == key)
         return krow.px[krow.last];
     for (i = 0; i < KID_ROWS; i++)
@@ -623,6 +643,11 @@ static const uint8_t *kid_row(uint32_t art, uint32_t ry)
             krow.last = (uint8_t)i;
             return krow.px[i];
         }
+    if (ry % KID_KEY_ROW) {
+        up = kid_row(art, ry - 1u);                               /* (first, and its slot is never the one taken */
+        if (krow.next == krow.last)                               /*  below, even when it was kept already) */
+            krow.next = (uint8_t)((krow.next + 1u) % KID_ROWS);
+    }
     i = krow.next;
     krow.next = (uint8_t)((i + 1u) % KID_ROWS);
     krow.last = (uint8_t)i;
@@ -632,10 +657,15 @@ static const uint8_t *kid_row(uint32_t art, uint32_t ry)
     p = len + KID_PW;
     for (r = 0; r < ry; r++)
         p += len[r];
-    for (e = p + len[ry]; p < e; p++) {
-        uint32_t c = *p >> 4, n = (*p & 15u) + 1u;
-        while (n-- && x < KID_PW)
-            o[x++] = (uint8_t)c;
+    end = (uint32_t)len[ry] * 8u;
+    while ((run = kid_huf(p, &bit, end)) >= 0) {
+        uint32_t n = ((uint32_t)run & 15u) + 1u;
+        if (run >= 256)                                           /* (as the row above) */
+            for (; n-- && x < KID_PW; x++)
+                o[x] = up ? up[x] : 0u;
+        else
+            while (n-- && x < KID_PW)
+                o[x++] = (uint8_t)((uint32_t)run >> 4);
     }
     while (x < KID_PW)
         o[x++] = 0;
