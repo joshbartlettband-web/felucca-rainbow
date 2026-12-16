@@ -12,7 +12,7 @@ at the next power-on.
 | Control | What happens |
 | --- | --- |
 | Keys | Play the friend's sound. The note's letter shows big in the band at the bottom, in its own color, and the friend hops. A music staff drops in at the top and writes the note (see below). |
-| PRESETS | Next or previous friend (101 of them, and a secret one; each with its own picture, sound, home sky and favorite beat). |
+| PRESETS | Next or previous friend (102 of them, and a secret one; each with its own picture, sound, home sky and favorite beat). |
 | ALGORITHM | How the keys play, one step per turn (below): 1 FRIEND, 3 FRIENDS, STRUM, ACCORDION, GUESS, FOLLOW, CHORDS, COPY ME, ECHO BEAT, HIGH OR LOW. |
 | SELECT | The beat slower or faster (SLOW, WALK, FAST). |
 | KNOB 1 | Big and small. Low notes make a big friend, high notes a small one. OCT- and OCT+ do the same. |
@@ -300,6 +300,12 @@ Buns, with words about hot dogs with ketchup and mustard): a hot dog in its bun 
 plays VOICE's VOX LEAD, a kazoo-ish voice, under confetti, with a POLKA. It's the picture for PØLSER HER in the
 Norwegian version.
 
+Then Noodle (release 11), from zreese on GitHub (PR 3): their 9-year-old daughter drew their dog, a black pup with big
+eyes and its tongue out, pixel for pixel on a 16 x 23 grid, drawn 2 x 2. Every note is a giant dog's yawn: VOICE's VOX
+LEAD opening from OO to AH with its formants down and a lot of breath, sliding up from about an octave low into a whine
+and landing on its key (`TW_NOODLE`). It sings from its tongue, under clouds, with a SHUFFLE. On the dark poster it has
+a light rim so its outline shows.
+
 And the little moves everyone else has (`kid_moves`, `kid_face_px`), with no pictures of their own:
 
 - **Blinks.** Every few seconds a friend closes its eyes for a moment (and now and then blinks twice). The build records where
@@ -312,15 +318,15 @@ And the little moves everyone else has (`kid_moves`, `kid_face_px`), with no pic
   sing, and the Rocket got a little pilot in its window, with pink cheeks. A friend with no mouth to open (the vehicles,
   the scissors, a mask, Boombox) and the drum friends send music notes up instead (`kid_notes_px`): an eighth note in a
   rainbow colour as each note starts and every 0.4 s while it holds, rising and swaying from either side of its head for
-  1.2 s. `kid_test.mjs` checks all 102 show one or the other, and stop after.
+  1.2 s. `kid_test.mjs` checks all 103 show one or the other, and stop after.
 - **Robot talks** (in English). On a key, Robot says its letter at that note's pitch, the way a Speak & Spell did: C
   says "C", D says "D", and a black key says the letter below it (C♯ says "C"). The words are seven old TI LPC-10
   recordings from Mutable Instruments Plaits, by Emilie Gillet, played by a fixed-point C port of Plaits' speech
   synthesizer (`kid_talk.c`, `kid_talk_words.h` from `tools/gen_kid_talk.py`), by way of Aaron Grando's Plaits port for
   the FM-1 in JamesOS. The word takes the place of Robot's 8-bit sound and follows its envelope. Robot talks only when
   the keys play one note each (not in 3 FRIENDS, the chords, WRITE or the games, where a letter would give the answer
-  away), and not with DO RE MI or in the other languages. The whole thing is 1 KB of words, under 3 KB of code and 100
-  bytes of memory. Compared with Plaits itself, a word's loudness over time matches at 0.99, its formants at 0.96 and
+  away), and not with DO RE MI or in the other languages. The whole thing adds 2.7 KB to the firmware (1 KB of it the words)
+  and about 100 bytes of memory. Compared with Plaits itself, a word's loudness over time matches at 0.99, its formants at 0.96 and
   its pitch and length exactly.
 - **Wings and hovering.** The Butterfly, the Queen Butterfly and the Bat flap their wings; the Bee, the Firefly and the Ghost
   hover; the Jellyfish pulses; the Snail inches along.
@@ -379,7 +385,7 @@ installer and browser pages around them are still in English.
 - `installer-pin.txt`: a rollback switch for the public installer. A run number in it makes the site's installer offer that earlier
   run's firmware instead of the newest build (nothing is deleted; the browser version and the private installer stay on the newest, and
   the landing page says so while it is pinned). Empty it and push to follow the newest again.
-- `tools/gen_kid_art.py`: the 102 pictures (101 and a secret), drawn from shapes on a 48 x 48 grid and outlined
+- `tools/gen_kid_art.py`: the 103 pictures (102 and a secret), drawn from shapes on a 48 x 48 grid and outlined
   automatically. `python3 tools/gen_kid_art.py /tmp/kid_art.h --png /tmp/sheet.png` writes a contact
   sheet to look at. The build runs it (`tools/build.py` generate).
 - `firmware/src/kid.c`: everything else (sounds, knobs, buttons, the screen). It takes over the main

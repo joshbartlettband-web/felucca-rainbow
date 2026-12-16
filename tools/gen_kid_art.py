@@ -32,7 +32,7 @@ C = dict(
     dlime=(112, 180, 40), lgreen=(214, 252, 170), purple=(150, 88, 226), dpurple=(104, 56, 180),
     lpurple=(204, 164, 255), brown=(150, 92, 46), dbrown=(84, 50, 32), tan=(226, 176, 112), dtan=(186, 128, 70),
     silver=(214, 220, 236), dwhite=(204, 212, 238), sky=(150, 206, 255), glass=(212, 236, 255),
-    mint=(110, 230, 196), dmint=(52, 176, 148),
+    mint=(110, 230, 196), dmint=(52, 176, 148), tongue=(179, 38, 94),
     # the shimmer (the peacock's tail): colours no other friend uses, so kid.c can find them (KID_SHIMMER) and sweep a glint
     # across them; a little apart from teal, green and gold so they are never merged with those
     pk_teal=(20, 186, 176), pk_green=(48, 172, 84), pk_gold=(248, 196, 40),
@@ -2178,6 +2178,45 @@ def stretch():                                                   # a jack-in-the
     p.cheek(16, 16); p.cheek(32, 16)
     return p.done()
 
+
+# NOODLE: zreese's 9-year-old daughter drew their dog (PR 3). A 16 x 23 drawing, each pixel drawn 2 x 2: # black,
+# w white, t its tongue
+NOODLE = [
+    ".........##.....",
+    "......########..",
+    ".....##########.",
+    ".....##########.",
+    "....###www##www#",
+    "....###w#w##w#w#",
+    "....###www##www#",
+    "....############",
+    "....######tt###.",
+    "....######tt##..",
+    ".....#####tt#...",
+    ".....########...",
+    "....########....",
+    "...########.....",
+    "..#########.....",
+    ".##########.....",
+    "###########.....",
+    "###########.....",
+    "###########.....",
+    "###########.....",
+    "######..###.....",
+    "######..###.....",
+    "######..###.....",
+]
+
+
+def noodle():                    # a dopey black pup, sitting, its tongue out (from a pixel drawing)
+    p = Pic()
+    for y, row in enumerate(NOODLE):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                p.rect(7 + 2 * x, 1 + 2 * y, 8 + 2 * x, 2 + 2 * y, {"#": "black", "w": "white", "t": "tongue"}[ch])
+    return p.done()
+
+
 STAND_INS = {                    # the look-alike's name: the stand-in's name and picture
     "BLUE PUP": ("SPOTTY PUP", spottypup),
     "RED PUP": ("FOX", fox),
@@ -2333,6 +2372,7 @@ FRIENDS = [
     ("POM-POM", pompom),
     ("STRETCH", stretch),
     ("HOT DOG", hotdog),                                          # (a request from Norway, for Pølser her)
+    ("NOODLE", noodle),                                           # (drawn by zreese's daughter: their dog)
     ("GOLD DUCKY", ducky("gold", "dyellow", goldcrown)),       # the secret friend (50 stars): always the last
 ]
 SECRET_FRIEND = "GOLD DUCKY"
@@ -2708,7 +2748,7 @@ SING = {
     "PENGUIN": (21, 22, 3, 0), "OWL": (23, 26, 2, 0), "SKELETON": (18, 22, 4, 0),
     "BEAT BOT": (22, 23, 3, 0), "MONKEY": (22, 27, 3, 1), "NIGHT LIGHT": (21, 25, 3, 0),
     "GREEN QUEEN": (22, 21, 3, 0), "KING AXOLOTL": (24, 24, 4, 0), "GROUCH": (24, 26, 4, 0), "SAX CAT": (23, 23, 2, 0),
-    "SHEEP": (22, 32, 3, 1), "SHARK": (9, 32, 3, 0), "SEAHORSE": (7, 13, 2, 0), 
+    "NOODLE": (30, 17, 2, 0), "SHEEP": (22, 32, 3, 1), "SHARK": (9, 32, 3, 0), "SEAHORSE": (7, 13, 2, 0), 
 }
 
 

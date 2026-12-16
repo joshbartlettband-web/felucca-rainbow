@@ -22,6 +22,10 @@ website, the installer and the browser version, and makes a GitHub release with 
   A, B. A black key says the letter below it. It talks when the keys play one note each, in English with C D E. The
   voice is from Mutable Instruments Plaits by Emilie Gillet, by way of Aaron Grando's Plaits port for the FM-1. The
   shorter loops and tighter pictures in 10.1 made room for it.
+- A new friend: Noodle, a black pup drawn by a 9-year-old after her family's dog (zreese on GitHub sent it in). Every
+  note is a giant dog's yawn that slides up into a whine and lands on its key.
+- The Dutch version reads better, thanks to rondlite on GitHub: some names were fixed (one had a rude double meaning in
+  Dutch), and some lines were finished or made grammatical.
 
 ## 10.1 · Jellyfish · December 16, 2026
 
