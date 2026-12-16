@@ -303,7 +303,7 @@ Norwegian version.
 Then Noodle (release 11), from zreese on GitHub (PR 3): their 9-year-old daughter drew their dog, a black pup with big
 eyes and its tongue out, pixel for pixel on a 16 x 23 grid, drawn 2 x 2. Every note is a giant dog's yawn: VOICE's VOX
 LEAD opening from OO to AH with its formants down and a lot of breath, sliding up from about an octave low into a whine
-and landing on its key (`TW_NOODLE`). It sings from its tongue, under clouds, with a SHUFFLE. On the dark poster it has
+and landing on its key (`TW_NOODLE`). It sends notes up as it sings (its tongue is already out), under clouds, with a SHUFFLE. On the dark poster it has
 a light rim so its outline shows.
 
 And the little moves everyone else has (`kid_moves`, `kid_face_px`), with no pictures of their own:
@@ -313,10 +313,12 @@ And the little moves everyone else has (`kid_moves`, `kid_face_px`), with no pic
   and the toy draws an eyelid in that colour with a dark line across. 75 pictures blink.
 - **Singing** (Josh's idea: every friend shows it sings). While a friend's sound plays, its mouth opens (wider as each
   note starts), with a pink tongue: `smile()`'s place, or for a face drawn without one (a beak, a muzzle), its place in
-  `SING` in `gen_kid_art.py`; `KID_MOUTH`. 83 friends sing this way. The ones drawn with mouths open (Goo, Goobert,
+  `SING` in `gen_kid_art.py`; `KID_MOUTH`. 82 friends sing this way. `SING`'s places are in the finished
+  48 x 48 picture (after `done()` trims and centres it), not the drawing's own coordinates; a front-facing mouth sits
+  midway between the eyes. The ones drawn with mouths open (Goo, Goobert,
   Red and Blue Monster, Ghost, Slimy, Dino, T-Rex, Wolf, Wobble) were redrawn with closed smiles, so they open only to
   sing, and the Rocket got a little pilot in its window, with pink cheeks. A friend with no mouth to open (the vehicles,
-  the scissors, a mask, Boombox) and the drum friends send music notes up instead (`kid_notes_px`): an eighth note in a
+  the scissors, a mask, Boombox, Sax Cat with the sax in its mouth, Noodle with its tongue out) and the drum friends send music notes up instead (`kid_notes_px`): an eighth note in a
   rainbow colour as each note starts and every 0.4 s while it holds, rising and swaying from either side of its head for
   1.2 s. `kid_test.mjs` checks all 103 show one or the other, and stop after.
 - **Robot talks** (in English). On a key, Robot says its letter at that note's pitch, the way a Speak & Spell did: C
