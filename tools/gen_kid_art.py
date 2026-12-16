@@ -2744,11 +2744,11 @@ def lang_names():
 # send music notes up instead (kid.c kid_notes)
 SING = {
     "DUCKY": (7, 20, 4, 0), "PINK DUCKY": (7, 20, 4, 0), "COOL DUCKY": (7, 20, 4, 0), "PRINCESS DUCKY": (7, 20, 4, 0),
-    "GOLD DUCKY": (7, 20, 4, 0), "DRAGON DUCK": (8, 20, 4, 0), "UNICORN": (6, 33, 2, 0), "FROG": (24, 29, 5, 0), "YELLOW BIRD": (20, 25, 3, 0),
-    "PENGUIN": (21, 22, 3, 0), "OWL": (23, 26, 2, 0), "SKELETON": (18, 22, 4, 0),
-    "BEAT BOT": (22, 23, 3, 0), "MONKEY": (22, 27, 3, 1), "NIGHT LIGHT": (21, 25, 3, 0),
-    "GREEN QUEEN": (22, 21, 3, 0), "KING AXOLOTL": (24, 24, 4, 0), "GROUCH": (24, 26, 4, 0), "SAX CAT": (23, 23, 2, 0),
-    "NOODLE": (30, 17, 2, 0), "SHEEP": (22, 32, 3, 1), "SHARK": (9, 32, 3, 0), "SEAHORSE": (7, 13, 2, 0), 
+    "GOLD DUCKY": (7, 20, 4, 0), "DRAGON DUCK": (8, 20, 4, 0), "UNICORN": (6, 33, 2, 0), "FROG": (22, 29, 5, 0), "YELLOW BIRD": (20, 25, 3, 0),
+    "PENGUIN": (23, 22, 3, 0), "OWL": (23, 26, 2, 0), "SKELETON": (23, 25, 5, 0),
+    "BEAT BOT": (23, 23, 3, 0), "MONKEY": (23, 27, 3, 1), "NIGHT LIGHT": (21, 25, 3, 0),
+    "GREEN QUEEN": (22, 21, 3, 0), "KING AXOLOTL": (24, 24, 4, 0), "GROUCH": (24, 26, 4, 0),
+    "SHEEP": (23, 32, 3, 1), "SHARK": (9, 32, 3, 0), "SEAHORSE": (7, 13, 2, 0), 
 }
 
 
