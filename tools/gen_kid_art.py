@@ -2377,6 +2377,30 @@ FRIENDS = [
 ]
 SECRET_FRIEND = "GOLD DUCKY"
 
+# WRITE's save IDs (kid.c kw_pack, kw_unpack): each friend keeps its number in saved songs when the list's order
+# changes. A new friend takes the next unused number (126 at most); a removed friend's number is never used again. They
+# start as the order was in release 12, when songs saved the friend's place in the list (mentoc3000's idea, PR 43).
+SAVE_ID = {
+    "DUCKY": 1, "PINK DUCKY": 2, "COOL DUCKY": 3, "AXOLOTL": 4, "UNICORN": 5, "GIRAFFE": 6,
+    "GOO": 7, "GOOBERT": 8, "BLUE PUP": 9, "RED MONSTER": 10, "BLUE MONSTER": 11, "APRIL": 12,
+    "SCISSORS": 13, "GHOST": 14, "WEB HERO": 15, "BUTTERFLY": 16, "KITTY": 17, "FROG": 18,
+    "ROBOT": 19, "RAINBOW": 20, "PRINCESS DUCKY": 21, "RED PUP": 22, "YELLOW BIRD": 23, "SLIMY": 24,
+    "BUNNY": 25, "PANDA": 26, "PENGUIN": 27, "OWL": 28, "BEE": 29, "LADYBUG": 30,
+    "DINO": 31, "WHALE": 32, "OCTOPUS": 33, "FISH": 34, "TURTLE": 35, "ICE CREAM": 36,
+    "CUPCAKE": 37, "ROCKET": 38, "STRAWBERRY": 39, "STAR": 40, "T-REX": 41, "SKELETON": 42,
+    "RANCHER": 43, "RODEO": 44, "VACUUM": 45, "SPACE HERO": 46, "BEAT BOT": 47, "TOY DRUM": 48,
+    "BONGO": 49, "MONKEY": 50, "ELEPHANT": 51, "RACE CAR": 52, "JELLYFISH": 53, "BEAR": 54,
+    "SNOWMAN": 55, "CRAB": 56, "WOLF": 57, "CAMEL": 58, "SCIENTIST": 59, "FLYTRAP": 60,
+    "SUNFLOWER": 61, "SPIDER MOM": 62, "DRAGON DUCK": 63, "SPIDER GRANDMA": 64, "NIGHT LIGHT": 65, "GREEN QUEEN": 66,
+    "KING AXOLOTL": 67, "FAIRY MONSTER": 68, "MORNING GLORY": 69, "GROUCH": 70, "TIGER CUB": 71, "RACCOON": 72,
+    "GOLDENROD": 73, "PIANO PAL": 74, "FLUTE BIRD": 75, "SAX CAT": 76, "COW": 77, "PIG": 78,
+    "SHEEP": 79, "SHARK": 80, "SEAHORSE": 81, "STARFISH": 82, "SNAIL": 83, "CATERPILLAR": 84,
+    "FIREFLY": 85, "TRICERATOPS": 86, "STEGOSAURUS": 87, "PIZZA": 88, "DONUT": 89, "BANANA": 90,
+    "TRAIN": 91, "FIRE TRUCK": 92, "SCHOOL BUS": 93, "HELICOPTER": 94, "PEACOCK": 95, "WOBBLE": 96,
+    "QUEEN BUTTERFLY": 97, "BOOMBOX": 98, "POM-POM": 99, "STRETCH": 100, "HOT DOG": 101, "NOODLE": 102,
+    "GOLD DUCKY": 103,
+}
+
 
 # the treble clef of the staff (kid.c): 16 x 46, the G clef (U+1D11E) of the FreeSerif font (GNU FreeFont, GPL-3.0 or
 # later with the font exception), scaled down and thresholded, as plain rows here so the build needs no font
@@ -2871,6 +2895,14 @@ def main(out, png=None):
                  " half width << 12, 0 none): kid.c blinks the eyes and opens the mouth to sing */")
     lines.append("static const uint32_t KID_EYES[KID_NART][4] = {" + ", ".join("{" + ", ".join(str(e) for e in f[0]) + "}" for f in faces) + "};")
     lines.append("static const uint16_t KID_MOUTH[KID_NART] = {" + ", ".join(str(f[1]) for f in faces) + "};")
+    ids = [SAVE_ID[n] for n, _ in FRIENDS]                       # (every friend has one, each its own, 1..126)
+    if len(set(ids)) != len(ids) or not all(1 <= i <= 126 for i in ids) or set(SAVE_ID) != {n for n, _ in FRIENDS}:
+        raise SystemExit("gen_kid_art: SAVE_ID needs every friend, each with its own number from 1 to 126")
+    back = [255] * 127
+    for k, i in enumerate(ids):
+        back[i] = k
+    lines.append("static const uint8_t KID_WRITE_ID[KID_N] = {" + ", ".join(map(str, ids)) + "};   /* (WRITE: a friend's save ID) */")
+    lines.append("static const uint8_t KID_WRITE_FRIEND[127] = {" + ", ".join(map(str, back)) + "};   /* (.. and back: 255 none) */")
     icons = []                                                   # ALGORITHM's pictures: runs too, after the pictures
     for f in ICONS:
         im, cols, idx = f().im, [], []

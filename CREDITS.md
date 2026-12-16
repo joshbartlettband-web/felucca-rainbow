@@ -41,6 +41,8 @@ Thank you to the people who suggested these on r/MVaveFM1:
 | u/recore_87 | Pick a subset of FOLLOW's songs for their kid | **FAVORITES**: HOME held 1 s, then SEQ goes through every song and REC puts a heart on it; then SEQ alone goes through the hearted ones |
 | A fan in Norway | The songs Norwegian kids learn first on the piano, and a hot dog for Pølser her | **Rainbow mode in Norwegian**: 14 songs in FOLLOW; the **HOT DOG** friend |
 | zreese and their 9-year-old daughter (GitHub) | Their dog, drawn pixel for pixel | **NOODLE**: every note a giant dog's yawn |
+| kbrooks (GitHub) | Chords spelled with flats, and flats on the staff | **Flats**: C D# G is C Eb G, and the staff agrees with the band |
+| mentoc3000 (GitHub) | Friends and beats that keep their place in saved songs, and a full band kept whole in WRITE | **WRITE**'s save IDs |
 | rondlite (GitHub) | Better Dutch: names without double meanings, lines finished and grammatical | **Rainbow mode in Dutch**, revised |
 
 The characters are original drawings in the spirit of the suggestions, not copies. They are credited on the website and on the

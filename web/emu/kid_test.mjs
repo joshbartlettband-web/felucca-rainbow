@@ -106,6 +106,19 @@ check("PRESETS: another friend (the band shows its name)", band() !== name0);
   press(14);
   check("and starts again from the left when playing again", lines() && px(56, KID_Y(4)) === G_TEAL && px(77, KID_Y(4)) !== G_TEAL);
   render(6500);
+  // a black key alone sits on its own letter's line with a flat (Eb on the E line), in a chord where the chord spells it
+  // (C D# G: C, E flat, G); G# B D# keeps its sharps
+  const EB = col(255, 184, 30);                                               // KID_NOTE_COL: Eb
+  const fx = (ex.web_kid_adv() - 6) >> 1;                                      // (a kana build: the flat 1 px further right)
+  const chordKeys = (ks) => { ex.web_keys(ks.reduce((m, k) => m | 1 << k, 0)); render(120); ex.web_keys(0); render(250); };
+  press(10);                                                                   // D#4 / Eb4
+  shot("staff_flat");
+  check("a black key alone: Eb on the E line, a flat beside it", px(56, KID_Y(2)) === EB && px(45 + fx, KID_Y(2) - 5) === INK && px(47 + fx, KID_Y(2) - 3) !== INK);
+  chordKeys([7, 10, 14]);                                                      // C4 D#4 G4
+  check("C D# G: C, E flat, G (no sharp on the D line)", px(77, KID_Y(0)) === C_RED && px(77, KID_Y(2)) === EB && px(77, KID_Y(4)) === G_TEAL && px(66 + fx, KID_Y(2) - 5) === INK && px(65, KID_Y(1) + 1) !== INK);
+  chordKeys([3, 6, 10]);                                                       // G#3 B3 D#4
+  check("G# B D#: D sharp on the D line, a sharp beside it", px(98, KID_Y(1)) === EB && px(87, KID_Y(1) - 3) === INK && px(98, KID_Y(2)) !== EB);
+  render(6500);
 }
 
 // note values (by how long a key is held, against the beat): a tap a sixteenth (a stem, two flags), about a beat a
@@ -155,8 +168,8 @@ for (let f = 0; f < NF; f++) {
 }
 const lo = Math.min(...levels), hi = Math.max(...levels), pmin = Math.min(...peaks), pmax = Math.max(...peaks);
 check(`all ${NF} friends sound, alike to the ear (within ${(hi - lo).toFixed(1)} dB; peaks ${pmin.toFixed(3)} .. ${pmax.toFixed(3)})`, pmin > 0.04 && hi - lo < 7);
-// TALKING: ROBOT says each key's letter at the key's pitch (Plaits' speech, kid_talk.c): C says C, C# the C below it,
-// D says D. Only in English, with C D E (not DO RE MI), and only ROBOT
+// TALKING: ROBOT says each key's letter at the key's pitch (Plaits' speech, kid_talk.c): C says C,
+// D says D (a black key: its flat's letter, as the band spells it: C# is Db and says D). Only in English, with C D E (not DO RE MI), and only ROBOT
 {
   const ROBOT = 18, talk = () => ex.web_kid_talk();
   const lang = (talk() >> 8) & 1;
@@ -166,8 +179,8 @@ check(`all ${NF} friends sound, alike to the ear (within ${(hi - lo).toFixed(1)}
   if (lang)
     check(`TALKING: a translated build's ROBOT doesn't talk (${c.toString(16)})`, (c & 3) === 0);
   else {
-    check(`TALKING: ROBOT says C on C (${c.toString(16)}), C on C# (${cs.toString(16)}), D on D (${d.toString(16)}), B on B (${b.toString(16)}), and it ends (${after & 1})`,
-          (c & 3) === 3 && (c >> 4 & 15) === 0 && (cs & 3) === 3 && (cs >> 4 & 15) === 0 && (d & 3) === 3 && (d >> 4 & 15) === 1 &&
+    check(`TALKING: ROBOT says C on C (${c.toString(16)}), D on C#, Db (${cs.toString(16)}), D on D (${d.toString(16)}), B on B (${b.toString(16)}), and it ends (${after & 1})`,
+          (c & 3) === 3 && (c >> 4 & 15) === 0 && (cs & 3) === 3 && (cs >> 4 & 15) === 1 && (d & 3) === 3 && (d >> 4 & 15) === 1 &&
           (b & 3) === 3 && (b >> 4 & 15) === 6 && (after & 1) === 0);
     ex.web_buttons(1 << B.HOME); render(1300); ex.web_enc(EN.K2, 1); render(200); ex.web_buttons(0); render(2600);
     const dr = say(7);
@@ -631,6 +644,22 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
   ex.web_keys(0); render(1200);
   ex.web_keys((1 << 9) | (1 << 12) | (1 << 16)); render(300);     // D F A: D minor
   check("another chord, another name (D F A)", band() !== named && bandHas(D_OR));
+  ex.web_keys(0); render(1500);
+  // spelled from the root: C D# G is C Eb G, C MINOR; Eb G Bb is Eb MAJOR, not D# MAJOR; a black key alone is Db Eb F# Ab Bb
+  const txt = (f) => { let s = ""; for (let i = 0, c; (c = f(i)); i++) s += String.fromCharCode(c); return s; };
+  const spelled = (keys) => { ex.web_keys(keys.reduce((m, k) => m | (1 << k), 0)); render(300); const s = `${txt(ex.web_kid_txt)} / ${txt(ex.web_kid_txt2)}`; ex.web_keys(0); render(1500); return s; };
+  const cMin = spelled([7, 10, 14]), ebMaj = spelled([10, 14, 17]), gsMin = spelled([3, 6, 10]);
+  // (a translated build has its own words and note names, so there only the flats and sharps are checked)
+  const notes = (s) => s.split(" / ")[0].split(" ");
+  if (!ex.web_kid_translated()) {
+    check(`C D# G is spelled C Eb G (${cMin})`, cMin === "C Eb G / C MINOR");
+    check(`Eb G Bb is Eb MAJOR (${ebMaj}); G# B D# keeps its sharps (${gsMin})`, ebMaj === "Eb G Bb / Eb MAJOR" && gsMin === "G# B D# / G# MINOR");
+  } else {
+    check(`C D# G is spelled with a flat (${cMin})`, /^[^b#]+ [^ #]+b [^b#]+$/.test(cMin.split(" / ")[0]));
+    check(`Eb G Bb starts on a flat (${ebMaj}); G# B D# keeps its sharps (${gsMin})`, notes(ebMaj)[0].endsWith("b") && !ebMaj.includes("#") && notes(gsMin).filter((n) => n.endsWith("#")).length === 2);
+  }
+  ex.web_keys(1 << 10); render(200);
+  check(`a black key alone: Eb (${txt(ex.web_kid_txt)})`, ex.web_kid_translated() ? txt(ex.web_kid_txt).endsWith("b") : txt(ex.web_kid_txt) === "Eb");
   ex.web_keys(0); render(1500);
   while (ex.web_kid_friend() === 12) { ex.web_enc(EN.PRESETS, 1); render(400); }   // (not SCISSORS: its keys are drums)
   render(1500);

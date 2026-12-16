@@ -16,6 +16,15 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 12 · Ladybug · December 16, 2026
+
+- Flats: a chord is spelled the way musicians write it, so C D# G is C Eb G, a C minor chord, and the staff writes
+  flats too, so it agrees with the band. A black key on its own is a flat (Eb). Thanks to kbrooks on GitHub. Robot
+  goes along: a black key says its flat's letter (Eb says E).
+- Saved songs keep their friends and beats. Each friend and beat has a number of its own now, so a song you wrote
+  still has the same band after new friends join the list. Opening WRITE with a full band no longer swaps one of them
+  out for the friend you came in with. Thanks to mentoc3000 on GitHub.
+
 ## 11.1 · Kitty · December 16, 2026
 
 - Mouths in the right place: Skeleton's opens at its grin now, not over its nose, and the Frog's, the Penguin's, Beat
