@@ -525,6 +525,13 @@ EXPORT uint32_t web_kid_wbeat(void) { return kw.beat; }                         
 EXPORT void web_kid_win(void) { kid_win(0); }                                         /* (kid_test.mjs: a game won) */
 EXPORT uint32_t web_kid_hat(void) { return KID_HAT; }
 EXPORT uint32_t web_kid_txt(uint32_t i) { return kf.txt && i < str_len(kf.txt) ? (uint32_t)(uint8_t)kf.txt[i] : 0u; }   /* (kid_test.mjs: the band's word) */
+EXPORT uint32_t web_kid_txt2(uint32_t i) { return kf.band == KB_CHORD && kf.bt2.sc && i < str_len(kf.l2) ? (uint32_t)(uint8_t)kf.l2[i] : 0u; }   /* (kid_test.mjs: a chord's name) */
+#if KID_LANG
+EXPORT uint32_t web_kid_translated(void) { return 1u; }   /* (kid_test.mjs: a translated build, its words not English) */
+#else
+EXPORT uint32_t web_kid_translated(void) { return 0u; }
+#endif
+EXPORT uint32_t web_kid_adv(void) { return KID_ADV; }   /* (kid_test.mjs: a letter's step, 8 for kana: its 5 px letters 1 px further right) */
 EXPORT uint32_t web_kid_song_key(uint32_t song, uint32_t i) { return kid_song_key(song, i); }   /* (kid_test.mjs: FOLLOW's songs, in any language) */
 EXPORT uint32_t web_kid_nsongs(void) { return KID_NSONGS; }
 EXPORT uint32_t web_kid_song_flag(uint32_t song) { return KID_SONGS[song % KID_NSONGS].flag; }   /* (.. and the other versions') */
