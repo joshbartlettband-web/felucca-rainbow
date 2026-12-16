@@ -305,8 +305,14 @@ And the little moves everyone else has (`kid_moves`, `kid_face_px`), with no pic
 - **Blinks.** Every few seconds a friend closes its eyes for a moment (and now and then blinks twice). The build records where
   each picture's eyes were drawn (`eye()` and `dot_eye()` in `gen_kid_art.py`, `KID_EYES`) and the colour round each one,
   and the toy draws an eyelid in that colour with a dark line across. 75 pictures blink.
-- **Singing.** While a friend's sound plays, its smile opens (wider as each note starts), with a pink tongue: `smile()`'s
-  place, `KID_MOUTH`. 52 pictures sing. A drum friend's mouth stays shut (its keys are drums).
+- **Singing** (Josh's idea: every friend shows it sings). While a friend's sound plays, its mouth opens (wider as each
+  note starts), with a pink tongue: `smile()`'s place, or for a face drawn without one (a beak, a muzzle), its place in
+  `SING` in `gen_kid_art.py`; `KID_MOUTH`. 83 friends sing this way. The ones drawn with mouths open (Goo, Goobert,
+  Red and Blue Monster, Ghost, Slimy, Dino, T-Rex, Wolf, Wobble) were redrawn with closed smiles, so they open only to
+  sing, and the Rocket got a little pilot in its window, with pink cheeks. A friend with no mouth to open (the vehicles,
+  the scissors, a mask, Boombox) and the drum friends send music notes up instead (`kid_notes_px`): an eighth note in a
+  rainbow colour as each note starts and every 0.4 s while it holds, rising and swaying from either side of its head for
+  1.2 s. `kid_test.mjs` checks all 102 show one or the other, and stop after.
 - **Wings and hovering.** The Butterfly, the Queen Butterfly and the Bat flap their wings; the Bee, the Firefly and the Ghost
   hover; the Jellyfish pulses; the Snail inches along.
 - **Glow.** The Firefly's light and the Night Light's egg glow brighter and back (`KID_GLOW`).

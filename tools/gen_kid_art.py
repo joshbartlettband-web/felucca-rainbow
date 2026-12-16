@@ -234,8 +234,7 @@ def goo(main, dark, light):
         p.ell(16, 14, 4, 3, light)                               # shine
         p.ell(13, 16, 1, 1, "white")
         p.eye(18, 24, 4); p.eye(30, 24, 4)
-        p.pie(24, 30, 6, 0, 180, "black")                       # a big grin
-        p.ell(24, 34, 3, 1, "hpink")
+        p.smile(24, 31, 4)                                       # a grin (it opens to sing: kid.c)
         p.cheek(11, 30); p.cheek(37, 30)
         return p.done()
     return f
@@ -269,8 +268,7 @@ def monster(main, dark, nose, cookie=False):
         if nose:
             p.ell(24, 24, 5, 4, nose)
             p.px(22, 22, "white")
-        p.pie(24, 29, 11, 0, 180, "black")                       # a big happy mouth
-        p.ell(24, 37, 6, 2, "red")
+        p.smile(24, 32, 7)                                       # a big happy smile (it opens to sing)
         if cookie:
             p.ball(38, 37, 7, 7, "tan", "dtan")
             for x, y in ((35, 35), (39, 38), (36, 40), (41, 34)):
@@ -320,7 +318,7 @@ def ghost():
     p.ell(42, 28, 3, 3, "white")
     p.ell(17, 18, 3, 5, "black"); p.ell(31, 18, 3, 5, "black")
     p.rect(16, 15, 17, 16, "white"); p.rect(30, 15, 31, 16, "white")
-    p.ell(24, 30, 4, 4, "black"); p.ell(24, 31, 2, 2, "red")    # an "Ooo!" mouth
+    p.smile(24, 30, 3)                                           # a little smile (it opens to "Ooo!" as it sings)
     p.cheek(11, 25); p.cheek(37, 25)
     return p.done()
 
@@ -457,8 +455,7 @@ def slimy():                                                     # a green slime
     p.poly([(8, 24), (40, 24), (36, 44), (24, 38), (12, 44)], "lime")   # a wispy tail
     p.ell(6, 30, 4, 3, "lime"); p.ell(42, 30, 4, 3, "lime")      # little arms
     p.eye(17, 18, 4); p.eye(31, 18, 4)
-    p.pie(24, 26, 9, 0, 180, "black")                            # a goofy grin, tongue out
-    p.ell(27, 33, 3, 3, "hpink")
+    p.smile(24, 28, 5)                                           # a goofy grin (it opens to sing)
     p.ell(13, 10, 3, 2, "lgreen")
     return p.done()
 
@@ -553,8 +550,7 @@ def dino():
     p.ball(18, 18, 14, 11, "green", "dgreen")                    # big head
     p.ell(24, 36, 8, 7, "lime")                                  # tummy
     p.eye(19, 15, 4)
-    p.pie(14, 22, 8, 0, 180, "black")                            # a toothy grin
-    p.poly([(9, 22), (11, 25), (13, 22)], "white"); p.poly([(15, 22), (17, 25), (19, 22)], "white")
+    p.smile(13, 23, 5)                                           # a grin (it opens to sing)
     p.ell(14, 45, 4, 2, "dgreen"); p.ell(30, 45, 4, 2, "dgreen")
     return p.done()
 
@@ -648,7 +644,10 @@ def rocket():
     p.ball(24, 27, 10, 17, "white", "dwhite")
     p.rect(14, 12, 34, 40, "white"); p.rect(32, 12, 34, 40, "dwhite")
     p.ell(24, 22, 6, 6, "dblue"); p.ell(24, 22, 4, 4, "lblue")   # a round window
-    p.px(22, 20, "white")
+    p.ell(24, 22, 4, 4, "tan")                                   # .. and a little pilot looking out of it, singing
+    p.rect(22, 20, 22, 21, "black"); p.rect(26, 20, 26, 21, "black")
+    p.smile(24, 23, 2)
+    p.cheek(21, 23); p.cheek(27, 23)
     p.poly([(18, 41), (30, 41), (24, 45)], "orange")             # flame
     p.poly([(21, 41), (27, 41), (24, 44)], "yellow")
     return p.done()
@@ -694,13 +693,9 @@ def trex():                                                      # a T-Rex, side
     for x in (24, 30, 36):                                       # stripes on the back
         p.poly([(x - 2, 20), (x + 2, 20), (x, 25)], "dorange")
     p.ball(16, 15, 14, 11, "orange", "dorange")                  # big head
-    p.pie(10, 20, 8, 0, 180, "dred")                             # a wide-open roar
-    p.rect(2, 20, 17, 20, "dred")
-    for x in (4, 8, 12, 16):                                     # teeth, top and bottom
-        p.poly([(x - 1, 20), (x + 1, 20), (x, 23)], "white")
-    for x in (6, 10, 14):
-        p.poly([(x - 1, 27), (x + 1, 27), (x, 24)], "white")
-    p.ell(10, 25, 3, 1, "hpink")                                  # tongue
+    p.smile(9, 20, 6)                                            # a toothy smile, shut (it roars open to sing)
+    for x in (5, 9, 13):
+        p.poly([(x - 1, 22), (x + 1, 22), (x, 24)], "white")
     p.eye(19, 11, 4)
     p.rect(14, 5, 24, 6, "dorange")                              # a cross brow (it is pretend-scary)
     p.ell(6, 10, 1, 1, "dorange")                                # nostril
@@ -1073,8 +1068,7 @@ def wolf():                                                      # a howl: a wol
     p.ball(24, 26, 17, 15, "grey", "dgrey")                      # head
     p.poly([(7, 30), (24, 44), (41, 30), (24, 34)], "dwhite")    # a ruff
     p.ell(24, 33, 9, 7, "cream")                                 # muzzle
-    p.pie(24, 34, 5, 0, 180, "black")                            # howling: an open "ooo"
-    p.ell(24, 36, 2, 1, "hpink")
+    p.smile(24, 35, 3)                                           # a smile (it opens to howl as it sings)
     p.ell(24, 28, 3, 2, "black")                                 # nose
     p.line([(13, 20), (19, 22)], "dgrey", 1); p.line([(35, 20), (29, 22)], "dgrey", 1)
     p.eye(17, 23, 3); p.eye(31, 23, 3)
@@ -2095,7 +2089,7 @@ def wobble():                                                    # a purple jell
         p.ell(x, 43, 5, 3, "purple")
     p.ell(15, 21, 5, 3, "lpurple"); p.ell(13, 20, 1, 1, "white")   # shine
     p.eye(18, 28, 4); p.eye(30, 28, 4)
-    p.pie(24, 34, 5, 0, 180, "black"); p.ell(24, 37, 2, 1, "hpink")
+    p.smile(24, 35, 3)                                           # (it opens to sing)
     p.cheek(11, 34); p.cheek(37, 34)
     return p.done()
 
@@ -2560,6 +2554,7 @@ HEAD_HINT = {"BUNNY": (0, 47, 16), "VACUUM": (0, 47, 18), "SPIDER": (14, 40, 14)
              "SHARK": (2, 18, 10), "UNICORN": (12, 24, 9)}
 # .. and where no rule finds it, by hand: (centre x, the row the hat's bottom sits on, hat width)
 HAT_AT = {"BEE": (12, 19, 16),           # its face, not its wings
+          "CRAB": (23, 10, 24),          # on top of its eyes, across both stalks (not down over them)
           "PEACOCK": (23, 14, 13),       # its head, not the top of its fan (the crest goes under the hat)
           "SNAIL": (9, 9, 18),           # across both eyes (they are its head)
           "STEGOSAURUS": (7, 26, 15),    # the small head at the front, not the plates
@@ -2622,12 +2617,24 @@ def lang_names():
     return (lambda n: look(L.NAMES, n)), (lambda n: look(L.HATS, n)), gen_kid_lang.enc, gen_kid_lang.ADV
 
 
+# where a friend sings from, when its picture has no black smile() to find it by: (x, y, half width, big) in the
+# picture's own 48 x 48, the mouth's top row; big: it opens twice as far, over a mouth that is drawn open already.
+# A beak opens at its middle. Friends with no mouth to open (a car, a mask, one whose mouth is open wide already)
+# send music notes up instead (kid.c kid_notes)
+SING = {
+    "DUCKY": (7, 20, 4, 0), "PINK DUCKY": (7, 20, 4, 0), "COOL DUCKY": (7, 20, 4, 0), "PRINCESS DUCKY": (7, 20, 4, 0),
+    "GOLD DUCKY": (7, 20, 4, 0), "DRAGON DUCK": (8, 20, 4, 0), "UNICORN": (6, 33, 2, 0), "FROG": (24, 29, 5, 0), "YELLOW BIRD": (20, 25, 3, 0),
+    "PENGUIN": (21, 22, 3, 0), "OWL": (23, 26, 2, 0), "SKELETON": (18, 22, 4, 0),
+    "BEAT BOT": (22, 23, 3, 0), "MONKEY": (22, 27, 3, 1), "NIGHT LIGHT": (21, 25, 3, 0),
+    "GREEN QUEEN": (22, 21, 3, 0), "KING AXOLOTL": (24, 24, 4, 0), "GROUCH": (24, 26, 4, 0), "SAX CAT": (23, 23, 2, 0),
+    "SHEEP": (22, 32, 3, 1), "SHARK": (9, 32, 3, 0), "SEAHORSE": (7, 13, 2, 0), 
+}
+
+
 def face(name, im, pic, cols):
     """the eyes (4 at most) and the mouth kid.c animates, packed; each eye's lid the colour round it. Not the look-alikes'
-    (their faces stay as they are)"""
+    eyes (they stay as they are); their mouths sing too"""
     from collections import Counter
-    if name in STAND_INS:
-        return [0, 0, 0, 0], 0
     eyes = []
     for x, y, rx, ry in pic.eyes[:4]:
         ring = Counter()
@@ -2647,6 +2654,11 @@ def face(name, im, pic, cols):
     if pic.mouths:
         x, y, w = pic.mouths[-1]
         mouth = x | y << 6 | min(w, 7) << 12
+    elif name in SING:
+        x, y, w, big = SING[name]
+        mouth = x | y << 6 | min(w, 7) << 12 | big << 15
+    if name in STAND_INS:
+        eyes = []
     return (eyes + [0, 0, 0, 0])[:4], mouth
 
 

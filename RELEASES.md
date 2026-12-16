@@ -16,6 +16,16 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 10 · Jellyfish · December 16, 2026
+
+- Every friend sings with its face now. Their mouths open while their sound plays, ducks through their beaks. The friends
+  that had their mouths drawn wide open, like the Monsters, the Ghost and the T-Rex, now smile and open up to sing.
+- A friend with no mouth, like the train, the helicopter or the scissors, sends little rainbow music notes floating up
+  instead.
+- The Rocket has a little pilot looking out of its window, pink cheeks and all.
+- The Rocket's sound plays every note now. Above F it used to stay on F.
+- Crab wears its hat on top of its eyes, not over them.
+
 ## 9 · Ice Cream · December 9, 2026
 
 - Two new games on ALGORITHM, from Rainbow Wave. ECHO BEAT: the friend plays a rhythm and writes it on the staff as it

@@ -113,7 +113,10 @@ static const int16_t TW_LADYBUG[] = {P_E2, 56, P_E5, 72, -1};    /* (PHYS BELL T
 static const int16_t TW_RANCHER[] = {P_E2, 58, -1};               /* (PHYS PLUCK: BRIT) */
 static const int16_t TW_ICECREAM[] = {P_E5, 74, -1};             /* (TRIO RING BELL: CUT) */
 static const int16_t TW_PRINCESS[] = {P_E6, 50, -1};             /* (TRIO CHIP CHOIR: less RES, its peak) */
-static const int16_t TW_ROCKET[] = {P_E2, 88, -1};               /* (NOISE ARCADE: FREQ, its hiss) */
+static const int16_t TW_ROCKET[] = {P_E0, 3, P_E5, 0, P_E7, 0, P_E2, 88, -1};   /* (NOISE ARCADE: FREQ, its hiss. MODE
+                                  * META, LEN 127, CLK 0: the same 127-step buzz, one period a key period. ARCADE's own
+                                  * LFSR clocks 7 octaves over the key and stops at the sample rate, so every key above
+                                  * F4 sounded F4) */
 static const int16_t TW_GOOBERT[] = {P_E0, 1, P_E1, 6, P_E2, 50, P_E4, 26, P_E5, 96, P_E6, 0, P_ED_FLT, 48, P_ATK, 2,
                                      P_DEC, 62, P_SUS, 56, P_REL, 45, P_LD_FLT, 10, -1};   /* (a rubbery bloop: a
                                      * ringing filter that pops open and settles, with a little jelly wobble) */
@@ -542,6 +545,10 @@ static struct {
     uint8_t vol_open, vol_hold;         /* the VOLUME is open (HOME held 1 s); HOME is down, since vol_ms */
     uint32_t vol_ms;
     uint8_t zz_was;                     /* SLEEPY's Z was drawn last frame, at zx0, zy0 */
+    uint8_t sang, nt_i, nt_was;         /* the NOTES: the friend was singing, the next slot, drawn last frame (nx0 ..) */
+    uint32_t nt_ms, nt_t[4];            /* .. the last one sent up, and when each slot's went up (0: none) */
+    int8_t nt_side[4];                  /* .. which side of the head it rises on */
+    int16_t nx0, ny0, nx1, ny1;
     int16_t zx0, zy0;
     uint8_t bass_ready;
     int8_t key;                         /* the key whose letter shows, -1 none */
@@ -2907,6 +2914,9 @@ static struct {
     int8_t xlift;                       /* .. hovering, px up (the Ghost, the Bee, the Firefly) */
     uint8_t blink;                      /* everyone's eyes are closed this moment (KID_EYES) */
     uint8_t mouth;                      /* .. the mouth is open this far, the friend singing (KID_MOUTH), 0 shut */
+    uint8_t nt_n;                       /* .. or music notes rising from a friend with no mouth (kid_notes_px) */
+    int16_t nt_x[4], nt_y[4];
+    uint8_t nt_c[4];                    /* .. each one's colour, of KID_RAINBOW */
     uint8_t glow;                       /* .. KID_GLOW's colours this much brighter (the Firefly, the Night Light) */
     /* the band */
     uint8_t band;
@@ -3002,10 +3012,23 @@ static void kid_moves(uint32_t now, int32_t *s, int32_t *h)
     kf.xlift = 0;
     kf.blink = (uint8_t)(ph < 130u || (art % 3u == 0u && ph - 260u < 110u));
     kf.mouth = 0;
-    if (KID_MOUTH[art] && !drum_track(&trk[0]))
+    {
+        int drum = drum_track(&trk[0]), singing = 0, notes = !KID_MOUTH[art] || drum;   /* (a drum friend's keys are
+                                                                  * drums: notes, as each one is struck) */
         for (i = 0; i < NVOICE; i++)
-            if (trk[0].v[i].gate)
-                kf.mouth = (uint8_t)(now - kid.hop_ms < 140u ? 4 : 3);   /* (wider as each note starts) */
+            singing |= trk[0].v[i].gate != 0;
+        if (drum)                                                 /* (a drum's gate is gone at once: its hit) */
+            singing = now - kid.hop_ms < 200u;
+        if (singing && !notes)
+            kf.mouth = (uint8_t)(now - kid.hop_ms < 140u ? 4 : 3);   /* (wider as each note starts) */
+        if (singing && notes && (!kid.sang || now - kid.nt_ms >= 420u)) {   /* the NOTES: one up as a note starts, */
+            uint32_t k = kid.nt_i++ % 4u;                                   /* another each 0.4 s while it holds */
+            kid.nt_t[k] = now ? now : 1u;                      /* (0: none) */
+            kid.nt_side[k] = (int8_t)(kid.nt_i & 1u ? 1 : -1);
+            kid.nt_ms = now;
+        }
+        kid.sang = (uint8_t)singing;
+    }
     kf.glow = KID_GLOW[art] ? (uint8_t)((KID_SIN[(now / 50u) & 31u] + 127) * 150 / 254) : 0u;
     if (art == KID_PIC_WOBBLE && kid.key >= 0 && d < 900u)
         kf.xwig = (int8_t)(8u * (900u - d) / 900u);
@@ -3129,6 +3152,23 @@ static void kid_frame_setup(uint32_t now)
         kf.zz.sc = 4;
         kf.zz.x = (int16_t)clamp(kf.in[0].x + kf.in[0].w - 8, 4, 210);
         kf.zz.y = (int16_t)clamp(kf.in[0].y - 6 - (int32_t)((now / 30u) % 40u), 2, 150);
+    }
+    kf.nt_n = 0;                                                  /* the NOTES: each rises from the head for 1.2 s, */
+    for (k = 0; k < 4u; k++) {                                    /* swaying, in the rainbow's colours */
+        uint32_t age = now - kid.nt_t[k];
+        int32_t x, y;
+        if (!kid.nt_t[k] || age >= 1200u) {
+            kid.nt_t[k] = 0;
+            continue;
+        }
+        x = kf.in[0].x + kf.in[0].w / 2 + kid.nt_side[k] * (kf.in[0].w / 4 + 6) - 8 +
+            KID_SIN[((age / 40u) + k * 8u) & 31u] * 5 / 127;
+        y = kf.in[0].y + 6 - (int32_t)(age * 56u / 1200u);
+        if (y < 2)
+            continue;
+        kf.nt_x[kf.nt_n] = (int16_t)clamp(x, 2, 222);
+        kf.nt_y[kf.nt_n] = (int16_t)y;
+        kf.nt_c[kf.nt_n++] = (uint8_t)((kid.nt_t[k] / 7u + k) % 7u);
     }
 }
 
@@ -4219,7 +4259,8 @@ static int32_t kid_face_px(const kid_inst_t *in, int32_t rx, int32_t ry)
                 return ry == ey + 1 && dx > 2 - ax && dx < ax - 2 ? KID_INK : in->pal[(e >> 18) & 15u];
         }
     if (kf.mouth && (m = KID_MOUTH[a]) != 0u) {
-        int32_t mx = (int32_t)(m & 63u), my = (int32_t)((m >> 6) & 63u), o = kf.mouth;
+        int32_t mx = (int32_t)(m & 63u), my = (int32_t)((m >> 6) & 63u), o = kf.mouth * ((m >> 15) ? 2 : 1);   /* (big:
+                                                                  * twice as far, over a mouth drawn open) */
         int32_t ax = 2 * (int32_t)((m >> 12) & 7u) - 1, ay = o + 1, dx = 2 * (rx - mx), dy = 2 * ry - (2 * my + o);
         if (dx * dx * ay * ay + dy * dy * ax * ax <= ax * ax * ay * ay)
             return o >= 3 && (ry - my) * 3 >= o * 2 ? RGB(236, 84, 130) : RGB(60, 18, 36);
@@ -4339,9 +4380,36 @@ static uint16_t kid_hello_px(int32_t x, int32_t y)
     return kf.sky[y];
 }
 
+/* a music note rising from a friend with no mouth to sing with (the NOTES): an eighth note, 8 x 9 at twice the size,
+ * in its colour, outlined in ink. -1: none here */
+static int32_t kid_notes_px(int32_t x, int32_t y)
+{
+    static const char *const NOTE[9] = {"...##...", "...###..", "...#.##.", "...#..#.", "...#....", ".###....",
+                                        "####....", "####....", ".##....."};
+    uint32_t i;
+    for (i = 0; i < kf.nt_n; i++) {
+        int32_t gx = x - kf.nt_x[i] + 2, gy = y - kf.nt_y[i] + 2, cx, cy, ox, oy;
+        if (gx < 0 || gy < 0 || gx >= 20 || gy >= 22)
+            continue;
+        cx = gx / 2 - 1;
+        cy = gy / 2 - 1;
+        if (cx >= 0 && cy >= 0 && cx < 8 && cy < 9 && NOTE[cy][cx] == '#')
+            return KID_RAINBOW[kf.nt_c[i] % 7u];
+        for (oy = -1; oy <= 1; oy++)                              /* (its outline: next to the note) */
+            for (ox = -1; ox <= 1; ox++) {
+                int32_t ux = cx + ox, uy = cy + oy;
+                if (ux >= 0 && uy >= 0 && ux < 8 && uy < 9 && NOTE[uy][ux] == '#')
+                    return KID_INK;
+            }
+    }
+    return -1;
+}
+
 static uint16_t kid_pic_px(int32_t x, int32_t y)
 {
     int32_t c;
+    if (kf.nt_n && (c = kid_notes_px(x, y)) >= 0)
+        return (uint16_t)c;
     if (kf.party && (c = kid_confetti(x, y, 9u, 77u)) >= 0)
         return (uint16_t)c;
     if (kf.zz_on && (c = kid_text_at(&kf.zz, x, y, 2)) != 0)
@@ -4869,6 +4937,32 @@ static void kid_draw(void)
         y0 = y0 < kid.zy0 ? y0 : kid.zy0;
         x1 = x1 > kid.zx0 + 30 ? x1 : kid.zx0 + 30;
     }
+    if (kf.nt_n || kid.nt_was) {                                   /* the NOTES: where they are, and were */
+        int32_t a0 = 240, b0 = 240, a1 = 0, b1 = 0;
+        for (i = 0; i < kf.nt_n; i++) {
+            a0 = kf.nt_x[i] - 2 < a0 ? kf.nt_x[i] - 2 : a0;
+            b0 = kf.nt_y[i] - 2 < b0 ? kf.nt_y[i] - 2 : b0;
+            a1 = kf.nt_x[i] + 20 > a1 ? kf.nt_x[i] + 20 : a1;
+            b1 = kf.nt_y[i] + 22 > b1 ? kf.nt_y[i] + 22 : b1;
+            sig = sig * 31u + (uint32_t)kf.nt_x[i] * 7u + (uint32_t)kf.nt_y[i] * 263u + kf.nt_c[i];
+        }
+        if (kid.nt_was) {
+            a0 = kid.nx0 < a0 ? kid.nx0 : a0;
+            b0 = kid.ny0 < b0 ? kid.ny0 : b0;
+            a1 = kid.nx1 > a1 ? kid.nx1 : a1;
+            b1 = kid.ny1 > b1 ? kid.ny1 : b1;
+        }
+        x0 = a0 < x0 ? a0 : x0;
+        y0 = b0 < y0 ? b0 : y0;
+        x1 = a1 > x1 ? a1 : x1;
+        y1 = b1 > y1 ? b1 : y1;
+        kid.nx0 = (int16_t)a0;
+        kid.ny0 = (int16_t)b0;
+        kid.nx1 = (int16_t)a1;
+        kid.ny1 = (int16_t)b1;
+        sig += kf.nt_n * 1009u;
+    }
+    kid.nt_was = kf.nt_n != 0;
     kid.zz_was = kf.zz_on;
     kid.zx0 = (int16_t)(kf.zz.x - 4);
     kid.zy0 = (int16_t)(kf.zz.y - 4);
