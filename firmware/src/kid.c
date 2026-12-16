@@ -143,6 +143,17 @@ static const int16_t TW_DONUT[] = {P_E3, 3, P_E6, 70, P_E4, -10, -1};           
 static const int16_t TW_BANANA[] = {P_E4, 40, P_E2, 10, P_E3, -2, -1};           /* (FM6 PLUCK: a slow, boingy one) */
 static const int16_t TW_FIRETRUCK[] = {P_E0, 1, P_E4, 100, P_E5, 20, -1};        /* (ANALOG SAW LEAD as a square, wide vibrato and a glide: a siren) */
 static const int16_t TW_PEACOCK[] = {P_REV, 96, P_DLY, 62, P_REL, 88, -1};      /* (PHYS HARP in a great hall: grandeur) */
+/* NOODLE (zreese's 9-year-old daughter drew their dog; zreese, PR 3): a giant dog's yawn, every note: a low, breathy
+ * groan that opens and slides slowly up into a whine. VOICE's VOX
+ * LEAD from a closed OO to a wide-open AH (VOWL, VOWL2 over a slow TALK), its formants down (SHIFT: a big dog's mouth), soft
+ * BUZZ and a lot of breath; the envelope pulls the pitch down (ENV PIT and slot 1: about two octaves at its peak) and lets
+ * it go as it decays to SUS over about a second, while slot 2 (EXPR: full when no CC11 comes, a constant) lifts it back, so each
+ * note starts about an octave low and lands on its key (in tune for GUESS and the staff). Slot 3: a little drive on the
+ * groan, most at the start; slot 4: the breath (BRTH) rises as the envelope falls, into the whine */
+static const int16_t TW_NOODLE[] = {P_E0, 120, P_E1, 4, P_E2, 96, P_E3, -6, P_E4, 70, P_E5, 90, P_E6, 56,
+                                    P_ATK, 10, P_DEC, 94, P_SUS, 63, P_REL, 60, P_ED_PIT, -64,
+                                    P_M1SRC, MS_ENV, P_M1DST, MD_PITCH, P_M1AMT, -64, P_M2SRC, MS_EXPR, P_M2DST, MD_PITCH, P_M2AMT, 63,
+                                    P_M3SRC, MS_ENV, P_M3DST, MD_DIST, P_M3AMT, 16, P_M4SRC, MS_ENV, P_M4DST, MD_E1 + 5, P_M4AMT, -30, -1};
 static const kid_sound_t KID_SOUND[KID_N] = {
     {12, "TINE EP", 97, KS_BUBBLES, KB_DANCE},       /* DUCKY: FM6 */
     {7, "SOFT FLUTE", 104, KS_HEARTS, KB_DISCO},      /* PINK DUCKY: WHEEL */
@@ -255,6 +266,7 @@ static const kid_sound_t KID_SOUND[KID_N] = {
     {12, "PLUCK", 114, KS_HEARTS, KB_DANCE, 0, 20},                  /* POM-POM: a boingy pluck, each note sliding in */
     {3, "WAVE LEAD", 107, KS_RAINBOW, KB_FUNK, 1, 30, 0, 0, TW_SWOOP},   /* STRETCH: a lead that slides from note to note */
     {5, "VOX LEAD", 89, KS_CONFETTI, KB_POLKA},       /* HOT DOG (a request from Norway): a kazoo-ish voice, and a polka */
+    {5, "VOX LEAD", 95, KS_CLOUDS, KB_SHUFFLE, 0, 0, 30, 0, TW_NOODLE},   /* NOODLE: a giant dog yawning */
     {7, "ROCK DRIVE", 93, KS_AURORA, KB_ROCK},     /* GOLD DUCKY (the secret friend): a rock star's organ */
 };
 
@@ -1123,6 +1135,7 @@ static void kid_leave(void)
         kw_leave();
     kid_mode_set(KM_ONE);                         /* (the keys back to their own notes: STRUM off) */
     kid.on = 0;
+    kt.talk = 0;
     kid_key_apply();                              /* (the full Felucca plays in its own key) */
     kid_fx_set(0);
     perf_k[0] = perf_k[1] = perf_k[2] = perf_k[3] = 0;
@@ -5046,6 +5059,11 @@ static int kid_frame(void)
     settings_poll();                              /* the VOLUME saved (only while the transport is stopped) */
     if (!kid.on)                                  /* (left just now) */
         return 0;
+#if !KID_LANG
+    /* ROBOT says each key's letter (kid_talk.c), in English, with the letters C D E (not DO RE MI), when the keys play
+     * one note each: not in the games (it would give the answer away), the chords or WRITE */
+    kt.talk = (uint8_t)(kid.fr == KID_PIC_ROBOT && kid.mode == KM_ONE && !kid.chord && !kw.on && !KID_DOREMI);
+#endif
     kid_leds();
     kid_draw();
     return 1;

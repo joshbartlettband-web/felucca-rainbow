@@ -1,7 +1,7 @@
 # Rainbow mode for the FM-1
 
 A music toy for little hands: this fork of [Felucca](https://github.com/hugelton/Felucca) starts the M-VAVE FM-1 as a toy for
-young children. 101 friends, each with its own picture, sound, sky and favorite beat; a color for every note; 21 beats with a
+young children. 102 friends, each with its own picture, sound, sky and favorite beat; a color for every note; 21 beats with a
 bass line that always fits; and a knob for big and small, day and night, echo and wiggle.
 
 - **The website** (the link under *About* on this page) has a demo video and two buttons: **Try it in your browser**, no FM-1
@@ -275,6 +275,7 @@ moved there. Pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
   the browser emulator's labels: [DotGothic16](https://github.com/fontworks-fonts/DotGothic16) by The DotGothic16 Project Authors, [SIL OFL 1.1](LICENSES/OFL-DotGothic16.txt)
 - Samples: [Versilian Studios](https://versilian-studios.com/) [VSCO-2 Community Edition](https://github.com/sgossner/VSCO-2-CE) and [VCSL](https://github.com/sgossner/VCSL), CC0 1.0: the SAMPLE sets, also SLICE's PIANO ([attribution](assets/samples-cc0/ATTRIBUTION.txt))
 - VOICE engine: after [klattsch](https://github.com/tgies/klattsch) by Tony Gies (MIT); formant data from Klatt (1980) and Hillenbrand et al. (1995)
+- Rainbow mode's talking Robot: the LPC speech synthesizer of Emilie Gillet's [Mutable Instruments Plaits](https://github.com/pichenettes/eurorack), ported to fixed-point C by way of Aaron Grando's [JamesOS Plaits port](https://github.com/aarongrando/jamesos-plaits) ([MIT](LICENSES/MIT-Plaits.txt))
 - PHYS engine: models ported from [DaisySP](https://github.com/electro-smith/DaisySP) by Electrosmith and Emilie Gillet ([MIT](LICENSES/MIT-DaisySP.txt)) and from Emilie Gillet's [eurorack](https://github.com/pichenettes/eurorack) code ([MIT](LICENSES/MIT-Rings.txt))
 - FM6 engine: msfa from [Dexed](https://github.com/asb2m10/dexed) by Google Inc. and Pascal Gauthier ([Apache-2.0](LICENSES/Apache-2.0-msfa.txt))
 - Browser emulator: after [X0X](https://github.com/charlesvestal/fm1-x0x) by [charlesvestal](https://github.com/charlesvestal) (GPL-3.0), a Felucca fork whose browser build showed the way

@@ -40,6 +40,8 @@ Thank you to the people who suggested these on r/MVaveFM1:
 | u/comsK and u/Competitive_Tank_150 | All the songs in every language | **FOLLOW** in every version: its own songs first, then the other versions' (each tune once), each with a little flag for where it's from |
 | u/recore_87 | Pick a subset of FOLLOW's songs for their kid | **FAVORITES**: HOME held 1 s, then SEQ goes through every song and REC puts a heart on it; then SEQ alone goes through the hearted ones |
 | A fan in Norway | The songs Norwegian kids learn first on the piano, and a hot dog for Pølser her | **Rainbow mode in Norwegian**: 14 songs in FOLLOW; the **HOT DOG** friend |
+| zreese and their 9-year-old daughter (GitHub) | Their dog, drawn pixel for pixel | **NOODLE**: every note a giant dog's yawn |
+| rondlite (GitHub) | Better Dutch: names without double meanings, lines finished and grammatical | **Rainbow mode in Dutch**, revised |
 
 The characters are original drawings in the spirit of the suggestions, not copies. They are credited on the website and on the
 installer page too.
@@ -60,6 +62,12 @@ Wikipedia's articles on them (and German Wikipedia's for ちょうちょう, か
 The German, French, Spanish, Italian, Dutch, Swedish, Norwegian and Danish versions' FOLLOW songs are read note for note from
 the scores in Wikipedia's articles on them (named in each `tools/lang/LL.py`). The tunes are traditional or long out of
 copyright: the newest are Carl Nielsen's (died 1931) and Ole Jacobsen's (died 1921) Danish ones.
+
+## Robot's voice
+
+Robot's talking is a fixed-point C port of the LPC speech synthesizer in [Mutable Instruments Plaits](https://github.com/pichenettes/eurorack)
+by Emilie Gillet (MIT, `LICENSES/MIT-Plaits.txt`), with seven of the TI LPC-10 words Plaits carries. It came by way of
+Aaron Grando's port of Plaits to the FM-1 in [JamesOS](https://github.com/aarongrando/jamesos-plaits).
 
 ## Melodee
 
