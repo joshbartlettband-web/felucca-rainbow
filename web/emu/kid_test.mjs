@@ -195,6 +195,21 @@ check("MASTER all the way up stays at about half (no friend peaks over 0.3)", pm
   const b = grown(-1), bn = sounds(); grown(1);
   check(`..and one under C: "${b}", half an octave at most (${bn}, from ${c0})`, bn === c0 - 1);
 }
+// SINGING (Josh's idea): every friend shows it sings, its mouth opening, or, with no mouth to open (a rocket, a train, a
+// mask, a mouth open wide already), music notes rising from its head
+{
+  const none = [];
+  for (let f = 0; f < NF; f++) {
+    ex.web_kid_friend_set(f); render(1200);
+    ex.web_keys(1 << 12); let seen = 0;
+    for (let t = 0; t < 300; t += 20) { render(20); seen |= ex.web_kid_singing(); }
+    ex.web_keys(0); render(1300);
+    const still = ex.web_kid_singing();
+    if (!seen || still) none.push(f);
+  }
+  check(`SINGING: all ${NF} friends open their mouths or send notes up while they sing, and stop after (${none.join(" ") || "every one"})`, none.length === 0);
+  ex.web_kid_friend_set(0); render(2500);
+}
 // THE DANCE SQUAD's own moves: Wobble jiggles after a note, Pom-Pom hops much higher, Boombox thumps (wider) on a note,
 // Stretch is tall for a high key and short for a low one, the Queen Butterfly's sparkles glint by themselves
 {
