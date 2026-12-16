@@ -1475,25 +1475,38 @@ static uint32_t kw_bits_get(uint32_t *at, uint32_t n)
     return v;
 }
 
-/* the song into its bytes: a version (4 bits), the band (3 x 7: friend + 1), the tempo ((BPM - 60) / 5), the beat (0 none; 5 bits),
+/* WRITE's save IDs for the beats (the friends' are KID_WRITE_ID, gen_kid_art.py SAVE_ID): a beat keeps its number in
+ * saved songs if the beats are put in another order. A new beat takes the next unused number (31 at most), and a
+ * removed beat's is never used again. They start as SEQ's order was in release 12 (mentoc3000's idea, PR 43) */
+static const uint8_t KW_BEAT_ID[KB_COUNT] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21};
+
+static uint32_t kw_beat_of_id(uint32_t id)                       /* a saved beat ID: its KB_ + 1, 0 none */
+{
+    uint32_t b;
+    for (b = 0; id && b < KB_COUNT; b++)
+        if (KW_BEAT_ID[b] == id)
+            return b + 1u;
+    return 0;
+}
+
+/* the song into its bytes: a version (4 bits), the band (3 x 7: save IDs, 0 none), the tempo ((BPM - 60) / 5), the beat (its save ID, 0 none; 5 bits),
  * then each column as one number: ((track A * 3 + track B) * 28 + key A) * 28 + key B (keys + 1, 0 empty), 13 bits */
 static void kw_pack(void)
 {
     uint32_t at = 0, c, i;
     kw_bits_put(&at, 3, 4);                                      /* (version 3: the beat in 5 bits; 2 had 4, and a band friend in 7: 1 had 6) */
     for (i = 0; i < 3u; i++)
-        kw_bits_put(&at, kw.band[i] == 0xFFu ? 0u : kw.band[i] + 1u, 7);
+        kw_bits_put(&at, kw.band[i] == 0xFFu ? 0u : KID_WRITE_ID[kw.band[i]], 7);
     kw_bits_put(&at, (uint32_t)clamp((kw.bpm - 60) / 5, 0, 24), 5);
-    kw_bits_put(&at, kw.beat, 5);
+    kw_bits_put(&at, kw.beat ? KW_BEAT_ID[kw.beat - 1u] : 0u, 5);
     for (c = 0; c < KW_COLS; c++) {
         uint32_t a = kw.note[c][0], b = kw.note[c][1];
         kw_bits_put(&at, (((a >> 5) % 3u * 3u + (b >> 5) % 3u) * 28u + (a & 31u)) * 28u + (b & 31u), 13);
     }
 }
 
-_Static_assert(KID_N <= 126, "WRITE keeps a band friend in 7 bits (kw_pack): at most 126 friends");
 _Static_assert(4 + 3 * 7 + 5 + 5 + KW_COLS * 13 <= 58 * 8, "WRITE's song fits its 58 bytes");
-_Static_assert(KB_COUNT < 32, "WRITE keeps the beat in 5 bits (kw_pack)");
+_Static_assert(KB_COUNT == sizeof KW_BEAT_ID, "every beat has a save ID (KW_BEAT_ID)");
 
 static void kw_unpack(void)
 {
@@ -1508,11 +1521,12 @@ static void kw_unpack(void)
         return;
     for (i = 0; i < 3u; i++) {
         v = kw_bits_get(&at, ver >= 2u ? 7u : 6u);               /* (a song saved before 63 friends: 6 bits) */
-        kw.band[i] = v && v <= KID_N ? (uint8_t)(v - 1u) : 0xFFu;
+        kw.band[i] = v < 127u ? KID_WRITE_FRIEND[v] : 0xFFu;      /* (songs saved before release 12: the same numbers) */
     }
-    kw.bpm = (uint8_t)(60u + 5u * kw_bits_get(&at, 5));
+    v = kw_bits_get(&at, 5);
+    kw.bpm = (uint8_t)(60u + 5u * (v < 24u ? v : 24u));          /* (a damaged song: no faster than 180) */
     v = kw_bits_get(&at, ver >= 3u ? 5u : 4u);                   /* (a song saved before 16 beats: 4 bits) */
-    kw.beat = (uint8_t)(v <= KB_COUNT ? v : 0u);
+    kw.beat = (uint8_t)kw_beat_of_id(v);
     for (c = 0; c < KW_COLS; c++) {
         uint32_t x = kw_bits_get(&at, 13), kb = x % 28u, ka = x / 28u % 28u, s = x / 784u, sa = s / 3u, sb = s % 3u;
         if (s > 8u || ka > 27u)
@@ -1654,7 +1668,11 @@ static void kw_enter(void)
     song.octave = 0;                                              /* (written as it is heard) */
     for (s = 0; s < 3u; s++)
         kw_track_sound(s);
-    kw_stamp(kid.fr);
+    if (kw.band[0] != 0xFFu && kw.band[1] != 0xFFu && kw.band[2] != 0xFFu &&   /* a full band without this friend: */
+        kid.fr != kw.band[0] && kid.fr != kw.band[1] && kid.fr != kw.band[2])  /* write with one of the band, so no */
+        kw_stamp(kw.band[kw.stamp]);                                           /* friend is swapped out (mentoc3000) */
+    else
+        kw_stamp(kid.fr);
     kw.dirty = 0;
     if (kw.beat)
         kid.beat = (uint8_t)(kw.beat - 1u);

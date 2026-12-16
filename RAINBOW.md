@@ -140,6 +140,11 @@ friends, the way Mario Paint's composer did, and plays it back.
 | REC held 2 s | A new, empty song. |
 | SAVE | Back to playing. |
 
+A saved song names its band and beat by numbers that never change (`SAVE_ID` in `gen_kid_art.py`, `KW_BEAT_ID` in
+`kid.c`; mentoc3000's idea), so new friends and beats can join the lists without changing old songs. A new one takes
+the next unused number, and a removed one's number is never used again. Opening WRITE with a full band of three that
+doesn't include the friend you came in with writes with one of the band, so no friend is swapped out.
+
 The song is kept when the FM-1 is switched off: in 58 bytes of the settings that no engine uses (`favorites.factory[14]` and
 `[15][0..25]`), so it never touches your projects or the autosave. It is written about 4 seconds after the last change (while
 stopped) and when WRITE is left. A column is a beat (a quarter note); each friend plays on its own track (tracks 1 to 3, the
@@ -322,7 +327,7 @@ And the little moves everyone else has (`kid_moves`, `kid_face_px`), with no pic
   rainbow colour as each note starts and every 0.4 s while it holds, rising and swaying from either side of its head for
   1.2 s. `kid_test.mjs` checks all 103 show one or the other, and stop after.
 - **Robot talks** (in English). On a key, Robot says its letter at that note's pitch, the way a Speak & Spell did: C
-  says "C", D says "D", and a black key says the letter below it (C♯ says "C"). The words are seven old TI LPC-10
+  says "C", D says "D", and a black key says its flat's letter, as the band spells it (D♭ says "D"). The words are seven old TI LPC-10
   recordings from Mutable Instruments Plaits, by Emilie Gillet, played by a fixed-point C port of Plaits' speech
   synthesizer (`kid_talk.c`, `kid_talk_words.h` from `tools/gen_kid_talk.py`), by way of Aaron Grando's Plaits port for
   the FM-1 in JamesOS. The word takes the place of Robot's 8-bit sound and follows its envelope. Robot talks only when

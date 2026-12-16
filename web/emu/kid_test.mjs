@@ -168,8 +168,8 @@ for (let f = 0; f < NF; f++) {
 }
 const lo = Math.min(...levels), hi = Math.max(...levels), pmin = Math.min(...peaks), pmax = Math.max(...peaks);
 check(`all ${NF} friends sound, alike to the ear (within ${(hi - lo).toFixed(1)} dB; peaks ${pmin.toFixed(3)} .. ${pmax.toFixed(3)})`, pmin > 0.04 && hi - lo < 7);
-// TALKING: ROBOT says each key's letter at the key's pitch (Plaits' speech, kid_talk.c): C says C, C# the C below it,
-// D says D. Only in English, with C D E (not DO RE MI), and only ROBOT
+// TALKING: ROBOT says each key's letter at the key's pitch (Plaits' speech, kid_talk.c): C says C,
+// D says D (a black key: its flat's letter, as the band spells it: C# is Db and says D). Only in English, with C D E (not DO RE MI), and only ROBOT
 {
   const ROBOT = 18, talk = () => ex.web_kid_talk();
   const lang = (talk() >> 8) & 1;
@@ -179,8 +179,8 @@ check(`all ${NF} friends sound, alike to the ear (within ${(hi - lo).toFixed(1)}
   if (lang)
     check(`TALKING: a translated build's ROBOT doesn't talk (${c.toString(16)})`, (c & 3) === 0);
   else {
-    check(`TALKING: ROBOT says C on C (${c.toString(16)}), C on C# (${cs.toString(16)}), D on D (${d.toString(16)}), B on B (${b.toString(16)}), and it ends (${after & 1})`,
-          (c & 3) === 3 && (c >> 4 & 15) === 0 && (cs & 3) === 3 && (cs >> 4 & 15) === 0 && (d & 3) === 3 && (d >> 4 & 15) === 1 &&
+    check(`TALKING: ROBOT says C on C (${c.toString(16)}), D on C#, Db (${cs.toString(16)}), D on D (${d.toString(16)}), B on B (${b.toString(16)}), and it ends (${after & 1})`,
+          (c & 3) === 3 && (c >> 4 & 15) === 0 && (cs & 3) === 3 && (cs >> 4 & 15) === 1 && (d & 3) === 3 && (d >> 4 & 15) === 1 &&
           (b & 3) === 3 && (b >> 4 & 15) === 6 && (after & 1) === 0);
     ex.web_buttons(1 << B.HOME); render(1300); ex.web_enc(EN.K2, 1); render(200); ex.web_buttons(0); render(2600);
     const dr = say(7);

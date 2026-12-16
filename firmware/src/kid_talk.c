@@ -95,7 +95,7 @@ static int kt_frame(void)
 
 static void kt_start(const voice_t *v)
 {
-    static const uint8_t WHITE[12] = {0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6};   /* a black key says the letter below */
+    static const uint8_t WHITE[12] = {0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6};   /* a black key: its flat's letter (Db: D) */
     uint32_t w = WHITE[v->note % 12u];
     kt.v = v;
     kt.w = (uint8_t)w;
