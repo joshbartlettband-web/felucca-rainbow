@@ -1123,6 +1123,7 @@ static void kid_leave(void)
         kw_leave();
     kid_mode_set(KM_ONE);                         /* (the keys back to their own notes: STRUM off) */
     kid.on = 0;
+    kt.talk = 0;
     kid_key_apply();                              /* (the full Felucca plays in its own key) */
     kid_fx_set(0);
     perf_k[0] = perf_k[1] = perf_k[2] = perf_k[3] = 0;
@@ -5046,6 +5047,11 @@ static int kid_frame(void)
     settings_poll();                              /* the VOLUME saved (only while the transport is stopped) */
     if (!kid.on)                                  /* (left just now) */
         return 0;
+#if !KID_LANG
+    /* ROBOT says each key's letter (kid_talk.c), in English, with the letters C D E (not DO RE MI), when the keys play
+     * one note each: not in the games (it would give the answer away), the chords or WRITE */
+    kt.talk = (uint8_t)(kid.fr == KID_PIC_ROBOT && kid.mode == KM_ONE && !kid.chord && !kw.on && !KID_DOREMI);
+#endif
     kid_leds();
     kid_draw();
     return 1;

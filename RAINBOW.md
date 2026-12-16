@@ -313,6 +313,15 @@ And the little moves everyone else has (`kid_moves`, `kid_face_px`), with no pic
   the scissors, a mask, Boombox) and the drum friends send music notes up instead (`kid_notes_px`): an eighth note in a
   rainbow colour as each note starts and every 0.4 s while it holds, rising and swaying from either side of its head for
   1.2 s. `kid_test.mjs` checks all 102 show one or the other, and stop after.
+- **Robot talks** (in English). On a key, Robot says its letter at that note's pitch, the way a Speak & Spell did: C
+  says "C", D says "D", and a black key says the letter below it (C♯ says "C"). The words are seven old TI LPC-10
+  recordings from Mutable Instruments Plaits, by Emilie Gillet, played by a fixed-point C port of Plaits' speech
+  synthesizer (`kid_talk.c`, `kid_talk_words.h` from `tools/gen_kid_talk.py`), by way of Aaron Grando's Plaits port for
+  the FM-1 in JamesOS. The word takes the place of Robot's 8-bit sound and follows its envelope. Robot talks only when
+  the keys play one note each (not in 3 FRIENDS, the chords, WRITE or the games, where a letter would give the answer
+  away), and not with DO RE MI or in the other languages. The whole thing is 1 KB of words, under 3 KB of code and 100
+  bytes of memory. Compared with Plaits itself, a word's loudness over time matches at 0.99, its formants at 0.96 and
+  its pitch and length exactly.
 - **Wings and hovering.** The Butterfly, the Queen Butterfly and the Bat flap their wings; the Bee, the Firefly and the Ghost
   hover; the Jellyfish pulses; the Snail inches along.
 - **Glow.** The Firefly's light and the Night Light's egg glow brighter and back (`KID_GLOW`).
@@ -452,6 +461,8 @@ still not smooth: draw the still parts (sky, rainbow, grass) once and redraw onl
 
 ## Not checked yet on a real FM-1
 
+- Robot's talking (`kid_talk.c`) is checked against Plaits and in the browser. On the device, listen for clicks at the
+  start of each word and check that it's as loud as its friends on the speaker.
 - Drawing speed. The screen has no frame buffer, so moving pictures are drawn in strips. Animated skies
   (stars, hearts, bubbles, confetti, and the sea, rain, fireworks and northern lights, which do more work for each pixel)
   redraw the whole picture area, about 60 ms a frame over the screen's

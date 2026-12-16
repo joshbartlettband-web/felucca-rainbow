@@ -61,6 +61,12 @@ The German, French, Spanish, Italian, Dutch, Swedish, Norwegian and Danish versi
 the scores in Wikipedia's articles on them (named in each `tools/lang/LL.py`). The tunes are traditional or long out of
 copyright: the newest are Carl Nielsen's (died 1931) and Ole Jacobsen's (died 1921) Danish ones.
 
+## Robot's voice
+
+Robot's talking is a fixed-point C port of the LPC speech synthesizer in [Mutable Instruments Plaits](https://github.com/pichenettes/eurorack)
+by Emilie Gillet (MIT, `LICENSES/MIT-Plaits.txt`), with seven of the TI LPC-10 words Plaits carries. It came by way of
+Aaron Grando's port of Plaits to the FM-1 in [JamesOS](https://github.com/aarongrando/jamesos-plaits).
+
 ## Melodee
 
 The eight Prophet-style friends (Elephant to Camel) were nudged by [Melodee](https://github.com/keremimo/melodee), Kerem Kilic's

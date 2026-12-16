@@ -500,6 +500,13 @@ EXPORT uint32_t web_kid_copy_len(void) { return kid.m_len; }                    
 EXPORT uint32_t web_kid_copy_key(uint32_t i) { return kid.m_seq[i & 7u]; }
 EXPORT uint32_t web_kid_copy_state(void) { return kid.m_state; }                  /* 0 pause, 1 the friend plays, 2 your turn */
 EXPORT uint32_t web_kid_singing(void) { return kf.mouth | (uint32_t)kf.nt_n << 8; }   /* (kid_test.mjs: the mouth open, or the notes rising) */
+EXPORT uint32_t web_kid_talk(void) {                   /* (kid_test.mjs: ROBOT's word playing, talk on, the word, a translated build) */
+#if KID_LANG
+    return (kt.talk && kt.on && kt.v->active) | (uint32_t)kt.talk << 1 | (uint32_t)kt.w << 4 | 1u << 8;
+#else
+    return (kt.talk && kt.on && kt.v->active) | (uint32_t)kt.talk << 1 | (uint32_t)kt.w << 4;
+#endif
+}
 EXPORT uint32_t web_kid_echo(void) { return kid.e_state | (uint32_t)kid.e_rhythm << 4 | (uint32_t)kid.e_taps << 8; }   /* (ECHO BEAT) */
 EXPORT void web_kid_echo_set(uint32_t r) { kid.e_rhythm = (uint8_t)(r % KID_NRHYTHMS); kid_echo_again(fm1_ms, 0); }   /* (a rhythm to see) */
 EXPORT uint32_t web_kid_hilo(void) { return kid.h_state | (uint32_t)kid.h_up << 4 | (uint32_t)kid.h_lo << 8 | (uint32_t)kid.h_hi << 16 |
