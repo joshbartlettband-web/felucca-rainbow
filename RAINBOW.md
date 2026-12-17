@@ -12,7 +12,7 @@ at the next power-on.
 | Control | What happens |
 | --- | --- |
 | Keys | Play the friend's sound. The note's letter shows big in the band at the bottom, in its own color, and the friend hops. A music staff drops in at the top and writes the note (see below). |
-| PRESETS | Next or previous friend (102 of them, and a secret one; each with its own picture, sound, home sky and favorite beat). |
+| PRESETS | Next or previous friend (103 of them, and a secret one; each with its own picture, sound, home sky and favorite beat). |
 | ALGORITHM | How the keys play, one step per turn (below): 1 FRIEND, 3 FRIENDS, STRUM, ACCORDION, GUESS, FOLLOW, CHORDS, COPY ME, ECHO BEAT, HIGH OR LOW. |
 | SELECT | The beat slower or faster (SLOW, WALK, FAST). |
 | KNOB 1 | Big and small. Low notes make a big friend, high notes a small one. OCT- and OCT+ do the same. |
@@ -313,6 +313,12 @@ LEAD opening from OO to AH with its formants down and a lot of breath, sliding u
 and landing on its key (`TW_NOODLE`). It sends notes up as it sings (its tongue is already out), under clouds, with a SHUFFLE. On the dark poster it has
 a light rim so its outline shows.
 
+Then Mango (release 13), an eager puppy of our own, after Josh's wish for a playful, loyal pup full of energy: a coat
+the colours of a ripe mango, a golden chest and muzzle, floppy ears, a red collar with a leaf for a tag, and its blue
+ball at its feet, ready to go. Every note is a yip (ANALOG's PLUCK, the pitch jumping up and dropping onto the key,
+`TW_MANGO`), under flowers, with a bouncy SKA. Its tail isn't in the picture: the toy draws it behind the body
+(`kid_tail_px`), up at rest, and while Mango sings it wags from side to side (`kf.wag`).
+
 And the little moves everyone else has (`kid_moves`, `kid_face_px`), with no pictures of their own:
 
 - **Blinks.** Every few seconds a friend closes its eyes for a moment (and now and then blinks twice). The build records where
@@ -327,7 +333,7 @@ And the little moves everyone else has (`kid_moves`, `kid_face_px`), with no pic
   sing, and the Rocket got a little pilot in its window, with pink cheeks. A friend with no mouth to open (the vehicles,
   the scissors, a mask, Boombox, Sax Cat with the sax in its mouth, Noodle with its tongue out) and the drum friends send music notes up instead (`kid_notes_px`): an eighth note in a
   rainbow colour as each note starts and every 0.4 s while it holds, rising and swaying from either side of its head for
-  1.2 s. `kid_test.mjs` checks all 103 show one or the other, and stop after.
+  1.2 s. `kid_test.mjs` checks all 104 show one or the other, and stop after.
 - **Robot talks** (in English). On a key, Robot says its letter at that note's pitch, the way a Speak & Spell did: C
   says "C", D says "D", and a black key says its flat's letter, as the band spells it (D♭ says "D"). The words are seven old TI LPC-10
   recordings from Mutable Instruments Plaits, by Emilie Gillet, played by a fixed-point C port of Plaits' speech
@@ -394,7 +400,7 @@ installer and browser pages around them are still in English.
 - `installer-pin.txt`: a rollback switch for the public installer. A run number in it makes the site's installer offer that earlier
   run's firmware instead of the newest build (nothing is deleted; the browser version and the private installer stay on the newest, and
   the landing page says so while it is pinned). Empty it and push to follow the newest again.
-- `tools/gen_kid_art.py`: the 103 pictures (102 and a secret), drawn from shapes on a 48 x 48 grid and outlined
+- `tools/gen_kid_art.py`: the 104 pictures (103 and a secret), drawn from shapes on a 48 x 48 grid and outlined
   automatically. `python3 tools/gen_kid_art.py /tmp/kid_art.h --png /tmp/sheet.png` writes a contact
   sheet to look at. The build runs it (`tools/build.py` generate).
 - `firmware/src/kid.c`: everything else (sounds, knobs, buttons, the screen). It takes over the main

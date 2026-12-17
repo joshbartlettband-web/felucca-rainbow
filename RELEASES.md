@@ -16,6 +16,13 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 13 · Mango · December 17, 2026
+
+- A new friend: Mango, an eager puppy with a mango-orange coat, floppy ears and its ball. Every note is a happy yip,
+  and its tail wags while it sings.
+- The Strawberry is one smooth berry now: round on top, tapering to a soft point, lit from one side, with a crown of
+  leaves.
+
 ## 12.1 · Ladybug · December 17, 2026
 
 - Noodle has some shading now, in the same shape as the drawing: lit from the top left, with a rounded head and body,

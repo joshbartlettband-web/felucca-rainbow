@@ -154,6 +154,9 @@ static const int16_t TW_NOODLE[] = {P_E0, 120, P_E1, 4, P_E2, 96, P_E3, -6, P_E4
                                     P_ATK, 10, P_DEC, 94, P_SUS, 63, P_REL, 60, P_ED_PIT, -64,
                                     P_M1SRC, MS_ENV, P_M1DST, MD_PITCH, P_M1AMT, -64, P_M2SRC, MS_EXPR, P_M2DST, MD_PITCH, P_M2AMT, 63,
                                     P_M3SRC, MS_ENV, P_M3DST, MD_DIST, P_M3AMT, 16, P_M4SRC, MS_ENV, P_M4DST, MD_E1 + 5, P_M4AMT, -30, -1};
+/* MANGO: an eager puppy's yip on every note: ANALOG's PLUCK, the pitch jumping up at the start and dropping onto the
+ * key (ENV PIT), short and bouncy */
+static const int16_t TW_MANGO[] = {P_ED_PIT, 10, P_DEC, 46, P_SUS, 40, -1};
 static const kid_sound_t KID_SOUND[KID_N] = {
     {12, "TINE EP", 97, KS_BUBBLES, KB_DANCE},       /* DUCKY: FM6 */
     {7, "SOFT FLUTE", 104, KS_HEARTS, KB_DISCO},      /* PINK DUCKY: WHEEL */
@@ -267,6 +270,7 @@ static const kid_sound_t KID_SOUND[KID_N] = {
     {3, "WAVE LEAD", 107, KS_RAINBOW, KB_FUNK, 1, 30, 0, 0, TW_SWOOP},   /* STRETCH: a lead that slides from note to note */
     {5, "VOX LEAD", 89, KS_CONFETTI, KB_POLKA},       /* HOT DOG (a request from Norway): a kazoo-ish voice, and a polka */
     {5, "VOX LEAD", 95, KS_CLOUDS, KB_SHUFFLE, 0, 0, 30, 0, TW_NOODLE},   /* NOODLE: a giant dog yawning */
+    {0, "PLUCK", 119, KS_FLOWERS, KB_SKA, 0, 0, 0, 0, TW_MANGO},   /* MANGO: an eager puppy's yip, and a bouncy SKA */
     {7, "ROCK DRIVE", 93, KS_AURORA, KB_ROCK},     /* GOLD DUCKY (the secret friend): a rock star's organ */
 };
 
@@ -3039,6 +3043,7 @@ static struct {
     int8_t xlift;                       /* .. hovering, px up (the Ghost, the Bee, the Firefly) */
     uint8_t blink;                      /* everyone's eyes are closed this moment (KID_EYES) */
     uint8_t mouth;                      /* .. the mouth is open this far, the friend singing (KID_MOUTH), 0 shut */
+    uint8_t wag;                        /* .. MANGO's tail: 0 up, at rest; 1 and 2 the two sides of a wag */
     uint8_t nt_n;                       /* .. or music notes rising from a friend with no mouth (kid_notes_px) */
     int16_t nt_x[4], nt_y[4];
     uint8_t nt_c[4];                    /* .. each one's colour, of KID_RAINBOW */
@@ -3153,6 +3158,7 @@ static void kid_moves(uint32_t now, int32_t *s, int32_t *h)
             kid.nt_ms = now;
         }
         kid.sang = (uint8_t)singing;
+        kf.wag = (uint8_t)(art == KID_PIC_MANGO && singing ? 1u + ((now / 90u) & 1u) : 0u);   /* (a happy wag) */
     }
     kf.glow = KID_GLOW[art] ? (uint8_t)((KID_SIN[(now / 50u) & 31u] + 127) * 150 / 254) : 0u;
     if (art == KID_PIC_WOBBLE && kid.key >= 0 && d < 900u)
@@ -4454,6 +4460,24 @@ static int32_t kid_face_px(const kid_inst_t *in, int32_t rx, int32_t ry)
     return -1;
 }
 
+/* MANGO's tail, behind its body (the picture has none): a short thick stroke from its back, up at rest and swung from
+ * side to side while it sings (kf.wag). Its coat's colour with the ink round it, or -1 */
+static int32_t kid_tail_px(int32_t rx, int32_t ry)
+{
+    static const int8_t TIP[3][2] = {{5, -8}, {9, -4}, {0, -9}};
+    int32_t bx = 33, by = 35, tx = TIP[kf.wag % 3u][0], ty = TIP[kf.wag % 3u][1];
+    int32_t px = rx - bx, py = ry - by, ll = tx * tx + ty * ty, t = px * tx + py * ty, dx, dy, d2;
+    t = t < 0 ? 0 : t > ll ? ll : t;
+    dx = px * ll - t * tx;                                       /* (the distance to the stroke, times its length^2) */
+    dy = py * ll - t * ty;
+    d2 = (dx * dx + dy * dy) / ll;
+    if (d2 <= 2 * ll)
+        return RGB(255, 150, 40);
+    if (d2 <= 5 * ll)
+        return KID_INK;
+    return -1;
+}
+
 static int32_t kid_friends_px(int32_t x, int32_t y)        /* the friends, front first; -1 none */
 {
     uint32_t i;
@@ -4494,6 +4518,11 @@ static int32_t kid_friends_px(int32_t x, int32_t y)        /* the friends, front
                 return f;
         }
         b = kid_row(in->art, (uint32_t)ry)[rx];
+        if (!b && in->art == KID_PIC_MANGO && in->pal != kf.ice) {   /* (behind the picture: MANGO's tail) */
+            int32_t t = kid_tail_px(rx, ry);
+            if (t >= 0)
+                return t;
+        }
         if (b && kf.glow && ((KID_GLOW[in->art] >> b) & 1u) && in->pal != kf.ice)
             return kid_mix(in->pal[b], RGB(255, 250, 214), kf.glow);
         if (b && ((KID_SHIMMER[in->art] >> b) & 1u) && in->pal != kf.ice)
@@ -5156,7 +5185,7 @@ static void kid_draw(void)
     kid.zy0 = (int16_t)(kf.zz.y - 4);
     if (KID_WIG || kf.xwig)
         sig += kf.ph;
-    sig += kf.blink * 7919u + kf.mouth * 104729u + kf.glow;      /* (a blink, the mouth, a glow: the friend again) */
+    sig += kf.blink * 7919u + kf.mouth * 104729u + kf.glow + kf.wag * 13u;      /* (a blink, the mouth, a glow: the friend again) */
     if (kf.n && KID_SHIMMER[kf.in[0].art] && kf.in[0].pal != kf.ice)   /* (in[0]: the friend, in front) */
         sig += kf.t / 60u;                                        /* (the peacock's shimmer moves: its area, each step) */
     if (y1 > (int32_t)KID_BAND_Y)
