@@ -334,6 +334,15 @@ And the little moves everyone else has (`kid_moves`, `kid_face_px`), with no pic
   the scissors, a mask, Boombox, Sax Cat with the sax in its mouth, Noodle with its tongue out) and the drum friends send music notes up instead (`kid_notes_px`): an eighth note in a
   rainbow colour as each note starts and every 0.4 s while it holds, rising and swaying from either side of its head for
   1.2 s. `kid_test.mjs` checks all 104 show one or the other, and stop after.
+- **Ten little moves** (release 15, from a list Josh picked; `kid_moves`, `kid_frame_setup`, `kid_hop`):
+  a new friend slides in from the side PRESETS turned toward (`arr_ms`); after a minute with no key, button or knob
+  and nothing playing it dozes, eyes shut, breathing slowly, SLEEPY's Zs floating up, until a key wakes it
+  (`act_ms`, `kf.doze`); every friend squishes up to 8% on a low key and stretches on a high one (Stretch and
+  Boombox keep their own); each key sends a sparkle in its note's colour out from the friend's side (`sp_t`, drawn
+  with the notes, `KN_SPARK`); a wrong answer shakes the friend's head (`shake_ms`); a win adds two big hops and a
+  spin to the confetti (`win_ms`), and the star flies up to the top right (`KN_STAR`); the eyes glance a pixel toward
+  the key for 1.5 s, inside each eye `KID_EYES` records (`kf.look`); a hat lands 90 ms after the hop
+  (`kf.hat_lag`); in 3 FRIENDS the two at the sides lean in while they sing.
 - **Robot talks** (in English). On a key, Robot says its letter at that note's pitch, the way a Speak & Spell did: C
   says "C", D says "D", and a black key says its flat's letter, as the band spells it (D♭ says "D"). The words are seven old TI LPC-10
   recordings from Mutable Instruments Plaits, by Emilie Gillet, played by a fixed-point C port of Plaits' speech
