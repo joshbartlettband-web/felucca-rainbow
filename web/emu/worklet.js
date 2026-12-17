@@ -68,6 +68,13 @@ if (typeof registerProcessor === "function") {
       if (!ex) return;
       if (m.type === "buttons" || m.type === "keys") this.queue.push(m);
       else if (m.type === "enc") ex.web_enc(m.role, m.n | 0);
+      else if (m.type === "pack" && ex.web_kid_pack_scan) {   // Rainbow mode's expansion pack into user slot 3 (none: taken away)
+        const nor = new Uint8Array(ex.memory.buffer, ex.web_nor(), ex.web_nor_size()), at = ex.web_kid_pack_at(2);
+        nor.fill(0xFF, at, at + 0x14000);
+        if (m.bytes) nor.set(new Uint8Array(m.bytes).subarray(0, 0x14000), at);
+        ex.web_kid_pack_scan();
+        this.sentWrites = -1;                         // (kept with the rest of its flash, as a save is)
+      }
       else if (m.type === "master") ex.web_master(m.value | 0);
       else if (m.type === "midi") ex.web_midi(m.data[0] | 0, m.data[1] | 0, m.data[2] | 0);
       else if (m.type === "visible") this.period = m.on ? 1 / 30 : 1 / 4;

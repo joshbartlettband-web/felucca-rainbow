@@ -641,11 +641,147 @@ static struct {
     uint8_t hop_fr;                     /* the friend hopping along (the playing column's) */
 } kw = {.col = -1};
 
+/* ---------------------------------------------------------------- expansion packs
+ * A pack is more friends for those who want them (Christmas ..): tools/make_pack.py makes one from tools/packs/NAME.py,
+ * the site's pack page sends it over USB into a user sample slot (eng_sample.c; editor.c ED_SMP_BEGIN / WRITE / END,
+ * its header last, after its CRC is checked), and kid_pack_scan finds it. Its friends come after the built-in ones
+ * (friends KID_N ..; pictures KP_ART ..), each with its picture (4 bits a pixel), palette, eyes, mouth, glow, hat place,
+ * sound (an engine, one of its presets, tweaks), sky, beat, save ID (128 .. 255) and its name in every language (UTF-16,
+ * drawn with this build's letters: KID_CP; a letter it lacks, the English name). Removing a pack (its slot erased)
+ * takes them away; a song in WRITE keeps their notes with DUCKY */
+#define KP_MAGIC 0x4B504252u            /* "RBPK" */
+#define KP_MAX 16u                      /* friends from packs, all slots together */
+#define KP_ART 160u                     /* a pack friend's picture number (kid_row): KP_ART + its place */
+#define KP_LANGS 12u                    /* en pt de fr es it nl sv no da ja ru: KID_PACK_LANG is this build's */
+#ifndef KID_PACK_LANG
+#define KID_PACK_LANG 0                 /* KID_PACK_LANG (gen_kid_lang.py: a translated build's place in KP_LANGS) */
+#endif
+typedef struct {
+    uint32_t magic, version, nf, data_len, crc;
+    char name[16];                      /* the pack's name (ASCII) */
+    uint8_t rsv[480 - 36];
+} kp_hdr_t;
+typedef struct {
+    uint32_t eyes[4];                   /* as KID_EYES */
+    uint16_t pal[16];                   /* as KID_PAL */
+    uint16_t mouth, glow, shimmer, tint;   /* as KID_MOUTH, KID_GLOW, KID_SHIMMER, KID_TINT */
+    int16_t tw[26];                     /* the sound's tweaks: parameter, value, .., -1 */
+    char preset[12];                    /* the engine's preset, by name */
+    uint8_t save_id, eng, level, sky, beat, kit, glide, dist;
+    int8_t vib;
+    uint8_t hat_at[3];                  /* as KID_HAT_AT */
+    uint16_t name[KP_LANGS][20];        /* UTF-16, 0 after the last letter unless it fills the 20 */
+    uint8_t pix[KID_PW * KID_PW / 2];   /* 48 x 48, 4 bits a pixel (palette slots, 0 clear), the left one high */
+} kp_friend_t;
+_Static_assert(sizeof(kp_hdr_t) == sizeof(smp_user_hdr_t), "a pack's header is a sample slot's (editor.c ED_SMP_END)");
+_Static_assert(sizeof(kp_friend_t) % 4u == 0u, "pack friends stay aligned in flash");
+
+/* the byte for each letter from \200 up in this build's font (KID_CP: gen_kid_lang.py writes a kana or Cyrillic
+ * build's own), to draw a pack friend's name */
+static const uint16_t KID_CP[] = {0xC1, 0xC0, 0xC2, 0xC3, 0xC7, 0xC9, 0xCA, 0xCD, 0xD3, 0xD4, 0xD5, 0xDA, 0xC8, 0xCB, 0xCE, 0xCF, 0xCC, 0xD1, 0xD2, 0xD9, 0xDB, 0xDC, 0xC4, 0xD6, 0xC5, 0xC6, 0xD8};   /* KID_CP */
+
+static struct {
+    uint8_t n;
+    const kp_friend_t *f[KP_MAX];
+    kid_sound_t snd[KP_MAX];
+    char name[KP_MAX][24];
+} kp;
+
+static uint32_t st_crc32(const void *p, uint32_t n);   /* (storage.c) */
+
+static int kid_pack_name(char *dst, const uint16_t *src)   /* 1: every letter is in this build's font */
+{
+    uint32_t i, j, n = 0;
+    for (i = 0; i < 20u && src[i]; i++) {
+        uint32_t c = src[i];
+        if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == ' ' || c == '-' || c == '!' || c == '?' || c == '#')
+            dst[n++] = (char)c;
+        else {
+            for (j = 0; j < sizeof KID_CP / sizeof KID_CP[0] && KID_CP[j] != c; j++)
+                ;
+            if (j == sizeof KID_CP / sizeof KID_CP[0])
+                return 0;
+            dst[n++] = (char)(0x80u + j);
+        }
+    }
+    dst[n] = 0;
+    return n != 0;
+}
+
+static int kid_pack_ok(const kp_hdr_t *h, const uint8_t *data)   /* (also editor.c: a pack's header, before it is written) */
+{
+    return h->magic == KP_MAGIC && h->version == 1u && h->nf && h->nf <= KP_MAX &&
+           h->data_len == h->nf * sizeof(kp_friend_t) && h->data_len <= SMP_USER_SIZE - SMP_USER_DATA &&
+           st_crc32(data, h->data_len) == h->crc;
+}
+
+static void kid_friend(uint32_t f);
+static void kid_pack_scan(void)                 /* the packs in the user slots: their friends, after the built-in ones */
+{
+    uint32_t k, i;
+    kp.n = 0;
+    for (k = 0; k < SMP_USER_SLOTS; k++) {
+        const kp_hdr_t *h = (const kp_hdr_t *)smp_user_xip(k);
+        if (!SMP_USER_HAS(k) || !kid_pack_ok(h, smp_user_xip(k) + SMP_USER_DATA))
+            continue;
+        for (i = 0; i < h->nf && kp.n < KP_MAX; i++) {
+            const kp_friend_t *f = (const kp_friend_t *)(smp_user_xip(k) + SMP_USER_DATA) + i;
+            kid_sound_t *s = &kp.snd[kp.n];
+            if (f->save_id < 128u || f->eng >= NENGINES)
+                continue;                                         /* (not a pack's: built-in IDs are below 128) */
+            s->eng = f->eng;
+            s->preset = f->preset;
+            s->level = f->level;
+            s->sky = (uint8_t)(f->sky % KS_COUNT);
+            s->beat = (uint8_t)(f->beat % KB_COUNT);
+            s->vib = f->vib;
+            s->glide = f->glide;
+            s->dist = f->dist;
+            s->kit = f->kit;
+            s->tw = f->tw;
+            if (!kid_pack_name(kp.name[kp.n], f->name[KID_PACK_LANG]) && !kid_pack_name(kp.name[kp.n], f->name[0]))
+                memcpy(kp.name[kp.n], "NEW FRIEND", 11);
+            kp.f[kp.n++] = f;
+        }
+    }
+    if (kid.fr >= KID_N + kp.n)                                   /* (its pack was taken away) */
+        kid.fr = 0;
+}
+
+static uint32_t kid_nf(void) { return KID_N + kp.n; }          /* the friends: the built-in ones, then the packs' */
+static const kid_sound_t *kid_snd(uint32_t fr)
+{
+    fr %= kid_nf();
+    return fr < KID_N ? &KID_SOUND[fr] : &kp.snd[fr - KID_N];
+}
+static const kp_friend_t *kid_kp(uint32_t art) { return kp.f[(art - KP_ART) % KP_MAX]; }
+static const uint16_t *kid_pal(uint32_t art) { return art >= KP_ART ? kid_kp(art)->pal : KID_PAL[art]; }
+static const char *kid_name(uint32_t art) { return art >= KP_ART ? kp.name[(art - KP_ART) % KP_MAX] : KID_NAME[art]; }
+static const uint32_t *kid_eyes(uint32_t art) { return art >= KP_ART ? kid_kp(art)->eyes : KID_EYES[art]; }
+static uint32_t kid_mouth(uint32_t art) { return art >= KP_ART ? kid_kp(art)->mouth : KID_MOUTH[art]; }
+static uint32_t kid_glow(uint32_t art) { return art >= KP_ART ? kid_kp(art)->glow : KID_GLOW[art]; }
+static uint32_t kid_shim_mask(uint32_t art) { return art >= KP_ART ? kid_kp(art)->shimmer : KID_SHIMMER[art]; }
+static uint16_t kid_tint(uint32_t art) { return art >= KP_ART ? kid_kp(art)->tint : KID_TINT[art]; }
+static const uint8_t *kid_hat_at(uint32_t art) { return art >= KP_ART ? kid_kp(art)->hat_at : KID_HAT_AT[art]; }
+static uint32_t kid_save_id(uint32_t fr) { return fr < KID_N ? KID_WRITE_ID[fr] : kp.f[(fr - KID_N) % KP_MAX]->save_id; }
+static uint32_t kid_of_save_id(uint32_t v)       /* a saved friend: its place now (a pack's not there: DUCKY), 0xFF none */
+{
+    uint32_t i;
+    if (v < 127u && KID_WRITE_FRIEND[v] != 255u)
+        return KID_WRITE_FRIEND[v];
+    for (i = 0; i < kp.n; i++)
+        if (kp.f[i]->save_id == v)
+            return KID_N + i;
+    return v >= 128u ? 0u : 0xFFu;
+}
+
 /* the picture and name friend fr shows: a look-alike's stand-in (KID_ALT: an original friend with the same sound, sky and
- * beat) while the grown-ups' LOOK-ALIKES is off, else its own */
+ * beat) while the grown-ups' LOOK-ALIKES is off, else its own; a pack's friend: its own (KP_ART ..) */
 static uint32_t kid_art(uint32_t fr)
 {
-    fr %= KID_N;
+    fr %= kid_nf();
+    if (fr >= KID_N)
+        return KP_ART + fr - KID_N;
     return (KID_VOL_BYTE & KID_HIDE_BIT) && KID_ALT[fr] ? KID_ALT[fr] : fr;
 }
 
@@ -691,6 +827,16 @@ static const uint8_t *kid_row(uint32_t art, uint32_t ry)
             krow.last = (uint8_t)i;
             return krow.px[i];
         }
+    if (art >= KP_ART) {                                          /* a pack's friend: 4 bits a pixel */
+        const uint8_t *q = kid_kp(art)->pix + ry * (KID_PW / 2u);
+        i = krow.next;
+        krow.next = (uint8_t)((i + 1u) % KID_ROWS);
+        krow.last = (uint8_t)i;
+        krow.key[i] = (uint16_t)key;
+        for (x = 0; x < KID_PW; x++)
+            krow.px[i][x] = (uint8_t)(x & 1u ? q[x >> 1] & 15u : q[x >> 1] >> 4);
+        return krow.px[i];
+    }
     if (ry % KID_KEY_ROW) {
         up = kid_row(art, ry - 1u);                               /* (first, and its slot is never the one taken */
         if (krow.next == krow.last)                               /*  below, even when it was kept already) */
@@ -738,7 +884,7 @@ static void kid_sound_to(track_t *t, uint32_t fr);
 #define KID_SUB_LEVEL 66
 static uint32_t kid_sub_level(uint32_t fr)
 {
-    const kid_sound_t *s = &KID_SOUND[fr % KID_N];
+    const kid_sound_t *s = kid_snd(fr);
     const char *p = s->preset;
     if (s->eng == 10u || s->eng == 11u)           /* DRUM, NOISE */
         return 0;
@@ -794,7 +940,7 @@ static void kid_knobs(void)                       /* the knobs' state into the f
     }
     t->p[P_DLY] = (int16_t)clamp(kid.dly0 + kid.echo * 14, 0, 127);
     t->p[P_REV] = (int16_t)clamp(kid.rev0 + kid.echo * 6, 0, 127);
-    t->p[P_LD_PIT] = (int16_t)clamp(KID_SOUND[kid.fr % KID_N].vib + KID_WIG * 5, -64, 63);
+    t->p[P_LD_PIT] = (int16_t)clamp(kid_snd(kid.fr)->vib + KID_WIG * 5, -64, 63);
     t->p[P_LRATE] = 74;
     t->p[P_CHRD] = kid.chord && !drum_track(t) ? CH_MAJ : CH_OFF;    /* 3 FRIENDS: a major chord on any key, white or
                                                                    * black, to find the magic ones (a drum friend: one drum a key) */
@@ -802,7 +948,7 @@ static void kid_knobs(void)                       /* the knobs' state into the f
                     kid.voice0;                   /* (a mono friend sings one note at a time: its chords, strums,
                                                   * squeezes and CHORDS' lessons need its voices (@eyeball226 on
                                                   * YouTube: a chord game that played one note); 1 FRIEND keeps its slide) */
-    t->p[P_LEVEL] = (int16_t)clamp(KID_SOUND[kid.fr % KID_N].level - (t->p[P_CHRD] ? 5 : 0), 0, 127);   /* (three voices:
+    t->p[P_LEVEL] = (int16_t)clamp(kid_snd(kid.fr)->level - (t->p[P_CHRD] ? 5 : 0), 0, 127);   /* (three voices:
                                                   * 2.5 dB down, about as loud as one: the loudness audit, RAINBOW.md) */
     t->p[P_AMODE] = kid.arp ? 3 : 0;              /* UPDN */
     t->p[P_ARATE] = 2;                            /* 1/16 */
@@ -838,7 +984,7 @@ static void kid_knobs(void)                       /* the knobs' state into the f
 /* friend fr's sound into track t */
 static void kid_sound_to(track_t *t, uint32_t fr)
 {
-    const kid_sound_t *s = &KID_SOUND[fr % KID_N];
+    const kid_sound_t *s = kid_snd(fr);
     const engine_t *e = ENGINES[s->eng % NENGINES];
     uint32_t i, p = 0;
     for (i = 0; i < e->npresets; i++)
@@ -1010,7 +1156,7 @@ static uint32_t kid_next_friend(int32_t d)                        /* the friend 
 {
     uint32_t f = kid.fr;
     do
-        f = (f + (d > 0 ? 1u : KID_N - 1u)) % KID_N;
+        f = (f + (d > 0 ? 1u : kid_nf() - 1u)) % kid_nf();          /* (the packs' friends after the built-in ones) */
     while (KID_FRIEND_LOCKED(f));
     return f;
 }
@@ -1018,12 +1164,12 @@ static uint32_t kid_next_friend(int32_t d)                        /* the friend 
 static void kid_friend(uint32_t f)
 {
     kid_cheer_stop();                             /* (its note off while its sound is still there) */
-    f %= KID_N;
+    f %= kid_nf();
     kid.fr = (uint8_t)(KID_FRIEND_LOCKED(f) ? 0u : f);
     kid_sound();
-    kid.scene = KID_SOUND[kid.fr].sky;
-    if (kid.beat != KID_SOUND[kid.fr].beat) {
-        kid.beat = KID_SOUND[kid.fr].beat;
+    kid.scene = kid_snd(kid.fr)->sky;
+    if (kid.beat != kid_snd(kid.fr)->beat) {
+        kid.beat = kid_snd(kid.fr)->beat;
         kid_beat_load();
     }
     kid.hop_ms = fm1_ms;
@@ -1145,7 +1291,8 @@ static void kid_enter(void)
     kid.ready = 1;
     kid.key = -1;
     kid.acc_fr = 0xFF;
-    kid.beat = KID_SOUND[kid.fr].beat;
+    kid_pack_scan();                              /* (the packs' friends, from the user slots) */
+    kid.beat = kid_snd(kid.fr)->beat;
     kid_beat_load();
     kid_friend(kid.fr);
     kid_key_apply();
@@ -1514,9 +1661,10 @@ static uint32_t kw_beat_of_id(uint32_t id)                       /* a saved beat
 static void kw_pack(void)
 {
     uint32_t at = 0, c, i;
-    kw_bits_put(&at, 3, 4);                                      /* (version 3: the beat in 5 bits; 2 had 4, and a band friend in 7: 1 had 6) */
+    kw_bits_put(&at, 4, 4);                                      /* (version 4: a band friend in 8 bits, packs' 128 ..; 3 and 2 had
+                                                                  * 7, 1 had 6; the beat in 5 bits since 3: 2 had 4) */
     for (i = 0; i < 3u; i++)
-        kw_bits_put(&at, kw.band[i] == 0xFFu ? 0u : KID_WRITE_ID[kw.band[i]], 7);
+        kw_bits_put(&at, kw.band[i] == 0xFFu ? 0u : kid_save_id(kw.band[i]), 8);
     kw_bits_put(&at, (uint32_t)clamp((kw.bpm - 60) / 5, 0, 24), 5);
     kw_bits_put(&at, kw.beat ? KW_BEAT_ID[kw.beat - 1u] : 0u, 5);
     for (c = 0; c < KW_COLS; c++) {
@@ -1525,7 +1673,7 @@ static void kw_pack(void)
     }
 }
 
-_Static_assert(4 + 3 * 7 + 5 + 5 + KW_COLS * 13 <= 58 * 8, "WRITE's song fits its 58 bytes");
+_Static_assert(4 + 3 * 8 + 5 + 5 + KW_COLS * 13 <= 58 * 8, "WRITE's song fits its 58 bytes");
 _Static_assert(KB_COUNT == sizeof KW_BEAT_ID, "every beat has a save ID (KW_BEAT_ID)");
 
 static void kw_unpack(void)
@@ -1537,11 +1685,11 @@ static void kw_unpack(void)
     kw.beat = 0;
     kw.floor = 0;
     ver = kw_bits_get(&at, 4);
-    if (ver < 1u || ver > 3u)                                     /* none yet (or another version): an empty song */
+    if (ver < 1u || ver > 4u)                                     /* none yet (or another version): an empty song */
         return;
     for (i = 0; i < 3u; i++) {
-        v = kw_bits_get(&at, ver >= 2u ? 7u : 6u);               /* (a song saved before 63 friends: 6 bits) */
-        kw.band[i] = v < 127u ? KID_WRITE_FRIEND[v] : 0xFFu;      /* (songs saved before release 12: the same numbers) */
+        v = kw_bits_get(&at, ver >= 4u ? 8u : ver >= 2u ? 7u : 6u);   /* (a song saved before 63 friends: 6 bits) */
+        kw.band[i] = (uint8_t)(v ? kid_of_save_id(v) : 0xFFu);   /* (songs saved before release 12: the same numbers) */
     }
     v = kw_bits_get(&at, 5);
     kw.bpm = (uint8_t)(60u + 5u * (v < 24u ? v : 24u));          /* (a damaged song: no faster than 180) */
@@ -1719,7 +1867,7 @@ static void kw_leave(void)
     }
     song.sel = 0;
     kid.bass_ready = 0;                                           /* the bass sound back on track 2 */
-    kid.beat = KID_SOUND[kid.fr].beat;
+    kid.beat = kid_snd(kid.fr)->beat;
     kid_beat_load();
     kid_sound();
     kid.full = 1;
@@ -2807,7 +2955,7 @@ static void kid_input(void)
             kw.note[c][0] = kw.note[c][1] = 0;
             kw_changed();
         } else {
-            kid_friend(kid.fr + 1u + rng() % (KID_N - 1u));
+            kid_friend(kid.fr + 1u + rng() % (kid_nf() - 1u));
             kid.party_ms = fm1_ms | 1u;
             kid_cheer(0);
         }
@@ -3180,7 +3328,7 @@ static void kid_moves(uint32_t now, int32_t *s, int32_t *h)
     kf.blink = (uint8_t)(ph < 130u || (art % 3u == 0u && ph - 260u < 110u));
     kf.mouth = 0;
     {
-        int drum = drum_track(&trk[0]), singing = 0, notes = !KID_MOUTH[art] || drum;   /* (a drum friend's keys are
+        int drum = drum_track(&trk[0]), singing = 0, notes = !kid_mouth(art) || drum;   /* (a drum friend's keys are
                                                                   * drums: notes, as each one is struck) */
         for (i = 0; i < NVOICE; i++)
             singing |= trk[0].v[i].gate != 0;
@@ -3217,7 +3365,7 @@ static void kid_moves(uint32_t now, int32_t *s, int32_t *h)
     }
     if (kf.doze)                                                  /* (asleep: slow breaths) */
         *h = *h * (1000 + 20 * KID_SIN[(now / 90u) & 31u] / 127) / 1000;
-    kf.glow = KID_GLOW[art] ? (uint8_t)((KID_SIN[(now / 50u) & 31u] + 127) * 150 / 254) : 0u;
+    kf.glow = kid_glow(art) ? (uint8_t)((KID_SIN[(now / 50u) & 31u] + 127) * 150 / 254) : 0u;
     if (art == KID_PIC_WOBBLE && kid.key >= 0 && d < 900u)
         kf.xwig = (int8_t)(8u * (900u - d) / 900u);
     if (art == KID_PIC_POM_POM)
@@ -3268,7 +3416,7 @@ static void kid_frame_setup(uint32_t now)
     uint16_t db = kid.scene >= KS_SEA ? SKY_B[ns] : kid.scene == KS_DESERT ? RGB(255, 222, 150) : kid.scene == KS_SNOW ? RGB(236, 242, 252) : DAY_B;
     uint16_t top = kid_mix(dt, NIGHT_T, kid.night * 32u), bot = kid_mix(db, NIGHT_B, kid.night * 32u);   /* (the desert:
                                                   * a sunset sky; snow: a pale one) */
-    const uint16_t *pal = KID_PAL[kid_art(kid.fr)];
+    const uint16_t *pal = kid_pal(kid_art(kid.fr));
     kid_inst_t tmp[6];
     kf.t = now;
     kf.ph = now / 45u;
@@ -3800,7 +3948,7 @@ static uint32_t kid_band_setup(uint32_t now)
             sig ^= (KID_KEY + 1u) << 20;                  /* (another key: drawn again) */
     } else {
         kf.band = KB_NAME;
-        kf.txt = KID_NAME[kid_art(kid.fr)];
+        kf.txt = kid_name(kid_art(kid.fr));
         kf.bt.sc = str_len(kf.txt) * (4u * KID_ADV) - 4u <= 228u ? 4 : 3;
         kf.ink = KID_WHITE;
         kf.bg = kid.night >= 5u ? RGB(40, 110, 70) : RGB(96, 200, 90);
@@ -3889,7 +4037,7 @@ static uint32_t kid_band_icon(uint32_t sig)
     kf.heart = 0;
     if (kf.band == KB_HINT && kid.hint == KH_ABOUT) {             /* the release: its friend's picture, its number big */
         int32_t sc = 2;                                           /* over the friend's name (translated, as on PRESETS) */
-        const char *nm = KID_NAME[RAINBOW_FRIEND];
+        const char *nm = kid_name(RAINBOW_FRIEND);
         if ((int32_t)(str_len(nm) * KID_ADV) * 2 - 2 > 178)
             sc = 1;
         w1 = (int32_t)(str_len(kf.bt.s) * KID_ADV) * 4 - 4;
@@ -4094,7 +4242,7 @@ static uint16_t kid_band_px(int32_t x, int32_t y)
         uint32_t ix = (uint32_t)(x - 6), iy = (uint32_t)(y - ((int32_t)KID_BAND_Y + 5)), b;   /* the song's friend */
         b = kid_row((uint32_t)kf.pic, iy)[ix];
         if (b)
-            return KID_PAL[kf.pic][b];
+            return kid_pal(kf.pic)[b];
     }
     if (kw.on && kf.band == KB_NAME && x < 56 && y >= (int32_t)KID_BAND_Y + 5) {    /* WRITE: the stamp friend */
         int32_t p = kw_sprite(kw.band[kw.stamp % 3u], x - 4, y - ((int32_t)KID_BAND_Y + 6), 48);
@@ -4533,7 +4681,7 @@ static int32_t kid_face_px(const kid_inst_t *in, int32_t rx, int32_t ry)
     uint32_t i, a = in->art, m;
     if (kf.blink)
         for (i = 0; i < 4u; i++) {
-            uint32_t e = KID_EYES[a][i];
+            uint32_t e = kid_eyes(a)[i];
             int32_t ex, ey, ax, ay, dx, dy;
             if (!e)
                 break;
@@ -4548,7 +4696,7 @@ static int32_t kid_face_px(const kid_inst_t *in, int32_t rx, int32_t ry)
         }
     else if (kf.look)                                             /* glancing: what is inside each eye, a pixel over */
         for (i = 0; i < 4u; i++) {
-            uint32_t e = KID_EYES[a][i], b;
+            uint32_t e = kid_eyes(a)[i], b;
             int32_t ex, ey, ax, ay, dy, lk = in->flip ? -kf.look : kf.look, d0, d1;
             if (!e)
                 break;
@@ -4568,7 +4716,7 @@ static int32_t kid_face_px(const kid_inst_t *in, int32_t rx, int32_t ry)
                 return b ? in->pal[b] : -1;
             }
         }
-    if (kf.mouth && (m = KID_MOUTH[a]) != 0u) {
+    if (kf.mouth && (m = kid_mouth(a)) != 0u) {
         int32_t mx = (int32_t)(m & 63u), my = (int32_t)((m >> 6) & 63u), o = kf.mouth * ((m >> 15) ? 2 : 1);   /* (big:
                                                                   * twice as far, over a mouth drawn open) */
         int32_t ax = 2 * (int32_t)((m >> 12) & 7u) - 1, ay = o + 1, dx = 2 * (rx - mx), dy = 2 * ry - (2 * my + o);
@@ -4616,7 +4764,7 @@ static int32_t kid_friends_px(int32_t x, int32_t y)        /* the friends, front
         if (in->flip)
             rx = KID_PW - 1 - rx;
         if (kf.hat) {                                    /* the hat, over the head top (KID_HAT_AT) */
-            const uint8_t *at = KID_HAT_AT[in->art];
+            const uint8_t *at = kid_hat_at(in->art);
             int32_t hw = at[2], hh = KID_HAT_H * hw / KID_HAT_W, cx = in->flip ? KID_PW - 1 - (int32_t)at[0] : (int32_t)at[0];
             int32_t lag = kf.hat_lag * (int32_t)in->invy / 256;   /* (the hop's follow-through, in the picture's pixels) */
             int32_t hx = rx - (cx - hw / 2), hy = ry - lag - ((int32_t)at[1] - hh);
@@ -4643,9 +4791,9 @@ static int32_t kid_friends_px(int32_t x, int32_t y)        /* the friends, front
             if (t >= 0)
                 return t;
         }
-        if (b && kf.glow && ((KID_GLOW[in->art] >> b) & 1u) && in->pal != kf.ice)
+        if (b && kf.glow && ((kid_glow(in->art) >> b) & 1u) && in->pal != kf.ice)
             return kid_mix(in->pal[b], RGB(255, 250, 214), kf.glow);
-        if (b && ((KID_SHIMMER[in->art] >> b) & 1u) && in->pal != kf.ice)
+        if (b && ((kid_shim_mask(in->art) >> b) & 1u) && in->pal != kf.ice)
             return kid_shimmer(in->pal[b], x, y);                /* (not frozen: FREEZE stills it) */
         if (b)
             return in->pal[b];
@@ -4949,7 +5097,7 @@ static uint16_t kid_staff_px(int32_t x, int32_t y)
         for (k = 0; k < 8; k++)
             if (kid_card_ink(x + OX[k], y + OY[k]))
                 return KID_INK;
-        return KID_TINT[kid_art(kid.fr)];
+        return kid_tint(kid_art(kid.fr));
     }
     if (kf.rhythm) {                                                  /* ECHO BEAT: the rhythm, not the child's notes */
         int32_t r = kid_rhythm_px(x, y);
@@ -5041,7 +5189,7 @@ static int32_t kw_sprite(uint32_t fr, int32_t x, int32_t y, int32_t sz)   /* fri
         return -1;
     fr = kid_art(fr);
     b = kid_row(fr, ry)[rx];
-    return b ? (int32_t)KID_PAL[fr][b] : -1;
+    return b ? (int32_t)kid_pal(fr)[b] : -1;
 }
 
 static uint16_t kw_px(int32_t x, int32_t y)
@@ -5251,7 +5399,7 @@ static void kid_draw(void)
         } else {
             if (now - kid.hop_ms > 700u)
                 kid.hop_ms = now;                                 /* the friend hops along, small, under the name */
-            kid_inst(&kf.in[0], 120, 72, 72, kid_hop(now), KID_PAL[kid_art(kid.fr)]);
+            kid_inst(&kf.in[0], 120, 72, 72, kid_hop(now), kid_pal(kid_art(kid.fr)));
             kf.n = 1;
             kid_paint(0, 0, 240, 240);
             return;
@@ -5317,7 +5465,7 @@ static void kid_draw(void)
         sig += kf.ph;
     sig += kf.blink * 7919u + kf.mouth * 104729u + kf.glow + kf.wag * 13u + (uint32_t)(kf.look + 1) * 3571u +
            (uint32_t)(kf.hat_lag + 8) * 61u;      /* (a blink, the mouth, a glow: the friend again) */
-    if (kf.n && KID_SHIMMER[kf.in[0].art] && kf.in[0].pal != kf.ice)   /* (in[0]: the friend, in front) */
+    if (kf.n && kid_shim_mask(kf.in[0].art) && kf.in[0].pal != kf.ice)   /* (in[0]: the friend, in front) */
         sig += kf.t / 60u;                                        /* (the peacock's shimmer moves: its area, each step) */
     if (y1 > (int32_t)KID_BAND_Y)
         y1 = KID_BAND_Y;

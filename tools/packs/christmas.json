@@ -1,0 +1,56 @@
+{
+  "id": "christmas",
+  "name": "CHRISTMAS",
+  "title": "Christmas",
+  "blurb": "Seven friends for the holidays: a reindeer, a gingerbread friend, a snowy owl, a candy cane, a stocking, a sleigh and a Christmas tree.",
+  "friends": [
+    {
+      "key": "reindeer", "save_id": 128,
+      "names": {"en": "REINDEER", "pt": "RENA", "de": "RENTIER", "fr": "RENNE", "es": "RENO", "it": "RENNA",
+                "nl": "RENDIER", "sv": "REN", "no": "REINSDYR", "da": "RENSDYR", "ja": "となかい", "ru": "ОЛЕНЬ"},
+      "sound": {"eng": 12, "preset": "BELL", "level": 104, "sky": "KS_SNOW", "beat": "KB_POLKA"}
+    },
+    {
+      "key": "gingerbread", "save_id": 129,
+      "names": {"en": "GINGERBREAD", "pt": "BONECO DE GENGIBRE", "de": "LEBKUCHEN", "fr": "BONHOMME", "es": "GALLETA DE JENGIBRE",
+                "it": "OMINO DI ZENZERO", "nl": "PEPERKOEK", "sv": "PEPPARKAKA", "no": "PEPPERKAKE", "da": "HONNINGKAGE",
+                "ja": "クッキー", "ru": "ПРЯНИК"},
+      "sound": {"eng": 12, "preset": "MARIMBA", "level": 120, "sky": "KS_SNOW", "beat": "KB_SKA"}
+    },
+    {
+      "key": "snowy owl", "save_id": 130,
+      "names": {"en": "SNOWY OWL", "pt": "CORUJA DA NEVE", "de": "SCHNEEEULE", "fr": "HARFANG", "es": "BÚHO NIVAL",
+                "it": "CIVETTA DELLE NEVI", "nl": "SNEEUWUIL", "sv": "FJÄLLUGGLA", "no": "SNØUGLE", "da": "SNEUGLE",
+                "ja": "しろふくろう", "ru": "ПОЛЯРНАЯ СОВА"},
+      "sound": {"eng": 7, "preset": "SOFT FLUTE", "level": 104, "sky": "KS_SNOW", "beat": "KB_LULLABY", "vib": 1},
+      "sing": [24, 23, 2, 0]
+    },
+    {
+      "key": "candy cane", "save_id": 131,
+      "names": {"en": "CANDY CANE", "pt": "BENGALA DOCE", "de": "ZUCKERSTANGE", "fr": "CANNE DE NOËL", "es": "BASTÓN DE CARAMELO",
+                "it": "BASTONCINO", "nl": "ZUURSTOK", "sv": "POLKAGRIS", "no": "POLKAGRIS", "da": "SUKKERSTANG",
+                "ja": "あめ", "ru": "ЛЕДЕНЕЦ"},
+      "sound": {"eng": 9, "preset": "KALIMBA", "level": 120, "sky": "KS_CONFETTI", "beat": "KB_DISCO"}
+    },
+    {
+      "key": "stocking", "save_id": 132,
+      "names": {"en": "STOCKING", "pt": "MEIA DE NATAL", "de": "STRUMPF", "fr": "CHAUSSETTE", "es": "CALCETÍN", "it": "CALZA",
+                "nl": "KERSTSOK", "sv": "JULSTRUMPA", "no": "JULESOKK", "da": "JULESOK", "ja": "くつした", "ru": "НОСОК"},
+      "sound": {"eng": 12, "preset": "TINE EP", "level": 100, "sky": "KS_STARS", "beat": "KB_SHUFFLE"}
+    },
+    {
+      "key": "sleigh", "save_id": 133,
+      "names": {"en": "SLEIGH", "pt": "TRENÓ", "de": "SCHLITTEN", "fr": "TRAÎNEAU", "es": "TRINEO", "it": "SLITTA",
+                "nl": "SLEE", "sv": "SLÄDE", "no": "SLEDE", "da": "KANE", "ja": "そり", "ru": "САНИ"},
+      "sound": {"eng": 12, "preset": "BELL", "level": 104, "sky": "KS_SNOW", "beat": "KB_TRAIN", "tw": [["P_REL", 70]]}
+    },
+    {
+      "key": "christmas tree", "save_id": 134,
+      "names": {"en": "CHRISTMAS TREE", "pt": "ÁRVORE DE NATAL", "de": "TANNENBAUM", "fr": "SAPIN", "es": "ÁRBOL DE NAVIDAD",
+                "it": "ALBERO DI NATALE", "nl": "KERSTBOOM", "sv": "JULGRAN", "no": "JULETRE", "da": "JULETRÆ",
+                "ja": "ツリー", "ru": "ЁЛОЧКА"},
+      "sound": {"eng": 5, "preset": "CHOIR AAH", "level": 90, "sky": "KS_STARS", "beat": "KB_LULLABY"},
+      "glow": ["gold", "yellow"]
+    }
+  ]
+}

@@ -521,6 +521,12 @@ async function switchOn() {
     syncKeys();
     send({ type: "visible", on: !document.hidden });
     midiOn();
+    const packId = new URLSearchParams(location.search).get("pack");   // ?pack=christmas: Rainbow mode's expansion pack
+    if (packId && /^[a-z]+$/.test(packId)) {                              // (?pack=none: taken away again)
+      if (packId === "none") send({ type: "pack" });
+      else fetch(`../../packs/${packId}.rbpk`).then((r) => (r.ok ? r.arrayBuffer() : null))
+        .then((b) => { if (b) send({ type: "pack", bytes: b }); }).catch(() => {});
+    }
   } catch (err) {
     removeEventListener("pagehide", onPageHide);
     stopSaving("");
