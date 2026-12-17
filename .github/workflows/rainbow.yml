@@ -163,6 +163,9 @@ jobs:
       - name: The releases (RELEASES.md in order, each named after one of the toy's own friends)
         run: python3 tools/releases.py check
 
+      - name: Check the landing pages' installer links
+        run: python3 web/test_rainbow_pages.py
+
       - name: The FM-1's flash chips (the 2026 units' UC25HQ80 too, or they cannot save or be updated)
         run: |
           mkdir -p build/host
@@ -400,19 +403,15 @@ jobs:
           DONATE: ${{ vars.DONATE_URL || secrets.DONATE_URL }}   # the tip link (a repository variable or secret: Ko-fi,
                                                                  # Buy Me a Coffee ...); none, no tip card
         run: |
-          cp -r landing/. site/
+          read -r -a languages <<< "$LANGS"
+          python3 web/make_rainbow_pages.py site "${languages[@]}" --pin "$PIN"   # (landing/, a page per language, and
+                                                                                # only the links whose builds are there)
           python3 tools/releases.py page site/whats-new                  # (What's new, from RELEASES.md)
           python3 tools/releases.py fill site/index.html                 # (the footer: this release and its friend)
-          for l in $LANGS; do                         # (a language with no page of its own in landing/ gets one made)
-            [ -f "landing/$l/index.html" ] || python3 web/make_lang_page.py "$l" "site/$l/index.html"
-          done
           repo="${{ github.repository }}"
           sed -i -e "s|@SITE@|${{ steps.pages.outputs.base_url }}|g" -e "s|@REPO@|$repo|g" site/index.html
-          for l in $LANGS; do sed -i -e "s|@SITE@|${{ steps.pages.outputs.base_url }}|g" "site/$l/index.html"; done
+          for l in "${languages[@]}"; do sed -i -e "s|@SITE@|${{ steps.pages.outputs.base_url }}|g" "site/$l/index.html"; done
           find site -name '*.html' -exec sed -i "s|@REPO@|$repo|g" {} +   # (the installers' credits)
-          if [ -z "$PIN" ]; then                      # (the note about a pinned installer is only there while it is pinned)
-            perl -0pi -e 's/\s*<!--PIN-->.*?<!--\/PIN-->//s' site/index.html
-          fi
           d=$(printf '%s' "$DONATE" | tr -d '[:space:]')   # (pasted on a phone: spaces, a line break, no https://)
           case "$d" in
             "") ;;
