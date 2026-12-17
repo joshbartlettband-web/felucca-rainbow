@@ -598,6 +598,14 @@ static struct {
     uint8_t voice0;                     /* the friend's sound's own voice mode (a mono friend: LEGATO) */
     uint8_t full;                       /* draw everything next frame */
     uint32_t hint_ms, key_ms, hop_ms, party_ms, exit_ms, play_ms, bg_ms;
+    uint32_t arr_ms;                    /* a new friend arriving (PRESETS): since (fm1_ms | 1), sliding in from arr_dir */
+    int8_t arr_dir;                     /* .. 1 from the right, -1 from the left */
+    uint32_t act_ms;                    /* the last key, button or knob: a minute after it, with nothing playing, the friend dozes */
+    uint32_t shake_ms;                  /* a wrong answer: a head shake since (fm1_ms | 1), 0 none */
+    uint32_t win_ms;                    /* a game won: a double hop and a spin since (fm1_ms | 1), 0 none */
+    uint32_t sp_t[3], sp_key;           /* the SPARKLES: when each went up (0 none); the key_ms that sent the last one */
+    uint16_t sp_col[3];                 /* .. each one's colour, its key's */
+    uint8_t sp_i;
     uint32_t help_ms;                   /* ALGORITHM turned: its card (KID_HELP) since (fm1_ms | 1), 0 none */
     uint32_t cheer_ms;                  /* the cheer's next note at (a few notes the friend plays when something is won) */
     uint8_t cheer_i, cheer_n, cheer_on; /* .. which note, how many (0 none), sounding */
@@ -2088,6 +2096,7 @@ static void kid_win(uint32_t big)
         kid_stars_set(++n);
     kid.star_dirty = 1;
     kid.star_ms = fm1_ms | 1u;
+    kid.win_ms = fm1_ms | 1u;                                    /* (two big hops and a spin; the star flies home) */
     if (n % 10u == 0u || n == KID_STAR_SKY) {                     /* (kept now) */
         kid.star_dirty = 0;
         settings_save();
@@ -2189,6 +2198,7 @@ static void kid_copy(int32_t lo, uint32_t now)
             }
         } else {                                                  /* not that one: the friend plays it again */
             kid.m_try_ms = now | 1u;
+            kid.shake_ms = now | 1u;                     /* (a shake of the head) */
             kid.m_yes_ms = kid.m_done_ms = 0;
             if (++kid.m_wrong >= 3u && kid.m_len > 2u) {
                 kid.m_len--;
@@ -2278,6 +2288,7 @@ static void kid_echo_judge(uint32_t now, int ok)
         kid_echo_again(now, 1800u);
     } else {
         kid.e_try_ms = now | 1u;
+        kid.shake_ms = now | 1u;                     /* (a shake of the head) */
         kid.e_yes_ms = 0;
         kid.e_streak = 0;
         if (++kid.e_wrong >= 3u && kid.e_level > 0u) {           /* three misses: an easier one */
@@ -2402,6 +2413,7 @@ static int kid_hilo_answer(int up, uint32_t now)                 /* OCT+ or OCT-
         kid_hilo_again(now, 1600u, 1);
     } else {                                                      /* not that way: the same two again */
         kid.h_try_ms = now | 1u;
+        kid.shake_ms = now | 1u;                     /* (a shake of the head) */
         kid.h_yes_ms = 0;
         kid.h_streak = 0;
         if (++kid.h_wrong >= 2u && kid.h_level > 0u) {
@@ -2496,6 +2508,7 @@ static void kid_game(int32_t lo)
                 kid.g_ms = now + 1700u;
             } else {                                              /* not yet: no sound of its own, the note again */
                 kid.g_try_ms = now | 1u;
+                kid.shake_ms = now | 1u;                     /* (a shake of the head) */
                 kid.g_yes_ms = 0;
                 kid.g_streak = 0;
                 kid.g_wrong++;
@@ -2866,6 +2879,8 @@ static void kid_input(void)
             kw_stamp(kid.fr);
         } else {
             kid_friend(kid_next_friend(s));
+            kid.arr_ms = fm1_ms | 1u;                 /* (sliding in from the side PRESETS turned toward) */
+            kid.arr_dir = (int8_t)(s > 0 ? 1 : -1);
         }
     }
     if ((s = panel_enc(EN_ALGO)) != 0 && kid.vol_open && !kw.on) {   /* HOME held 1 s: the grown-ups' NAME */
@@ -2961,6 +2976,8 @@ static void kid_input(void)
         kid_knobs();
         kid_hint(KH_WIGGLE);
     }
+    if (any || fm1_in.notes)                       /* (DOZING: a minute after the last of these) */
+        kid.act_ms = fm1_ms;
     if (any && kid.hello_ms) {                    /* the child is playing: the hello makes way */
         kid.hello_ms = 0;
         kid.full = 1;
@@ -3052,9 +3069,14 @@ static struct {
     uint8_t blink;                      /* everyone's eyes are closed this moment (KID_EYES) */
     uint8_t mouth;                      /* .. the mouth is open this far, the friend singing (KID_MOUTH), 0 shut */
     uint8_t wag;                        /* .. MANGO's tail: 0 up, at rest; 1 and 2 the two sides of a wag */
-    uint8_t nt_n;                       /* .. or music notes rising from a friend with no mouth (kid_notes_px) */
-    int16_t nt_x[4], nt_y[4];
-    uint8_t nt_c[4];                    /* .. each one's colour, of KID_RAINBOW */
+    uint8_t nt_n;                       /* .. or music notes rising from a friend with no mouth (kid_notes_px), and the
+                                         * sparkles and the star flying home (the same list, kid_frame_setup) */
+    int16_t nt_x[8], nt_y[8];
+    uint16_t nt_c[8];                   /* .. each one's colour */
+    uint8_t nt_k[8];                    /* .. and shape: KN_NOTE, KN_SPARK, KN_STAR */
+    int8_t look;                        /* the eyes glance toward the key: -1 left (a low key), 1 right (a high one), 0 ahead */
+    int8_t hat_lag;                     /* the hat a moment behind the hop (px: + lower, - floating up) */
+    uint8_t doze;                       /* nobody has played for a minute: eyes shut, Zs floating up */
     uint8_t glow;                       /* .. KID_GLOW's colours this much brighter (the Firefly, the Night Light) */
     /* the band */
     uint8_t band;
@@ -3090,12 +3112,19 @@ static struct {
 
 static uint32_t kid_beat_ms(void) { return 60000u / (uint32_t)clamp(song.g[G_BPM], 40, 240); }
 
+enum { KN_NOTE, KN_SPARK, KN_STAR };
+
 static int32_t kid_hop(uint32_t t)      /* how high the friend is at ms t */
 {
     int32_t h = 0;
-    uint32_t d = t - kid.hop_ms, dance = KID_BEATS[kid.beat % KB_COUNT].dance;
+    uint32_t d = t - kid.hop_ms, dance = KID_BEATS[kid.beat % KB_COUNT].dance, w = t - kid.win_ms;
     if (d < 320u)
         h = (int32_t)(18u * 4u * d * (320u - d) / (320u * 320u)) * (100 + kf.xhop) / 100;
+    if (kid.win_ms && w < 760u) {                                 /* a game won: two big hops (the second smaller) */
+        uint32_t q = w % 380u;
+        int32_t v = (int32_t)((w < 380u ? 30u : 20u) * 4u * q * (380u - q) / (380u * 380u));
+        h = v > h ? v : h;
+    }
     h += kf.xlift;
     if (song.playing && (dance == KD_HOP || dance == KD_BOTH)) {   /* a hop on every beat */
         uint32_t bm = kid_beat_ms(), half = bm / 2u, p = (t - kid.play_ms) % bm;
@@ -3167,7 +3196,27 @@ static void kid_moves(uint32_t now, int32_t *s, int32_t *h)
         }
         kid.sang = (uint8_t)singing;
         kf.wag = (uint8_t)(art == KID_PIC_MANGO && singing ? 1u + ((now / 90u) & 1u) : 0u);   /* (a happy wag) */
+        if (!notes && kid.key >= 0 && kid.key_ms == kid.hop_ms && kid.sp_key != kid.hop_ms) {   /* the SPARKLES: one */
+            uint32_t k = kid.sp_i++ % 3u;                         /* for each key, in its colour (a friend that sends */
+            kid.sp_t[k] = now ? now : 1u;                         /* notes up has those instead) */
+            kid.sp_col[k] = KID_NOTE_COL[((uint32_t)kid.key + 5u) % 12u];
+            kid.sp_key = kid.hop_ms;
+        }
+        /* DOZING: a minute with no key, button or knob and nothing playing: the eyes shut and Zs float up; a key wakes it */
+        kf.doze = (uint8_t)(!singing && !song.playing && !kid.hello_ms && now - kid.act_ms > 60000u);
+        if (kf.doze)
+            kf.blink = 1;
     }
+    kf.look = 0;                                                  /* the eyes glance toward the key, for a moment */
+    if (kid.key >= 0 && d < 1500u && kid.key != 13)
+        kf.look = (int8_t)(kid.key < 13 ? -1 : 1);
+    if (art != KID_PIC_STRETCH && art != KID_PIC_BOOMBOX && kid.key >= 0 && d < 250u) {   /* everyone: squished a */
+        int32_t q = (kid.key - 13) * 8 * (int32_t)(250u - d) / (13 * 250);                /* little on a low key, a */
+        *h = *h * (100 + q) / 100;                                                        /* little taller on a high */
+        *s = *s * (100 - q / 3) / 100;                                                    /* one (Stretch: its own) */
+    }
+    if (kf.doze)                                                  /* (asleep: slow breaths) */
+        *h = *h * (1000 + 20 * KID_SIN[(now / 90u) & 31u] / 127) / 1000;
     kf.glow = KID_GLOW[art] ? (uint8_t)((KID_SIN[(now / 50u) & 31u] + 127) * 150 / 254) : 0u;
     if (art == KID_PIC_WOBBLE && kid.key >= 0 && d < 900u)
         kf.xwig = (int8_t)(8u * (900u - d) / 900u);
@@ -3255,6 +3304,12 @@ static void kid_frame_setup(uint32_t now)
         jx = (now / 250u) & 1u ? 3 : -3;
     if ((fx >> KX_WATER) & 1u)
         jx = KID_SIN[(now / 60u) & 31u] * 5 / 127;
+    if (kid.shake_ms && now - kid.shake_ms < 450u)                /* a wrong answer: a quick shake of the head, fading */
+        jx += KID_SIN[((now - kid.shake_ms) / 10u) & 31u] * 6 * (int32_t)(450u - (now - kid.shake_ms)) / (127 * 450);
+    if (kid.arr_ms && now - kid.arr_ms < 300u) {                  /* a new friend slides in from the side it came from */
+        int32_t r = (int32_t)(300u - (now - kid.arr_ms));
+        jx += kid.arr_dir * r * r * 150 / (300 * 300);
+    }
     if (fx & (1u << KX_FREEZE | 1u << KX_ROBOT | 1u << KX_RADIO | 1u << KX_MAGIC)) {
         for (k = 0; k < 16u; k++) {                               /* each colour's brightness, in another light */
             uint32_t c = pal[k], l = (((c >> 11) << 3) * 77u + (((c >> 5) & 63u) << 2) * 150u + ((c & 31u) << 3) * 29u) >> 8;
@@ -3278,14 +3333,21 @@ static void kid_frame_setup(uint32_t now)
                  kf.pal[k - 1u]);
     }
     if (kid.chord) {                                              /* (half size: whole pixels at 2x and 3x) */
-        kid_inst(&tmp[n++], 120 - 80 + sway, s / 2, h / 2, kid_hop(now - 70u), pal);
-        kid_inst(&tmp[n++], 120 + 80 + sway, s / 2, h / 2, kid_hop(now - 140u), pal);
+        int32_t lean = kid.sang ? 10 : 0;                         /* (3 FRIENDS singing: the two lean in, hopping in turn) */
+        kid_inst(&tmp[n++], 120 - 80 + lean + sway, s / 2, h / 2, kid_hop(now - 70u), pal);
+        kid_inst(&tmp[n++], 120 + 80 - lean + sway, s / 2, h / 2, kid_hop(now - 140u), pal);
     }
     kid_inst(&tmp[n++], 120 + sway + jx, s, h, kid_hop(now), pal);
+    if (kid.win_ms && now - kid.win_ms - 190u < 190u)             /* (a game won: a spin at the top of the first hop) */
+        tmp[n - 1u].flip ^= 1u;
     for (k = 0; k < n; k++)
         kf.in[k] = tmp[n - 1u - k];
     kf.n = n;
-    kf.zz_on = (fx >> KX_SLEEPY) & 1u;
+    {
+        int32_t lag = kid_hop(now) - kid_hop(now - 90u);          /* the hat lands a moment after the friend */
+        kf.hat_lag = (int8_t)clamp(lag, -6, 6);
+    }
+    kf.zz_on = ((fx >> KX_SLEEPY) & 1u) || kf.doze;
     if (kf.zz_on) {                                               /* a Z rising by the friend's head, again and again */
         kf.zz.s = "Z";
         kf.zz.sc = 4;
@@ -3307,7 +3369,32 @@ static void kid_frame_setup(uint32_t now)
             continue;
         kf.nt_x[kf.nt_n] = (int16_t)clamp(x, 2, 222);
         kf.nt_y[kf.nt_n] = (int16_t)y;
-        kf.nt_c[kf.nt_n++] = (uint8_t)((kid.nt_t[k] / 7u + k) % 7u);
+        kf.nt_k[kf.nt_n] = KN_NOTE;
+        kf.nt_c[kf.nt_n++] = KID_RAINBOW[(kid.nt_t[k] / 7u + k) % 7u];
+    }
+    for (k = 0; k < 3u; k++) {                                    /* the SPARKLES: out from the friend's sides and up, */
+        uint32_t age = now - kid.sp_t[k];                         /* for 0.6 s */
+        int32_t side = (kid.sp_i + k) & 1u ? 1 : -1, x, y;
+        if (!kid.sp_t[k] || age >= 600u) {
+            kid.sp_t[k] = 0;
+            continue;
+        }
+        x = kf.in[0].x + kf.in[0].w / 2 - 8 + side * (kf.in[0].w / 2 - 6 + (int32_t)(age * 22u / 600u));
+        y = kf.in[0].y + kf.in[0].h / 4 - (int32_t)(age * 34u / 600u);
+        if (y < 2)
+            continue;
+        kf.nt_x[kf.nt_n] = (int16_t)clamp(x, 2, 222);
+        kf.nt_y[kf.nt_n] = (int16_t)y;
+        kf.nt_k[kf.nt_n] = KN_SPARK;
+        kf.nt_c[kf.nt_n++] = kid.sp_col[k];
+    }
+    if (kid.star_ms && now - kid.star_ms < 900u) {                /* a star won flies home, in an arc to the top right */
+        int32_t a = (int32_t)(now - kid.star_ms), x0 = kf.in[0].x + kf.in[0].w / 2 - 8, y0 = kf.in[0].y;
+        int32_t x = x0 + (220 - x0) * a / 900, y = y0 + (4 - y0) * a / 900 - KID_SIN[(a * 16 / 900) & 31] * 30 / 127;
+        kf.nt_x[kf.nt_n] = (int16_t)clamp(x, 2, 222);
+        kf.nt_y[kf.nt_n] = (int16_t)clamp(y, 2, 200);
+        kf.nt_k[kf.nt_n] = KN_STAR;
+        kf.nt_c[kf.nt_n++] = RGB(255, 210, 40);
     }
 }
 
@@ -4459,6 +4546,28 @@ static int32_t kid_face_px(const kid_inst_t *in, int32_t rx, int32_t ry)
             if (dx * dx * ay * ay + dy * dy * ax * ax <= ax * ax * ay * ay)
                 return ry == ey + 1 && dx > 2 - ax && dx < ax - 2 ? KID_INK : in->pal[(e >> 18) & 15u];
         }
+    else if (kf.look)                                             /* glancing: what is inside each eye, a pixel over */
+        for (i = 0; i < 4u; i++) {
+            uint32_t e = KID_EYES[a][i], b;
+            int32_t ex, ey, ax, ay, dy, lk = in->flip ? -kf.look : kf.look, d0, d1;
+            if (!e)
+                break;
+            ex = (int32_t)(e & 63u);
+            ey = (int32_t)((e >> 6) & 63u);
+            ax = 2 * (int32_t)((e >> 12) & 7u) - 1;               /* (inside its rim) */
+            ay = 2 * (int32_t)((e >> 15) & 7u) - 1;
+            if (ax < 1 || ay < 1)
+                continue;
+            dy = 2 * (ry - ey);
+            d0 = 2 * (rx - ex);
+            d1 = 2 * (rx - lk - ex);
+            if (d0 * d0 * ay * ay + dy * dy * ax * ax <= ax * ax * ay * ay) {
+                if (d1 * d1 * ay * ay + dy * dy * ax * ax > ax * ax * ay * ay)
+                    return -1;                                    /* (its edge as it is) */
+                b = kid_row(a, (uint32_t)ry)[rx - lk];
+                return b ? in->pal[b] : -1;
+            }
+        }
     if (kf.mouth && (m = KID_MOUTH[a]) != 0u) {
         int32_t mx = (int32_t)(m & 63u), my = (int32_t)((m >> 6) & 63u), o = kf.mouth * ((m >> 15) ? 2 : 1);   /* (big:
                                                                   * twice as far, over a mouth drawn open) */
@@ -4492,7 +4601,8 @@ static int32_t kid_friends_px(int32_t x, int32_t y)        /* the friends, front
     uint32_t i;
     for (i = 0; i < kf.n; i++) {
         const kid_inst_t *in = &kf.in[i];
-        int32_t up = kf.hat ? KID_HAT_UP * in->h / KID_PW : 0;   /* a hat may rise above the picture (KID_HAT_UP rows) */
+        int32_t up = kf.hat ? KID_HAT_UP * in->h / KID_PW + 6 : 0;   /* a hat may rise above the picture (KID_HAT_UP rows,
+                                                                     * and floating up behind a hop: kf.hat_lag) */
         int32_t sy = y - in->y, sx, ry, rx, xo;
         uint32_t b;
         if ((uint32_t)(sy + up) >= (uint32_t)(in->h + up))
@@ -4508,7 +4618,8 @@ static int32_t kid_friends_px(int32_t x, int32_t y)        /* the friends, front
         if (kf.hat) {                                    /* the hat, over the head top (KID_HAT_AT) */
             const uint8_t *at = KID_HAT_AT[in->art];
             int32_t hw = at[2], hh = KID_HAT_H * hw / KID_HAT_W, cx = in->flip ? KID_PW - 1 - (int32_t)at[0] : (int32_t)at[0];
-            int32_t hx = rx - (cx - hw / 2), hy = ry - ((int32_t)at[1] - hh);
+            int32_t lag = kf.hat_lag * (int32_t)in->invy / 256;   /* (the hop's follow-through, in the picture's pixels) */
+            int32_t hx = rx - (cx - hw / 2), hy = ry - lag - ((int32_t)at[1] - hh);
             if ((uint32_t)hx < (uint32_t)hw && (uint32_t)hy < (uint32_t)hh) {
                 uint32_t hb;
                 hx = hx * KID_HAT_W / hw;
@@ -4521,7 +4632,7 @@ static int32_t kid_friends_px(int32_t x, int32_t y)        /* the friends, front
         }
         if (ry < 0)
             continue;                                    /* (above the picture: only the hat) */
-        if ((kf.blink || kf.mouth) && in->pal != kf.ice) {        /* (FREEZE: a still face) */
+        if ((kf.blink || kf.mouth || kf.look) && in->pal != kf.ice) {   /* (FREEZE: a still face) */
             int32_t f = kid_face_px(in, rx, ry);
             if (f >= 0)
                 return f;
@@ -4615,17 +4726,20 @@ static uint16_t kid_hello_px(int32_t x, int32_t y)
  * in its colour, outlined in ink. -1: none here */
 static int32_t kid_notes_px(int32_t x, int32_t y)
 {
-    static const char *const NOTE[9] = {"...##...", "...###..", "...#.##.", "...#..#.", "...#....", ".###....",
-                                        "####....", "####....", ".##....."};
+    static const char *const SHAPE[3][9] = {
+        {"...##...", "...###..", "...#.##.", "...#..#.", "...#....", ".###....", "####....", "####....", ".##....."},
+        {"........", "...#....", "...#....", "..###...", "#######.", "..###...", "...#....", "...#....", "........"},
+        {"...#....", "..###...", "#######.", ".#####..", "..###...", ".##.##..", "##...##.", "........", "........"}};
     uint32_t i;
     for (i = 0; i < kf.nt_n; i++) {
+        const char *const *NOTE = SHAPE[kf.nt_k[i] % 3u];
         int32_t gx = x - kf.nt_x[i] + 2, gy = y - kf.nt_y[i] + 2, cx, cy, ox, oy;
         if (gx < 0 || gy < 0 || gx >= 20 || gy >= 22)
             continue;
         cx = gx / 2 - 1;
         cy = gy / 2 - 1;
         if (cx >= 0 && cy >= 0 && cx < 8 && cy < 9 && NOTE[cy][cx] == '#')
-            return KID_RAINBOW[kf.nt_c[i] % 7u];
+            return kf.nt_c[i];
         for (oy = -1; oy <= 1; oy++)                              /* (its outline: next to the note) */
             for (ox = -1; ox <= 1; ox++) {
                 int32_t ux = cx + ox, uy = cy + oy;
@@ -5151,7 +5265,7 @@ static void kid_draw(void)
     ssig = kid_staff_setup(now);
     for (i = 0; i < kf.n; i++) {
         const kid_inst_t *in = &kf.in[i];
-        int32_t up = kf.hat ? KID_HAT_UP * in->h / KID_PW : 0;   /* (the hat's headroom) */
+        int32_t up = kf.hat ? KID_HAT_UP * in->h / KID_PW + 6 : 0;   /* (the hat's headroom) */
         x0 = in->x - in->wig < x0 ? in->x - in->wig : x0;
         x1 = in->x + in->w + in->wig > x1 ? in->x + in->w + in->wig : x1;
         y0 = in->y - up < y0 ? in->y - up : y0;
@@ -5177,7 +5291,7 @@ static void kid_draw(void)
             b0 = kf.nt_y[i] - 2 < b0 ? kf.nt_y[i] - 2 : b0;
             a1 = kf.nt_x[i] + 20 > a1 ? kf.nt_x[i] + 20 : a1;
             b1 = kf.nt_y[i] + 22 > b1 ? kf.nt_y[i] + 22 : b1;
-            sig = sig * 31u + (uint32_t)kf.nt_x[i] * 7u + (uint32_t)kf.nt_y[i] * 263u + kf.nt_c[i];
+            sig = sig * 31u + (uint32_t)kf.nt_x[i] * 7u + (uint32_t)kf.nt_y[i] * 263u + kf.nt_c[i] + kf.nt_k[i] * 5u;
         }
         if (kid.nt_was) {
             a0 = kid.nx0 < a0 ? kid.nx0 : a0;
@@ -5201,7 +5315,8 @@ static void kid_draw(void)
     kid.zy0 = (int16_t)(kf.zz.y - 4);
     if (KID_WIG || kf.xwig)
         sig += kf.ph;
-    sig += kf.blink * 7919u + kf.mouth * 104729u + kf.glow + kf.wag * 13u;      /* (a blink, the mouth, a glow: the friend again) */
+    sig += kf.blink * 7919u + kf.mouth * 104729u + kf.glow + kf.wag * 13u + (uint32_t)(kf.look + 1) * 3571u +
+           (uint32_t)(kf.hat_lag + 8) * 61u;      /* (a blink, the mouth, a glow: the friend again) */
     if (kf.n && KID_SHIMMER[kf.in[0].art] && kf.in[0].pal != kf.ice)   /* (in[0]: the friend, in front) */
         sig += kf.t / 60u;                                        /* (the peacock's shimmer moves: its area, each step) */
     if (y1 > (int32_t)KID_BAND_Y)

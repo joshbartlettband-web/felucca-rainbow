@@ -16,6 +16,21 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 15 · Owl · December 17, 2026
+
+Ten new little moves for the friends:
+
+- A new friend slides in from the side you turned PRESETS toward, with a hop.
+- After a minute with nothing played, the friend dozes off: eyes shut, slow breaths and Zs floating up. A key wakes it.
+- Every friend squishes a little on a low key and stretches a little on a high one.
+- Each key sends a sparkle up in its note's color (friends without a mouth send their music notes as before).
+- A wrong answer in GUESS, HIGH OR LOW, ECHO BEAT or COPY ME gets a quick shake of the head.
+- A win gets two big hops and a spin, on top of the confetti.
+- The eyes glance toward the key, left for low notes and right for high ones.
+- A hat lands a moment after the hop, and floats up a little on the way down.
+- The star you win flies up to the top corner.
+- In 3 FRIENDS, the two friends at the sides lean in while they sing.
+
 ## 14 · Noodle · December 17, 2026
 
 - Rainbow mode in Russian, thanks to Undiy on GitHub: everything on the screen in Cyrillic capitals, the notes as ДО РЕ
