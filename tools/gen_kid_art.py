@@ -32,7 +32,7 @@ C = dict(
     dlime=(112, 180, 40), lgreen=(214, 252, 170), purple=(150, 88, 226), dpurple=(104, 56, 180),
     lpurple=(204, 164, 255), brown=(150, 92, 46), dbrown=(84, 50, 32), tan=(226, 176, 112), dtan=(186, 128, 70),
     silver=(214, 220, 236), dwhite=(204, 212, 238), sky=(150, 206, 255), glass=(212, 236, 255),
-    mint=(110, 230, 196), dmint=(52, 176, 148), tongue=(179, 38, 94), dfur=(38, 30, 50), fur=(50, 42, 66), mfur=(64, 56, 84), lfur=(84, 76, 108), sheen=(124, 118, 152),
+    mint=(110, 230, 196), dmint=(52, 176, 148), tongue=(179, 38, 94), lred=(255, 104, 104), mango=(255, 150, 40), dmango=(222, 104, 28), lmango=(255, 212, 96), ear=(176, 78, 34), dfur=(38, 30, 50), fur=(50, 42, 66), mfur=(64, 56, 84), lfur=(84, 76, 108), sheen=(124, 118, 152),
     # the shimmer (the peacock's tail): colours no other friend uses, so kid.c can find them (KID_SHIMMER) and sweep a glint
     # across them; a little apart from teal, green and gold so they are never merged with those
     pk_teal=(20, 186, 176), pk_green=(48, 172, 84), pk_gold=(248, 196, 40),
@@ -653,15 +653,41 @@ def rocket():
     return p.done()
 
 
-def strawberry():
+def strawberry():                # one smooth berry: round shoulders tapering to a soft point, lit from the top left
+    import math
     p = Pic()
-    p.poly([(4, 14), (44, 14), (24, 44)], "red")
-    p.ball(24, 20, 20, 12, "red", "dred")
-    for x, y in ((12, 20), (20, 26), (30, 25), (36, 18), (24, 34), (16, 30), (31, 33)):   # seeds
-        p.rect(x, y, x + 1, y + 1, "yellow")
-    p.poly([(12, 9), (24, 4), (36, 9), (30, 13), (24, 10), (18, 13)], "green")   # leaves
-    p.rect(23, 2, 25, 7, "dgreen")
+    top, bot, half = 11, 45, 19
+
+    def w(y):                                                    # the half width at row y
+        t = min(1.0, (y - top) / (bot - top))
+        shoulder = math.sqrt(max(0.0, 1 - (1 - min(t / 0.3, 1)) ** 2))   # (a round top)
+        return half * shoulder * (1 - t ** 1.15) ** 0.7 + (0.8 if t < 1 else 0)
+    for y in range(top, bot + 1):
+        hw = w(y + 0.5)
+        for x in range(48):
+            dx = x + 0.5 - 24
+            if abs(dx) > hw:
+                continue
+            u, v = dx / half, (y - top) / (bot - top)           # (shade: across and down the berry)
+            lit = -0.9 * u - 0.7 * v + 0.35
+            c = "lred" if lit > 0.8 else "red" if lit > -0.35 else "dred"
+            if hw - abs(dx) < 1.2 and dx > 0:
+                c = "dred"                                       # (the far edge in shadow)
+            p.px(x, y, c)
+    for row, sy in enumerate(range(16, 43, 5)):                  # seeds: staggered rows across the berry, clear of
+        for sx in range(7 + 3 * (row % 2), 44, 5):              # the edge and of the face
+            face = any(abs(sx - fx) <= rx and abs(sy - fy) <= ry for fx, fy, rx, ry in
+                       ((18, 22, 5, 5), (30, 22, 5, 5), (13, 27, 4, 3), (35, 27, 4, 3), (24, 29, 5, 3)))
+            if not face and w(sy + 1.5) - abs(sx + 0.5 - 24) >= 2.5:
+                p.px(sx, sy, "yellow"); p.px(sx, sy + 1, "dyellow")
+    for a in (-60, -30, 0, 30, 60):                              # the leafy crown: five leaves fanned over the top
+        r = math.radians(a)
+        tip = (24 + 13 * math.sin(r), 11 + 5 * math.cos(r) - 2)
+        p.poly([(24 - 3 * math.cos(r), 9), tip, (24 + 3 * math.cos(r), 9 + 2 * abs(math.sin(r)))], "green")
+    p.ell(24, 9, 6, 2, "green")
+    p.rect(23, 3, 25, 8, "dgreen")
     p.eye(18, 22, 3); p.eye(30, 22, 3)
+    p.cheek(13, 27); p.cheek(35, 27)
     p.smile(24, 29, 3)
     return p.done()
 
@@ -2243,6 +2269,30 @@ def noodle():                    # a dopey black pup, sitting, its tongue out (f
     return p.done()
 
 
+def mango():                     # MANGO: an eager puppy, sitting up with its ball, a coat the colours of a ripe mango
+    p = Pic()                    # (its tail is drawn by the toy, kid.c kid_tail_px: it wags as Mango sings)
+    p.ball(39, 42, 4, 4, "blue", "dblue")                        # its ball, ready to go
+    p.line([(36, 41), (42, 43)], "white", 1)
+    p.ball(23, 37, 12, 9, "mango", "dmango")                     # the body, sitting
+    p.ell(23, 35, 6, 4, "lmango")                                # a golden chest
+    p.ball(31, 41, 6, 5, "mango", "dmango")                      # the back leg
+    for x in (17, 25):                                           # front legs and paws
+        p.rect(x, 37, x + 3, 45, "mango")
+        p.line([(x + 4, 38), (x + 4, 44)], "dmango", 1)
+        p.ell(x + 2, 45, 3, 1, "lmango")
+    p.ball(23, 19, 12, 10, "mango", "dmango")                    # the head
+    p.poly([(12, 12), (8, 15), (7, 26), (10, 29), (14, 24), (15, 15)], "ear")     # floppy ears
+    p.poly([(34, 12), (38, 15), (39, 26), (36, 29), (32, 24), (31, 15)], "ear")
+    p.ell(23, 25, 6, 4, "lmango")                                # the muzzle
+    p.ell(23, 22, 2, 1, "black")                                 # its nose
+    p.eye(18, 18, 3); p.eye(28, 18, 3)
+    p.smile(23, 26, 2)
+    p.cheek(14, 23); p.cheek(32, 23)
+    p.rect(14, 29, 32, 30, "red")                                # a red collar, and a leaf for a tag
+    p.poly([(22, 31), (24, 31), (25, 33), (23, 35), (21, 33)], "green")
+    return p.done()
+
+
 STAND_INS = {                    # the look-alike's name: the stand-in's name and picture
     "BLUE PUP": ("SPOTTY PUP", spottypup),
     "RED PUP": ("FOX", fox),
@@ -2399,6 +2449,7 @@ FRIENDS = [
     ("STRETCH", stretch),
     ("HOT DOG", hotdog),                                          # (a request from Norway, for Pølser her)
     ("NOODLE", noodle),                                           # (drawn by zreese's daughter: their dog)
+    ("MANGO", mango),                                             # (an original puppy, after Josh's wish)
     ("GOLD DUCKY", ducky("gold", "dyellow", goldcrown)),       # the secret friend (50 stars): always the last
 ]
 SECRET_FRIEND = "GOLD DUCKY"
@@ -2424,7 +2475,7 @@ SAVE_ID = {
     "FIREFLY": 85, "TRICERATOPS": 86, "STEGOSAURUS": 87, "PIZZA": 88, "DONUT": 89, "BANANA": 90,
     "TRAIN": 91, "FIRE TRUCK": 92, "SCHOOL BUS": 93, "HELICOPTER": 94, "PEACOCK": 95, "WOBBLE": 96,
     "QUEEN BUTTERFLY": 97, "BOOMBOX": 98, "POM-POM": 99, "STRETCH": 100, "HOT DOG": 101, "NOODLE": 102,
-    "GOLD DUCKY": 103,
+    "GOLD DUCKY": 103, "MANGO": 104,
 }
 
 
