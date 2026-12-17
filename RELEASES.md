@@ -16,6 +16,16 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 14 · Noodle · December 17, 2026
+
+- Rainbow mode in Russian, thanks to Undiy on GitHub: everything on the screen in Cyrillic capitals, the notes as ДО РЕ
+  МИ, the friends' names in Russian, and two Russian songs in FOLLOW, Ёлочка and Во поле берёза стояла. The other
+  versions play them too, with a Russian flag.
+- The installer and the FM-1 say Rainbow mode, not only Felucca, so it's clear what you're putting on it. Thanks to
+  mentoc3000 on GitHub.
+- The site keeps working if a firmware build fails: the pages show only the links that work, and the browser version
+  is always there. Thanks to mentoc3000 too.
+
 ## 13 · Mango · December 17, 2026
 
 - A new friend: Mango, an eager puppy with a mango-orange coat, floppy ears and its ball. Every note is a happy yip,

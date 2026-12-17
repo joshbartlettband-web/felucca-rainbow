@@ -43,6 +43,8 @@ Thank you to the people who suggested these on r/MVaveFM1:
 | zreese and their 9-year-old daughter (GitHub) | Their dog, drawn pixel for pixel | **NOODLE**: every note a giant dog's yawn |
 | kbrooks (GitHub) | Chords spelled with flats, and flats on the staff | **Flats**: C D# G is C Eb G, and the staff agrees with the band |
 | mentoc3000 (GitHub) | Friends and beats that keep their place in saved songs, and a full band kept whole in WRITE | **WRITE**'s save IDs |
+| Undiy (GitHub) | Rainbow mode in Russian | **Rainbow mode in Russian**: Cyrillic capitals, ДО РЕ МИ, Russian names and two Russian songs |
+| mentoc3000 (GitHub) | The Rainbow mode name on the installer and the FM-1, and a site that keeps working when a firmware build fails | The installer's and FM-1's name; the site's fallback |
 | rondlite (GitHub) | Better Dutch: names without double meanings, lines finished and grammatical | **Rainbow mode in Dutch**, revised |
 
 The characters are original drawings in the spirit of the suggestions, not copies. They are credited on the website and on the
