@@ -7,8 +7,8 @@ SCRIPT = "cyrillic"
 DOREMI = True
 
 SUBS = {'{"ACID", 124, KD_BOTH': '{"ХАУС", 124, KD_BOTH',   # the ACID beat's own name ("ACID" is also a sound kid.c looks up)
-        '{"DO", "DO#", "RE", "RE#", "MI", "FA", "FA#", "SOL", "SOL#", "LA", "LA#", "SI"}':
-        '{"ДО", "ДО#", "РЕ", "РЕ#", "МИ", "ФА", "ФА#", "СОЛЬ", "СОЛЬ#", "ЛЯ", "ЛЯ#", "СИ"}',
+        '{"DO", "REb", "RE", "MIb", "MI", "FA", "FA#", "SOL", "LAb", "LA", "SIb", "SI"}':
+        '{"ДО", "РЕb", "РЕ", "МИb", "МИ", "ФА", "ФА#", "СОЛЬ", "ЛЯb", "ЛЯ", "СИb", "СИ"}',
         # the drum friends' words that are also compared with a kit's lane names (str_eq), so only the list of words changes
         '"TOM", "CONGA",': '"ТОМ", "КОНГА",', '"CLAVE", "': '"КЛАВЕ", "'}
 
@@ -21,7 +21,7 @@ PAGE = {   # its page on the site (web/make_lang_page.py)
     'note': 'Нет FM-1? Играть всё равно можно: клавишами на экране или клавиатурой компьютера. Установщик и страница с браузерной версией пока на английском, а сама игрушка общается на русском.',
     'inside': 'Что внутри',
     'facts': ['Всё на экране по-русски, а ноты подписаны «до», «ре», «ми», как в школе. Каждая клавиша показывает свою ноту, крупно и своим цветом.',
-              '101 друг, у каждого свой рисунок, звук, небо и любимый ритм, и у всех русские имена: ЕДИНОРОГ, СНЕГОВИК, МОРСКОЙ КОНЁК.',
+              '103 друга, у каждого свой рисунок, звук, небо и любимый ритм, и у всех русские имена: ЕДИНОРОГ, СНЕГОВИК, МОРСКОЙ КОНЁК.',
               'В игре УЧИМ ПЕСНЮ загорается следующая клавиша. Сначала идут 10 песен этой версии, среди них ЁЛОЧКА, ВО ПОЛЕ БЕРЁЗА и КОЛЫБЕЛЬНАЯ Брамса, а потом песни из других версий, каждая со своим флажком.',
               'Для взрослых: подержите HOME секунду, потом OCT- или OCT+ для громкости, или поверните KNOB 1 влево, чтобы убрать нотный стан. HOME и SAVE вместе на 3 секунды переключают в полноценный режим Felucca.'],
     'songs': 'Песни',
@@ -32,7 +32,8 @@ PAGE = {   # its page on the site (web/make_lang_page.py)
 WORDS = {
     # ALGORITHM
     "1 FRIEND": "1 ДРУГ", "3 FRIENDS": "3 ДРУГА", "STRUM": "АРФА", "ACCORDION": "АККОРДЕОН", "GUESS": "УГАДАЙ",
-    "FOLLOW": "УЧИМ ПЕСНЮ", "CHORDS": "АККОРДЫ", "COPY ME": "ПОВТОРИ",
+    "FOLLOW": "УЧИМ ПЕСНЮ", "CHORDS": "АККОРДЫ", "COPY ME": "ПОВТОРИ", "ECHO BEAT": "ЭХО-РИТМ",
+    "HIGH OR LOW": "ВЫШЕ-НИЖЕ", "UP OR DOWN?": "ВЫШЕ? НИЖЕ?",
     # the cards (ALGORITHM turned): up to 3 lines of 17
     "EVERY KEY PLAYS\\nONE NOTE\\nTRY THE KNOBS TOO": "КАЖДАЯ КЛАВИША\\nИГРАЕТ НОТУ\\nКРУТИ РУЧКИ",
     "EVERY KEY PLAYS\\nA BIG CHORD\\nFIND MAGIC ONES": "КАЖДАЯ КЛАВИША\\nИГРАЕТ АККОРД\\nИЩИ ВОЛШЕБНЫЕ",
@@ -42,6 +43,8 @@ WORDS = {
     "PLAY THE KEY\\nTHAT LIGHTS UP\\nSEQ PICKS A SONG": "НАЖМИ КЛАВИШУ\\nКОТОРАЯ СВЕТИТСЯ\\nSEQ ДРУГАЯ ПЕСНЯ",
     "HOLD ALL THE KEYS\\nTHAT LIGHT UP\\nSEQ PICKS LESSONS": "ДЕРЖИ ВСЕ КЛАВИШИ\\nКОТОРЫЕ СВЕТЯТСЯ\\nSEQ ВЫБИРАЕТ УРОК",
     "LISTEN TO THE\\nFRIEND\\nTHEN PLAY IT BACK": "СЛУШАЙ ДРУГА\\nИ ПОВТОРИ",
+    "LISTEN TO THE\\nRHYTHM THEN TAP\\nIT ON ANY KEY": "СЛУШАЙ РИТМ\\nПОВТОРИ ЕГО\\nЛЮБОЙ КЛАВИШЕЙ",
+    "TWO NOTES PLAY\\nHIGHER PRESS OCT+\\nLOWER PRESS OCT-": "ДВЕ НОТЫ\\nВЫШЕ ЖМИ OCT+\\nНИЖЕ ЖМИ OCT-",
     # the top row's tricks
     "HICCUP": "ЗАПИНКА", "BACKWARDS": "НАОБОРОТ", "SLEEPY": "СОННЫЙ", "SQUEAKY": "МАЛЫШ", "GIANT": "ВЕЛИКАН",
     "FREEZE": "ЗАМРИ", "BUZZ": "ЖУЖЖАНИЕ", "CAVE": "ПЕЩЕРА", "UNDERWATER": "ПОД ВОДОЙ", "MAGIC": "ВОЛШЕБСТВО",
@@ -97,7 +100,7 @@ NAMES = {   # the friends (and the look-alikes' stand-ins): one line of 13, or t
     "DONUT": "ПОНЧИК", "BANANA": "БАНАН", "TRAIN": "ПОЕЗД", "FIRE TRUCK": "ПОЖАРНАЯ МАШИНА", "SCHOOL BUS": "АВТОБУС",
     "HELICOPTER": "ВЕРТОЛЁТ", "GOLD DUCKY": "ЗОЛОТОЙ УТЁНОК", "PEACOCK": "ПАВЛИН",
     "WOBBLE": "ЖЕЛЕЙКА", "QUEEN BUTTERFLY": "КОРОЛЕВА БАБОЧЕК", "BOOMBOX": "МАГНИТОФОН", "POM-POM": "ПОМПОН",
-    "STRETCH": "ПРУЖИНКА", "HOT DOG": "ХОТ-ДОГ",
+    "STRETCH": "ПРУЖИНКА", "HOT DOG": "ХОТ-ДОГ", "NOODLE": "НУДЛ", "MANGO": "МАНГО",
     "SPOTTY PUP": "ПЯТНИСТЫЙ ЩЕНОК", "FOX": "ЛИСА", "FUZZY": "ПУШИСТИК", "BIG BLUE": "БОЛЬШОЙ СИНИЙ", "SPIDER": "ПАУК",
     "PUMPKIN": "ТЫКВА", "CHICK": "ЦЫПЛЁНОК", "BAT": "ЛЕТУЧАЯ МЫШЬ", "HORSE": "ЛОШАДЬ", "CACTUS": "КАКТУС",
     "ALIEN": "ИНОПЛАНЕТЯНИН", "RAINBOW MOM": "МАМА-РАДУГА", "GREEN GRANNY": "ЗЕЛЁНАЯ БАБУЛЯ", "PIXIE": "ФЕЯ",
