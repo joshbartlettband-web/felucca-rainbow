@@ -408,6 +408,10 @@ jobs:
                                                                                 # only the links whose builds are there)
           python3 tools/releases.py page site/whats-new                  # (What's new, from RELEASES.md)
           python3 tools/releases.py fill site/index.html                 # (the footer: this release and its friend)
+          for j in tools/packs/*.json; do                # (the expansion packs, for the installer and Try it: /packs/, /LL/packs/)
+            python3 tools/make_pack.py "$(basename "$j" .json)" site/packs
+          done
+          for l in "${languages[@]}"; do cp -r site/packs "site/$l/packs"; done
           repo="${{ github.repository }}"
           sed -i -e "s|@SITE@|${{ steps.pages.outputs.base_url }}|g" -e "s|@REPO@|$repo|g" site/index.html
           for l in "${languages[@]}"; do sed -i -e "s|@SITE@|${{ steps.pages.outputs.base_url }}|g" "site/$l/index.html"; done

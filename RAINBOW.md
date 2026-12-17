@@ -372,6 +372,25 @@ They are stored a row at a time as runs of one colour (`KID_RLE`: 54 KB for all 
 The characters are original drawings in the spirit of the ones children love, not copies, because this
 repository and its website are public.
 
+## Expansion packs
+
+More friends for those who want them, without making Rainbow mode bigger for everyone (Josh's idea; release 16). A pack
+is made by `tools/make_pack.py` from `tools/packs/NAME.json` and `NAME.py` (how: `tools/packs/README.md`), and goes into
+user sample slot USR3 from the installer page, with the editor's slot upload (`editor.c` `ED_SMP_BEGIN`, `WRITE` 256
+bytes at a time, `END` with the header, which the FM-1 writes only after checking the friends' CRC). `kid_pack_scan`
+reads every slot at start-up and after an upload or an erase. Its friends come after the built-in ones (`kid_nf`):
+pictures at 4 bits a pixel (`KP_ART` ..), palettes, eyes and mouths, glow, hat place, sounds (`kid_snd`), skies, beats
+and names in all twelve languages (UTF-16, drawn with the build's letters, `KID_CP`; a missing letter: the English
+name). WRITE saves a band friend by its save ID in 8 bits since this release (version 4); a pack friend is 128 .. 255,
+and if its pack is gone its notes play with DUCKY. In the browser version `?pack=christmas` adds the pack and
+`?pack=none` takes it away, kept with the rest of its saved flash. Packs need the FM-1's third user slot, so not on
+the SMK-37 yet.
+
+The first pack, Christmas, has seven: a reindeer with a red nose and a bell (FM6's BELL, POLKA), a gingerbread friend
+(MARIMBA, SKA), a snowy owl in a red scarf (WHEEL's SOFT FLUTE, LULLABY), a candy cane (PHYS's KALIMBA, DISCO), a
+stocking with a toy star peeking out (TINE EP, SHUFFLE), a sleigh full of presents that sends notes up (BELL, TRAIN) and
+a Christmas tree with a star and lights that glow (CHOIR AAH, LULLABY), under snowy, starry and confetti skies.
+
 ## Other languages
 
 Each language is its own firmware file, so nothing has to be cut to fit: each package carries only its own words and songs.

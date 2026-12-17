@@ -69,6 +69,13 @@
       <button id="name-go" data-t="nameGo"></button></p>
     <p class="small" data-t="nameHelp"></p>
   </section>
+  <section style="margin-top:20px" id="packs">
+    <p><span data-t="packTitle"></span></p>
+    <p><img src="../../packs/christmas.png" alt="" style="max-width:100%;image-rendering:pixelated;border-radius:8px"></p>
+    <p><button id="pack-add" data-t="packAdd"></button> <button id="pack-off" data-t="packOff"></button>
+       <a href="../try/?pack=christmas" data-t="packTry"></a></p>
+    <p class="small" data-t="packHelp"></p>
+  </section>
   <details style="margin-top:24px">
     <summary data-t="stockTitle"></summary>
     <p class="small" data-t="back"></p>
@@ -187,6 +194,10 @@ const TEXT = {
  * spaces; the reply: rc, the name kept). Nothing goes to a server, and the page keeps nothing. */
 Object.assign(TEXT.ja, {
   nameTitle: "起動時のあいさつに出る名前（任意、アルファベット10文字まで）", nameGo: "名前を送る",
+  packTitle: "拡張パック：クリスマス（7 人のともだち）", packAdd: "FM-1 に入れる", packOff: "外す", packTry: "ブラウザで試す",
+  packHelp: "USB で FM-1 に送ります（数秒）。ともだちは PRESETS の最後に加わります。サンプルのスロット USR3 を使うので、そこにあるサンプルは消えます。",
+  packSending: "パックを送っています… ", packDone: "入りました。PRESETS で最後の方へ回してください。", packRemoved: "パックを外しました。",
+  packFail: "うまくいきませんでした（", packNoDevice: "Rainbow mode の FM-1 が見つかりません。USB で接続して、もう一度押してください。",
   nameHelp: "名前は USB で FM-1 にだけ送られ、サーバーには送られません。インストール前に入力しておくと、インストールの後で送ります。いつでも接続して「名前を送る」を押せます。空欄で送ると名前を消します。FM-1 本体では: HOME を1秒押したまま ALGORITHM を回します。",
   nameSaved: "保存しました。次の起動からあいさつします: ", nameCleared: "名前を消しました。あいさつは HI! に戻ります。",
   nameBad: "使えるのは A〜Z と空白だけです。", nameFlash: "FM-1 に保存できませんでした。もう一度押してください。",
@@ -195,6 +206,10 @@ Object.assign(TEXT.ja, {
 });
 Object.assign(TEXT.en, {
   nameTitle: "A name for the hello at power-up (optional, up to 10 letters)", nameGo: "Send the name",
+  packTitle: "Expansion pack: Christmas (7 friends)", packAdd: "Add to my FM-1", packOff: "Remove", packTry: "Try them in your browser",
+  packHelp: "Sent over USB to the FM-1 in a few seconds. The new friends come after the others in PRESETS. A pack uses the sample slot USR3, so a sample there is replaced. Not on the SMK-37 yet.",
+  packSending: "Sending the pack… ", packDone: "Done. Turn PRESETS to the end of the friends to meet them.", packRemoved: "The pack is removed.",
+  packFail: "That didn't work (", packNoDevice: "No FM-1 with Rainbow mode found. Connect it by USB and press again.",
   nameHelp: "The name goes over USB to the FM-1 only, never to a server. Type it before installing and it is sent when the install is done, or connect any time and press Send. Sending it empty clears it. On the FM-1 itself: hold HOME for a second, then turn ALGORITHM.",
   nameSaved: "Saved. From the next power-on it says hello to ", nameCleared: "Cleared. The hello goes back to HI!",
   nameBad: "Letters A to Z and spaces only.", nameFlash: "The FM-1 could not save it. Press Send again.",
@@ -495,6 +510,50 @@ async function sendName(tries = 1) {
   }
 }
 $("name-go").addEventListener("click", () => { if (!writing) sendName(1); });
+
+/* an expansion pack (tools/make_pack.py): the editor's user-slot upload (ED_SMP_BEGIN, WRITE, END) into slot USR3. BEGIN
+ * erases its header (a pack already there is gone: that is all "Remove" does), WRITE sends the friends 256 bytes at a
+ * time from 512, END the header last: the FM-1 checks the friends' CRC before it writes it (editor.c ed_smp_end) */
+const SMP = { BEGIN: 11, WRITE: 12, END: 13 }, PACK_SLOT = 2;
+const pack7 = (b) => { const o = []; for (let i = 0; i < b.length; i += 7) { const g = [...b.slice(i, i + 7)];
+  o.push(g.reduce((m, x, j) => m | (((x >> 7) & 1) << j), 0)); for (const x of g) o.push(x & 0x7F); } return o; };
+async function packRun(bytes) {
+  let midi;
+  try { midi = await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { sayK("denied"); return; }
+  const isF = (p) => /melodee|felucca|rainbow/i.test(p.name || "") && p.state !== "disconnected";
+  const input = [...midi.inputs.values()].find(isF), output = [...midi.outputs.values()].find(isF);
+  if (!input || !output) { sayK("packNoDevice"); return; }
+  const ask = (cmd, args, ms = 4000) => new Promise((res) => {
+    const to = setTimeout(() => { input.onmidimessage = null; res(null); }, ms);
+    input.onmidimessage = (e) => {
+      const d = e.data;
+      if (d[0] === 0xF0 && d[1] === 0x7D && d[2] === 0x46 && d[3] === 0x4C && d[4] === cmd) { clearTimeout(to); input.onmidimessage = null; res(d); }
+    };
+    output.send([0xF0, 0x7D, 0x46, 0x4C, cmd, ...args, 0xF7]);
+  });
+  const rc = (d, at) => (d ? d[at] : 99);
+  writing = true;
+  try {
+    let d = await ask(SMP.BEGIN, [PACK_SLOT], 8000);
+    if (rc(d, 6)) { sayK("packFail", `BEGIN ${rc(d, 6)})`); return; }
+    if (!bytes) { sayK("packRemoved"); return; }
+    for (let off = 512; off < bytes.length; off += 256) {
+      sayK("packSending", Math.round((100 * off) / bytes.length) + " %");
+      const chunk = bytes.slice(off, Math.min(off + 256, bytes.length));
+      d = await ask(SMP.WRITE, [PACK_SLOT, off & 0x7F, (off >> 7) & 0x7F, (off >> 14) & 0x7F, ...pack7(chunk)]);
+      if (rc(d, 9)) { sayK("packFail", `WRITE ${off}: ${rc(d, 9)})`); return; }
+    }
+    d = await ask(SMP.END, [PACK_SLOT, ...pack7(bytes.slice(0, 480))], 8000);
+    if (rc(d, 6)) { sayK("packFail", `END ${rc(d, 6)})`); return; }
+    sayK("packDone");
+  } finally { writing = false; }
+}
+$("pack-add").addEventListener("click", async () => {
+  if (writing) return;
+  try { const r = await fetch("../../packs/christmas.rbpk"); if (!r.ok) throw new Error(r.status); packRun(new Uint8Array(await r.arrayBuffer())); }
+  catch (e) { sayK("packFail", e.message + ")"); }
+});
+$("pack-off").addEventListener("click", () => { if (!writing) packRun(null); });
 </script>
 </body>
 </html>

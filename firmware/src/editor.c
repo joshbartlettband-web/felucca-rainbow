@@ -101,6 +101,9 @@ static int ed_smp_erase(uint32_t k, uint32_t all)  /* header sector, or the whol
         fm1_wdt_feed();
     }
     ed_smp_inval(k);
+#ifdef KP_MAGIC
+    kid_pack_scan();                               /* (a pack in it is gone: its friends with it) */
+#endif
     return rc;
 }
 static int ed_flash_stop(void);
@@ -113,6 +116,22 @@ static int ed_smp_end(uint32_t k, const uint8_t *a, uint32_t na)
 #endif
     if (ed_unpack7(a, na, ed_smp_buf, sizeof(smp_user_hdr_t)) != sizeof(smp_user_hdr_t))
         return 1;
+#ifdef KP_MAGIC
+    if (h->magic == KP_MAGIC) {                        /* Rainbow mode's expansion pack (kid.c): its friends' data, checked */
+        if (usr_nz[k])
+            return 2;
+        if (ed_flash_stop())
+            return 1;
+        ed_smp_inval(k);
+        if (!kid_pack_ok((const kp_hdr_t *)ed_smp_buf, smp_user_xip(k) + SMP_USER_DATA))
+            return 3;
+        if (fl_write(ed_smp_slot(k), ed_smp_buf, sizeof(smp_user_hdr_t)))
+            return 4;
+        ed_smp_inval(k);
+        kid_pack_scan();
+        return 0;
+    }
+#endif
     if (h->magic != SMP_USER_MAGIC || h->version != 1 || !h->nz || h->nz > 16u ||
         h->data_len > SMP_USER_SIZE - SMP_USER_DATA)
         return 2;

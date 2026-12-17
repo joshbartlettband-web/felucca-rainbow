@@ -16,6 +16,14 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 16 · Penguin · December 17, 2026
+
+- Expansion packs: extra friends you can add to an FM-1 from the installer page, over USB in a few seconds, and remove
+  again. They come after the others in PRESETS, with their own pictures, sounds, skies, beats and names in every
+  language. A song written with them keeps its notes if the pack goes.
+- The first pack is Christmas: a reindeer, a gingerbread friend, a snowy owl, a candy cane, a stocking, a sleigh and a
+  Christmas tree. Try them in the browser version too.
+
 ## 15 · Owl · December 17, 2026
 
 Ten new little moves for the friends:

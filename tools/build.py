@@ -122,7 +122,8 @@ def generate():
             [tools / "gen_samples.py", GEN / "felucca_samples.h"],
             [tools / "gen_kid_art.py", GEN / "kid_art.h"],
             [tools / "gen_kid_lang.py", "world", GEN / "kid_world.h"],
-            [tools / "releases.py", "header", GEN / "rainbow_release.h"]]
+            [tools / "releases.py", "header", GEN / "rainbow_release.h"]] + \
+           [[tools / "make_pack.py", j.stem, GEN.parent / "packs"] for j in sorted((tools / "packs").glob("*.json"))]   # (the expansion packs)
     procs = [subprocess.Popen([sys.executable, *map(str, c)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               text=True) for c in cmds]
     failed = []
