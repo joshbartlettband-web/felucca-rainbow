@@ -138,11 +138,12 @@
       <div class="buttons">
         <a class="btn" href="webapp/try/">Try it in your browser</a>
         <a class="btn alt" href="#how-to-play">How to play: a video</a>
-        <a class="btn alt" href="webapp/installer/">Put it on an FM-1</a>
+        <!--INSTALLER--><a class="btn alt" href="webapp/installer/">Put it on an FM-1</a><!--/INSTALLER-->
         <a class="btn alt" href="readme/">Every control</a>
       </div>
       <!--PIN--><p class="lede" style="font-size:1rem;margin:0 0 .6rem">Heads up: the FM-1 installer still has the last version while we check the new one. The browser version has everything.</p><!--/PIN-->
-      <p class="lede" style="font-size:1rem;margin:0 0 .6rem">In other languages, each with its own songs first: <a href="pt/" lang="pt-BR">Português</a>, <a href="es/" lang="es">Español</a>, <a href="fr/" lang="fr">Français</a>, <a href="it/" lang="it">Italiano</a>, <a href="de/" lang="de">Deutsch</a>, <a href="nl/" lang="nl">Nederlands</a>, <a href="sv/" lang="sv">Svenska</a>, <a href="no/" lang="nb">Norsk</a>, <a href="da/" lang="da">Dansk</a>, <a href="ja/" lang="ja">日本語</a>.</p>
+      <!--BROWSER-ONLY <p class="lede" style="font-size:1rem;margin:0 0 .6rem">The FM-1 installer is down for now. You can still play in your browser.</p>-->
+      <p class="lede" style="font-size:1rem;margin:0 0 .6rem">In other languages, each with its own songs first: <a href="pt/" lang="pt-BR">Português</a>, <a href="es/" lang="es">Español</a>, <a href="fr/" lang="fr">Français</a>, <a href="it/" lang="it">Italiano</a>, <a href="de/" lang="de">Deutsch</a>, <a href="nl/" lang="nl">Nederlands</a>, <a href="sv/" lang="sv">Svenska</a>, <a href="no/" lang="nb">Norsk</a>, <a href="da/" lang="da">Dansk</a>, <a href="ja/" lang="ja">日本語</a>, <a href="ru/" lang="ru">Русский</a>.</p>
       <p class="lede" style="font-size:1rem;margin:0">No FM-1? You can still play. Use the keys on the screen or your computer keyboard.</p>
       <p class="lede" style="font-size:1rem;margin:.6rem 0 0"><a href="rainbow-mode.mp4" download="rainbow-mode.mp4">Download the video</a> (one minute) if you want to share it.</p>
     </div>
@@ -199,14 +200,14 @@
       <a class="btn" href="webapp/try/">Open the demo</a>
       <small>Turn your sound on. You might need to tap once to get it going.</small>
     </div>
-    <div class="card">
+    <!--INSTALLER--><div class="card">
       <h3>On an M-VAVE FM-1</h3>
       <p>Plug it in with USB and press Install. It takes about a minute.</p>
       <a class="btn alt" href="webapp/installer/">Open the installer</a>
       <small>You'll need Chrome or Edge on a computer or an Android phone, and a USB cable. Safari and iPhones can't do it.</small>
       <small>Using RemoteFM1 or m-flasher instead? Here's the file: <a href="firmware/rainbow-mode.fwsc" download>rainbow-mode.fwsc</a> (always the version the installer has). The installer backs up your FM-1 first; those apps may not.</small>
       <small>FM-1s sold from autumn 2026 have a new memory chip. Older versions of Rainbow mode (and of other custom firmwares) didn't know it, so they couldn't save and wouldn't update. The version here works with it. If your FM-1 is already stuck on an older one, the installer has a rescue: open it and look for "Rescue an FM-1 that refuses updates".</small>
-    </div>
+    </div><!--/INSTALLER-->
     <div class="card">
       <h3>On an M-VAVE SMK-37</h3>
       <p>Rainbow mode runs on the SMK-37 keyboard too, with its pads lit in the note colors. The Elite, the MKE&#8209;P37 and the Starrykey&nbsp;37 Play work the same way.</p>
@@ -224,10 +225,10 @@
     </div>
   </div>
   <!--/DONATE-->
-  <details>
+  <!--INSTALLER--><details>
     <summary>Is it safe? Can I go back?</summary>
     <p>Yes. The installer page has a "Return to official V15" section. You grab the official file from M-VAVE's website, and the installer backs up your FM-1 before it switches back. Installing firmware is always at your own risk. This is a fan project. M-VAVE didn't make it and doesn't endorse it.</p>
-  </details>
+  </details><!--/INSTALLER-->
   <details>
     <summary>How do I leave Rainbow mode?</summary>
     <p>Hold HOME and SAVE together for 3 seconds. You get the full Felucca synth, with your last session right where you left it. Rainbow mode comes back the next time the FM-1 is switched on.</p>
@@ -377,7 +378,8 @@
     <li><b>zreese</b>'s 9-year-old daughter drew Noodle, their dog, and zreese sent it in on GitHub.</li>
     <li><b>rondlite</b> on GitHub made the Dutch version read better.</li>
     <li><b>kbrooks</b> on GitHub spelled the chords with flats, so C D# G reads C Eb G.</li>
-    <li><b>mentoc3000</b> on GitHub lit the keys in WRITE and made saved songs keep their friends and beats.</li>
+    <li><b>mentoc3000</b> on GitHub lit the keys in WRITE, made saved songs keep their friends and beats, put Rainbow mode's name on the installer and kept the site working when a build fails.</li>
+    <li><b>Undiy</b> on GitHub made the Russian version.</li>
   </ul>
   <p style="color:var(--soft);font-size:.95rem">Got an idea for a friend, a sound or a game? Tell us on r/MVaveFM1. Everyone is listed in <a href="https://github.com/@REPO@/blob/main/CREDITS.md">CREDITS.md</a>.</p>
 </section>

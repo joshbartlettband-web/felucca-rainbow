@@ -1,4 +1,4 @@
-# Building Felucca
+# Building Rainbow mode
 
 The build makes three files in `build/`:
 
@@ -98,7 +98,7 @@ keeps the flash's storage sectors (projects, user presets, settings) in the brow
 If you open a second tab, you can still play there. Close the tab that's saving and reload the other one
 to save there. Browsers without Web Locks can play with temporary changes. Not emulated: USB (audio,
 MIDI out, the editor, updates), TRS MIDI and the user sample slots. A build of it is on the site:
-<https://hugelton.github.io/Felucca/webapp/try/>.
+[Try Rainbow mode in your browser](https://joshbartlettband-web.github.io/felucca-rainbow/webapp/try/).
 
 Run the Chromium save check after `web/emu/build.sh`.
 
@@ -132,8 +132,8 @@ does the same for the cost files.
 
 ## Install
 
-Use the web installer in Chrome or Edge:
-<https://hugelton.github.io/Felucca/webapp/installer/>. It installs the released package.
+Open the [Rainbow mode installer](https://joshbartlettband-web.github.io/felucca-rainbow/webapp/installer/)
+in Chrome or Edge to install the released package.
 
 From the command line (needs `pip3 install mido python-rtmidi`):
 
