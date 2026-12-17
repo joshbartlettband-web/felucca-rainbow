@@ -16,6 +16,11 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 12.1 · Ladybug · December 17, 2026
+
+- Noodle has some shading now, in the same shape as the drawing: lit from the top left, with a rounded head and body,
+  a little shine on top of the head, and shadow on the far side.
+
 ## 12 · Ladybug · December 16, 2026
 
 - Flats: a chord is spelled the way musicians write it, so C D# G is C Eb G, a C minor chord, and the staff writes

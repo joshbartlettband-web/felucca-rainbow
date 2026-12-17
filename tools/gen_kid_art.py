@@ -32,7 +32,7 @@ C = dict(
     dlime=(112, 180, 40), lgreen=(214, 252, 170), purple=(150, 88, 226), dpurple=(104, 56, 180),
     lpurple=(204, 164, 255), brown=(150, 92, 46), dbrown=(84, 50, 32), tan=(226, 176, 112), dtan=(186, 128, 70),
     silver=(214, 220, 236), dwhite=(204, 212, 238), sky=(150, 206, 255), glass=(212, 236, 255),
-    mint=(110, 230, 196), dmint=(52, 176, 148), tongue=(179, 38, 94),
+    mint=(110, 230, 196), dmint=(52, 176, 148), tongue=(179, 38, 94), dfur=(38, 30, 50), fur=(50, 42, 66), mfur=(64, 56, 84), lfur=(84, 76, 108), sheen=(124, 118, 152),
     # the shimmer (the peacock's tail): colours no other friend uses, so kid.c can find them (KID_SHIMMER) and sweep a glint
     # across them; a little apart from teal, green and gold so they are never merged with those
     pk_teal=(20, 186, 176), pk_green=(48, 172, 84), pk_gold=(248, 196, 40),
@@ -2209,11 +2209,37 @@ NOODLE = [
 
 
 def noodle():                    # a dopey black pup, sitting, its tongue out (from a pixel drawing)
+    """The drawing's shape exactly, with its black given some form, lit from the top left: each pixel's shade from how
+    far the body runs on toward the light and away from it (the head and the body each a rounded form), a glint on the
+    head, and shadow where the front leg meets the body"""
+    cells = {(x, y): ch for y, row in enumerate(NOODLE) for x, ch in enumerate(row) if ch != "."}
+    fill = {(2 * x + sx, 2 * y + sy) for (x, y) in cells for sx in (0, 1) for sy in (0, 1)}
+    head = lambda y: y < 22                                     # (the head: down to the chin, in the 2 x 2 pixels)
+
+    def run(x, y, dx, dy):
+        n = 0
+        while (x + dx * (n + 1), y + dy * (n + 1)) in fill and head(y + dy * (n + 1)) == head(y):
+            n += 1
+        return n
+    tones = ["black", "dfur", "fur", "mfur", "lfur"]
     p = Pic()
-    for y, row in enumerate(NOODLE):
-        for x, ch in enumerate(row):
-            if ch != ".":
-                p.rect(7 + 2 * x, 1 + 2 * y, 8 + 2 * x, 2 + 2 * y, {"#": "black", "w": "white", "t": "tongue"}[ch])
+    for (x, y), ch in cells.items():
+        for sx in (0, 1):
+            for sy in (0, 1):
+                fx, fy = 2 * x + sx, 2 * y + sy
+                c = {"w": "white", "t": "tongue"}.get(ch)
+                if c is None:
+                    toward = min(run(fx, fy, -1, -1), run(fx, fy, -1, 0) + 2, run(fx, fy, 0, -1) + 2)
+                    away = min(run(fx, fy, 1, 1), run(fx, fy, 1, 0) + 2, run(fx, fy, 0, 1) + 2)
+                    t = (away + 1) / (toward + away + 2)         # (1 at the lit edge, 0 at the shadowed one)
+                    c = tones[min(4, int(t * 4.6))]
+                    if toward == 0 or away == 0:
+                        c = "lfur" if toward == 0 and away > 2 else "black"   # (a rim of light, a shadowed edge)
+                    if fy >= 40 and fx in (11, 12):              # the front leg, apart from the body
+                        c = "black"
+                    if (fx, fy) in ((13, 3), (14, 3), (12, 4), (13, 4), (15, 4)):
+                        c = "sheen"                              # a glint on the top of the head
+                p.rect(7 + fx, 1 + fy, 7 + fx, 1 + fy, c)
     return p.done()
 
 

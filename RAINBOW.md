@@ -306,7 +306,9 @@ plays VOICE's VOX LEAD, a kazoo-ish voice, under confetti, with a POLKA. It's th
 Norwegian version.
 
 Then Noodle (release 11), from zreese on GitHub (PR 3): their 9-year-old daughter drew their dog, a black pup with big
-eyes and its tongue out, pixel for pixel on a 16 x 23 grid, drawn 2 x 2. Every note is a giant dog's yawn: VOICE's VOX
+eyes and its tongue out, pixel for pixel on a 16 x 23 grid, drawn 2 x 2. Its black has form (12.1): each pixel is
+shaded by how far the body runs on toward the light at the top left and away from it, the head and the body each a
+rounded shape, with a glint on top of the head; the outline is the drawing's, unchanged. Every note is a giant dog's yawn: VOICE's VOX
 LEAD opening from OO to AH with its formants down and a lot of breath, sliding up from about an octave low into a whine
 and landing on its key (`TW_NOODLE`). It sends notes up as it sings (its tongue is already out), under clouds, with a SHUFFLE. On the dark poster it has
 a light rim so its outline shows.
