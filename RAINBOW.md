@@ -389,7 +389,9 @@ the SMK-37 yet.
 The first pack, Christmas, has seven: a reindeer with a red nose and a bell (FM6's BELL, POLKA), a gingerbread friend
 (MARIMBA, SKA), a snowy owl in a red scarf (WHEEL's SOFT FLUTE, LULLABY), a candy cane (PHYS's KALIMBA, DISCO), a
 stocking with a toy star peeking out (TINE EP, SHUFFLE), a sleigh full of presents that sends notes up (BELL, TRAIN) and
-a Christmas tree with a star and lights that glow (CHOIR AAH, LULLABY), under snowy, starry and confetti skies.
+a Christmas tree with a star and lights that glow (CHOIR AAH, LULLABY), under snowy, starry and confetti skies. Release 18
+added an eighth, a rainbow tree in six stripes with lights that glow (PHYS's BELL TREE, DANCE, under a rainbow), drawn
+from a photo of a real one. Save ID 142.
 
 The second, Storybook (release 17), has seven from old nursery rhymes, fables and fairy tales, all public domain and drawn
 fresh, with no film's look: Humpty Dumpty in a bow tie on his wall (PHYS's MARIMBA, POLKA), Little Red in her hood with a

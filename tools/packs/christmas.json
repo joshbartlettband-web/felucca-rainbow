@@ -2,7 +2,7 @@
   "id": "christmas",
   "name": "CHRISTMAS",
   "title": "Christmas",
-  "blurb": "Seven friends for the holidays: a reindeer, a gingerbread friend, a snowy owl, a candy cane, a stocking, a sleigh and a Christmas tree.",
+  "blurb": "Eight friends for the holidays: a reindeer, a gingerbread friend, a snowy owl, a candy cane, a stocking, a sleigh, a Christmas tree and a rainbow tree.",
   "friends": [
     {
       "key": "reindeer", "save_id": 128,
@@ -51,6 +51,14 @@
                 "ja": "ツリー", "ru": "ЁЛОЧКА"},
       "sound": {"eng": 5, "preset": "CHOIR AAH", "level": 90, "sky": "KS_STARS", "beat": "KB_LULLABY"},
       "glow": ["gold", "yellow"]
+    },
+    {
+      "key": "rainbow tree", "save_id": 142,
+      "names": {"en": "RAINBOW TREE", "pt": "ÁRVORE ARCO-ÍRIS", "de": "REGENBOGENBAUM", "fr": "SAPIN ARC-EN-CIEL",
+                "es": "ÁRBOL ARCOÍRIS", "it": "ALBERO ARCOBALENO", "nl": "REGENBOOGBOOM", "sv": "REGNBÅGSGRAN",
+                "no": "REGNBUETRE", "da": "REGNBUETRÆ", "ja": "にじのツリー", "ru": "РАДУЖНАЯ ЁЛКА"},
+      "sound": {"eng": 9, "preset": "BELL TREE", "level": 105, "sky": "KS_RAINBOW", "beat": "KB_DANCE"},
+      "glow": ["lpink", "lblue", "lime"]
     }
   ]
 }

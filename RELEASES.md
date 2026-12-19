@@ -16,6 +16,12 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 18 · Rainbow · December 19, 2026
+
+- The Christmas pack has an eighth friend: a rainbow tree, striped red, orange, yellow, green, blue and purple from the
+  star down, with little lights that glow. It plays a bell tree (it had to) to a dance beat under a rainbow sky.
+- Already have the Christmas pack? Add it again from the installer to get the tree.
+
 ## 17 · Queen Butterfly · December 18, 2026
 
 - A second expansion pack, Storybook, with seven friends from old nursery rhymes and fairy tales: Humpty Dumpty on his
