@@ -20,7 +20,9 @@ website, the installer and the browser version, and makes a GitHub release with 
 
 - The Christmas pack has an eighth friend: a rainbow tree, striped red, orange, yellow, green, blue and purple from the
   star down, with little lights that glow. It plays a bell tree (it had to) to a dance beat under a rainbow sky.
-- Already have the Christmas pack? Add it again from the installer to get the tree.
+- The candy cane is a peppermint now: a round red and white mint in its wrapper, with a face in the middle. Songs written
+  with the candy cane play with the peppermint.
+- Already have the Christmas pack? Add it again from the installer to get both.
 
 ## 17 · Queen Butterfly · December 18, 2026
 

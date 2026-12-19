@@ -63,18 +63,18 @@ def snowy_owl():                 # a round snowy owl in a red scarf
     return p.done()
 
 
-def candy_cane():                # a candy cane, standing, red and white stripes, with a face on its crook
+def peppermint():                # a round peppermint in its wrapper, red and white swirls, with a face in the middle
     p = Pic()
-    p.line([(28, 41), (28, 16)], "white", 9)                     # the stick
-    p.ell(20, 14, 12, 11, "white")                               # the crook, round
-    for y in range(18, 42, 6):                                   # stripes down the stick
-        p.poly([(24, y + 3), (32, y - 1), (32, y + 2), (24, y + 6)], "red")
-    for a0, a1 in ((150, 175), (195, 220), (240, 265), (285, 310), (330, 355)):   # .. and round the crook
-        p.pie(20, 14, 12, a0, a1, "red")
-    p.ell(20, 14, 7, 6, "white")                                 # the crook's face, a white circle
-    p.eye(17, 13, 2); p.eye(24, 13, 2)
-    p.smile(20, 17, 2)
-    p.cheek(14, 16); p.cheek(27, 16)
+    for s in (-1, 1):                                            # the wrapper's twisted ends
+        p.poly([(24 + s * 14, 24), (24 + s * 22, 17), (24 + s * 20, 24), (24 + s * 22, 31)], "glass")
+        p.line([(24 + s * 15, 24), (24 + s * 19, 24)], "dwhite", 1)
+    p.ball(24, 24, 15, 15, "white", "dwhite")                    # the mint
+    for a in range(0, 360, 45):                                  # its pinwheel of red wedges
+        p.pie(24, 24, 14, a + 8, a + 38, "red")
+    p.ell(24, 24, 8, 8, "white")                                 # the middle, a white circle, and the face on it
+    p.dot_eye(21, 23); p.dot_eye(27, 23)
+    p.smile(24, 28, 2)
+    p.cheek(18, 27); p.cheek(30, 27)
     return p.done()
 
 
@@ -144,6 +144,6 @@ def rainbow_tree():              # a Christmas tree in rainbow stripes, red at t
     return p.done()
 
 
-PICTURES = {"reindeer": reindeer, "gingerbread": gingerbread, "snowy owl": snowy_owl, "candy cane": candy_cane,
+PICTURES = {"reindeer": reindeer, "gingerbread": gingerbread, "snowy owl": snowy_owl, "peppermint": peppermint,
             "stocking": stocking, "sleigh": sleigh, "christmas tree": christmas_tree,
             "rainbow tree": rainbow_tree}

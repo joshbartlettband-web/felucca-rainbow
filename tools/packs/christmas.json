@@ -2,9 +2,9 @@
   "id": "christmas",
   "name": "CHRISTMAS",
   "title": "Christmas",
-  "blurb": "Eight friends for the holidays: a reindeer, a gingerbread friend, a snowy owl, a candy cane, a stocking, a sleigh, a Christmas tree and a rainbow tree.",
+  "blurb": "Eight friends for the holidays: a reindeer, a gingerbread friend, a snowy owl, a peppermint, a stocking, a sleigh, a Christmas tree and a rainbow tree.",
   "ja_title": "クリスマス",
-  "ja_blurb": "冬のお休みのともだち 8 人：となかい、クッキー、しろふくろう、あめ、くつした、そり、ツリー、にじのツリー。",
+  "ja_blurb": "冬のお休みのともだち 8 人：となかい、クッキー、しろふくろう、ハッカあめ、くつした、そり、ツリー、にじのツリー。",
   "friends": [
     {
       "key": "reindeer", "save_id": 128,
@@ -28,10 +28,10 @@
       "sing": [24, 23, 2, 0]
     },
     {
-      "key": "candy cane", "save_id": 131,
-      "names": {"en": "CANDY CANE", "pt": "BENGALA DOCE", "de": "ZUCKERSTANGE", "fr": "CANNE DE NOËL", "es": "BASTÓN DE CARAMELO",
-                "it": "BASTONCINO", "nl": "ZUURSTOK", "sv": "POLKAGRIS", "no": "POLKAGRIS", "da": "SUKKERSTANG",
-                "ja": "あめ", "ru": "ЛЕДЕНЕЦ"},
+      "key": "peppermint", "save_id": 131,
+      "names": {"en": "PEPPERMINT", "pt": "BALA DE HORTELÃ", "de": "PFEFFERMINZ", "fr": "BONBON MENTHE", "es": "CARAMELO DE MENTA",
+                "it": "CARAMELLA ALLA MENTA", "nl": "PEPERMUNT", "sv": "PEPPARMYNTA", "no": "PEPPERMYNTE", "da": "PEBERMYNTE",
+                "ja": "ハッカあめ", "ru": "МЯТНЫЙ ЛЕДЕНЕЦ"},
       "sound": {"eng": 9, "preset": "KALIMBA", "level": 120, "sky": "KS_CONFETTI", "beat": "KB_DISCO"}
     },
     {
