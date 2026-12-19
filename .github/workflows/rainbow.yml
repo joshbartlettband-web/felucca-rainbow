@@ -166,6 +166,9 @@ jobs:
       - name: Check the landing pages' installer links
         run: python3 web/test_rainbow_pages.py
 
+      - name: The installer's script parses (one clash of names left its buttons empty in 16)
+        run: python3 web/test_installer_js.py
+
       - name: The FM-1's flash chips (the 2026 units' UC25HQ80 too, or they cannot save or be updated)
         run: |
           mkdir -p build/host
