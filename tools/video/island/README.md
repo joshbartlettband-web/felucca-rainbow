@@ -112,3 +112,31 @@ for k in 0 1 2 3; do PAGE=party.html node render.mjs $((k*435)) $(((k+1)*435)) f
 ffmpeg -framerate 30 -i frames_d/f%05d.jpg -i party.wav -c:v libx264 -crf 24 -preset slow -tune animation \
   -pix_fmt yuv420p -c:a aac -b:a 160k -shortest -movflags +faststart rainbow-island-dance-party.mp4
 ```
+
+## The Christmas Sack
+
+A fifth episode, about 1 minute 22, to meet the Christmas pack. It's a snowy night on the island, and the first film's
+friends are asleep in a row:
+
+1. CHRISTMAS PACK, a letter at a time, on the Sleigh's bells.
+2. Santa slides down the rainbow, lands in the snow, puts his sack down and says HO HO HO (on Sax Cat's saxophone, an
+   octave down). Then he reads his long list.
+3. Behind his back, the pack's friends sneak in one by one, each with a quiet line of its own, and hop into the sack.
+4. Santa finds the sack heavier than he thought, and leaves an FM-1 by each sleeping friend: the Bear, Ducky, Kitty,
+   Frog, Bunny, the Elephant and April. Each one wakes and plays a little tune on it, with its own picture on the
+   FM-1's screen.
+5. No FM-1s left: he looks in, the sack wiggles, and the Christmas friends spin out and sing the start of Jingle Bells
+   (James Lord Pierpont, 1857). MERRY CHRISTMAS, where to get the pack, and a short credit reel.
+
+The pack's friends come from the pack itself: `gen_pics.py` draws them from `tools/packs/christmas.py` as
+`tools/make_pack.py` does, in the order of `christmas.json`, so a friend added to the pack is in the film too. Their
+sounds are the pack's, from the real thing: `audio.mjs` copies `build/packs/christmas.rbpk` into each toy, as the
+installer does. Santa is drawn for the films (`santa()` in `gen_pics.py`).
+
+```sh
+python3 tools/make_pack.py christmas                       # (from the top of the repository)
+node audio.mjs ../../../build/emu/felucca.wasm holiday.wav holiday.mjs
+for k in 0 1 2 3; do PAGE=holiday.html node render.mjs $((k*617)) $(( k<3 ? (k+1)*617 : 2467 )) frames_x 1920 1080 & done; wait
+ffmpeg -framerate 30 -i frames_x/f%05d.jpg -i holiday.wav -c:v libx264 -crf 22 -preset slow -tune animation \
+  -pix_fmt yuv420p -c:a aac -b:a 160k -shortest -movflags +faststart rainbow-island-christmas-sack.mp4
+```
