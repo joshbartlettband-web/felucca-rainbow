@@ -3,6 +3,8 @@
   "name": "CHRISTMAS",
   "title": "Christmas",
   "blurb": "Seven friends for the holidays: a reindeer, a gingerbread friend, a snowy owl, a candy cane, a stocking, a sleigh and a Christmas tree.",
+  "ja_title": "クリスマス",
+  "ja_blurb": "冬のお休みのともだち 7 人：となかい、クッキー、しろふくろう、あめ、くつした、そり、ツリー。",
   "friends": [
     {
       "key": "reindeer", "save_id": 128,

@@ -6,7 +6,7 @@
   index.html                  redirect to the installer (the old URL keeps working)
   firmware/felucca-VER.fwsc   the package (+ LICENSE, LICENSING.md, LICENSES/: the package holds
                               JieLi SDK files under Apache-2.0, see LICENSING.md)
-  webapp/installer/index.html index_pkg.html, self-contained (fm1pkg.js, fm1ota.js, metadata inlined)
+  webapp/installer/index.html index_pkg.html, self-contained (fm1pkg.js, fm1ota.js, metadata and the packs inlined)
   webapp/editor/index.html    editor.html (+ fukiai.ttf, FUKIAI-LICENSE.txt)
   firmware/m-bootloader-X.Y.fwsc  m-bootloader (web/m-bootloader/, MIT), which the installer can write after the
                               firmware on an FM-1 (its SHA-256 in the installer's metadata)
@@ -39,6 +39,19 @@ def product_of(raw):
     return "".join(chr((m - i - 1) & 0xFF) for i in range(BLOCKS) if (m := raw[i * BLK + KEEP]) != 0x7D)
 
 
+def packs_json():
+    """the expansion packs for the installer's shop (tools/packs/*.json): id, name (as the FM-1 reports it), title, blurb, how many friends, and the
+    title and blurb in Japanese when the pack has them (ja_title, ja_blurb)"""
+    packs = []
+    for f in sorted((HERE.parent / "tools" / "packs").glob("*.json")):
+        p = json.loads(f.read_text(encoding="utf-8"))
+        one = {"id": p["id"], "name": p["name"], "title": p["title"], "blurb": p["blurb"], "friends": len(p["friends"])}
+        if p.get("ja_title"):
+            one["ja"] = {"title": p["ja_title"], "blurb": p.get("ja_blurb", p["blurb"])}
+        packs.append(one)
+    return json.dumps(packs, ensure_ascii=False)
+
+
 def main(pkg, version, out):
     pkg, out = Path(pkg), Path(out)
     raw = pkg.read_bytes()
@@ -67,10 +80,10 @@ def main(pkg, version, out):
         bname = "m-bootloader-" + mboot[-1].stem.split("-")[-1] + ".fwsc"
         meta["boot"] = {"pkg": "../../firmware/" + bname, "sha256": hashlib.sha256(braw).hexdigest()}
     meta = json.dumps(meta)
-    for mark in ("/*LIB*/", "/*META*/"):
+    for mark in ("/*LIB*/", "/*META*/", "/*PACKS*/"):
         if html.count(mark) != 1:
             raise SystemExit(f"index_pkg.html must contain {mark} once; update make_site.py")
-    html = html.replace("/*LIB*/", lib).replace("/*META*/", meta)
+    html = html.replace("/*LIB*/", lib).replace("/*META*/", meta).replace("/*PACKS*/", packs_json())
     inst, ed, fw = out / "webapp" / "installer", out / "webapp" / "editor", out / "firmware"
     for d in (inst, ed, fw):
         d.mkdir(parents=True, exist_ok=True)
