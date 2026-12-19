@@ -1,98 +1,214 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: GPL-3.0-only
-     Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments -->
+     Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
+     Rainbow mode's installer. web/make_site.py inlines fm1pkg.js, fm1ota.js and fm1backup.js (LIB), the package's
+     metadata (META) and the expansion packs from tools/packs/*.json (PACKS). Its layout follows Rainbow Wave's
+     installer (fm1-base's web/installer.html, Charles Vestal), in the landing page's colors. -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Install Rainbow mode</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23241830'/%3E%3Crect x='3' y='3' width='10' height='2' fill='%23ec3440'/%3E%3Crect x='3' y='6' width='10' height='2' fill='%23ffd82e'/%3E%3Crect x='3' y='9' width='10' height='2' fill='%2350c85a'/%3E%3Crect x='3' y='12' width='10' height='1' fill='%233880f4'/%3E%3C/svg%3E">
 <style>
-  :root { --bg: #fff; --fg: #000; --dim: #777; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg: #000; --fg: #fff; --dim: #888; }
+  /* the landing page's palette: the FM-1 screen's own colors on a deep plum */
+  :root {
+    --bg: #241830; --panel: #2f2040; --panel-2: #3a2850; --ink: #fff; --soft: #d6c4ec; --dim: #a993c6;
+    --red: #ec3440; --orange: #ff8c1e; --yellow: #ffd82e; --green: #50c85a; --blue: #3880f4; --purple: #9658e2;
+    --bad: #ff8a80;
+    --font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color-scheme: dark;
   }
-  :root[data-theme="dark"] { --bg: #000; --fg: #fff; --dim: #888; }
-  body { margin: 0; background: var(--bg); color: var(--fg);
-         font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
-  main { max-width: 520px; margin: 0 auto; padding: 48px 16px; }
-  h1 { font-size: 24px; font-weight: 600; margin: 0 0 24px; }
-  .lang { float: right; font-size: 13px; color: var(--dim); cursor: pointer; text-decoration: underline; background: none; padding: 0; color: var(--dim); }
-  p { margin: 0 0 16px; }
-  button { font: inherit; background: var(--fg); color: var(--bg); border: 0; padding: 8px 20px; cursor: pointer; }
-  button:disabled { opacity: .3; cursor: default; }
-  #status { margin-top: 16px; min-height: 1.6em; }
-  .small { color: var(--dim); font-size: 13px; }
-  progress { width: 100%; height: 4px; margin-top: 16px; }
-  a.dl { display: inline-block; color: var(--fg); border: 2px solid var(--fg); padding: 6px 18px; text-decoration: none; margin-bottom: 4px; }
-  pre { color: var(--dim); font-size: 12px; white-space: pre-wrap; margin-top: 16px; }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--font); }
+  a { color: var(--yellow); }
+  .stripe { height: 10px; background: linear-gradient(90deg, var(--red) 0 16.66%, var(--orange) 0 33.33%, var(--yellow) 0 50%,
+            var(--green) 0 66.66%, var(--blue) 0 83.33%, var(--purple) 0); }
+  main, footer, .top { width: 100%; max-width: 640px; margin: 0 auto; padding-inline: 16px; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; font-size: 15px; }
+  .top a { color: var(--soft); text-decoration: none; }
+  .top a:hover { color: var(--ink); }
+  .lang { font: inherit; font-size: 15px; color: var(--soft); background: rgba(255, 255, 255, .08); border: 0; border-radius: 999px;
+          box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); padding: 6px 14px; cursor: pointer; }
+  h1 { font-size: clamp(2.1rem, 8vw, 3.2rem); line-height: 1.05; margin: 28px 0 10px; letter-spacing: -.02em; }
+  h1 .rb span:nth-child(6n+1) { color: var(--red); } h1 .rb span:nth-child(6n+2) { color: var(--orange); }
+  h1 .rb span:nth-child(6n+3) { color: var(--yellow); } h1 .rb span:nth-child(6n+4) { color: var(--green); }
+  h1 .rb span:nth-child(6n+5) { color: #5f9bff; } h1 .rb span:nth-child(6n) { color: #b083f0; }
+  h2 { font-size: 1.45rem; line-height: 1.2; margin: 0 0 10px; }
+  p { margin: 0 0 14px; }
+  .lede { font-size: 1.12rem; color: var(--soft); margin: 0 0 22px; }
+  .ver { display: inline-block; margin: 0 0 18px; padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 700;
+         color: var(--bg); background: var(--yellow); }
+  .ver:empty { display: none; }
+  .card { background: var(--panel); border-radius: 18px; padding: 22px 20px; margin: 0 0 18px; }
+  .card > :last-child { margin-bottom: 0; }
+  .small { color: var(--dim); font-size: 14px; line-height: 1.45; }
+  .soft { color: var(--soft); }
+  button { font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 14px; min-height: 48px; padding: 0 22px;
+           color: var(--bg); background: var(--yellow); }
+  button:hover:not(:disabled) { filter: brightness(1.08); }
+  button:disabled { opacity: .4; cursor: default; }
+  button.big { min-height: 58px; padding: 0 34px; font-size: 1.15rem; }
+  button.alt { color: var(--ink); background: transparent; box-shadow: inset 0 0 0 2px var(--purple); }
+  button.quiet { min-height: 40px; padding: 0 16px; color: var(--soft); background: transparent; box-shadow: inset 0 0 0 1px var(--dim); font-weight: 600; }
+  a.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 14px; font-weight: 700;
+          text-decoration: none; color: var(--ink); box-shadow: inset 0 0 0 2px var(--purple); }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 14px; }
+  .backup { border-radius: 14px; padding: 12px 14px; margin: 0 0 18px; box-shadow: inset 0 0 0 2px var(--orange); color: var(--soft); }
+  .backup strong { color: var(--orange); }
+  .opt { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 8px; }
+  .opt input { margin-top: 5px; accent-color: var(--yellow); width: 18px; height: 18px; flex: none; }
+  progress { width: 100%; height: 10px; margin: 16px 0 0; accent-color: var(--green); border-radius: 5px; }
+  progress[value="0"]:not(.meter) { display: none; }
+  progress.meter { margin: 0 0 4px; accent-color: var(--yellow); }
+  progress[hidden] { display: none; }
+  .status { margin: 12px 0 0; min-height: 0; font-weight: 600; }
+  .status:empty { display: none; }
+  pre { color: var(--dim); font-size: 12px; white-space: pre-wrap; margin: 12px 0 0; max-height: 14em; overflow-y: auto;
+        overscroll-behavior: contain; padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, .2); }
+  pre:empty { display: none; }
+  hr { border: 0; border-top: 1px solid var(--panel-2); margin: 18px 0; }
+  /* the pack shop */
+  .shop { display: grid; gap: 16px; margin: 0 0 14px; padding: 0; list-style: none; }
+  .pack { background: var(--panel-2); border-radius: 16px; overflow: hidden; }
+  .pack img { display: block; width: 100%; height: auto; image-rendering: pixelated; background: #1a1124; }
+  .pack > div { padding: 14px 16px 16px; }
+  .pack h3 { margin: 0; font-size: 1.25rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .pack h3 small { font-size: 14px; font-weight: 700; color: var(--green); }
+  .pack p { margin: 6px 0 14px; color: var(--soft); font-size: 15px; }
+  .pack .row { margin: 0; }
+  .pack .status { font-size: 15px; }
+  input[type=text] { font: inherit; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink);
+         background: var(--bg); border: 2px solid var(--purple); border-radius: 12px; min-height: 48px; padding: 0 12px; width: 12em; max-width: 100%; }
+  input[type=file] { font: inherit; font-size: 14px; color: var(--soft); max-width: 100%; }
+  label.field { display: block; margin: 0 0 8px; color: var(--soft); }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+  details { background: var(--panel); border-radius: 14px; padding: 2px 18px; margin: 0 0 10px; }
+  summary { cursor: pointer; padding: 14px 0; font-weight: 700; }
+  details[open] { padding-bottom: 14px; }
+  details p, details li { color: var(--soft); }
+  #ports { padding-left: 0; list-style: none; }
+  #ports li { display: flex; gap: 10px; align-items: center; margin: 0 0 6px; }
+  #ports button { min-height: 34px; padding: 0 12px; }
+  h2.help { font-size: 1.1rem; color: var(--soft); margin: 28px 0 10px; }
+  footer { margin-top: 36px; padding-block: 24px 44px; border-top: 1px solid var(--panel-2); }
+  footer a { color: inherit; }
+  dialog { max-width: 460px; width: calc(100% - 32px); border: 0; border-radius: 18px; padding: 24px; background: var(--panel); color: var(--ink);
+           box-shadow: 0 12px 48px rgba(0, 0, 0, .55); }
+  dialog::backdrop { background: rgba(10, 4, 18, .7); }
+  dialog p { color: var(--soft); }
+  dialog .row { justify-content: flex-end; margin: 20px 0 0; }
+  @media (min-width: 600px) {
+    .card { padding: 26px 28px; }
+    .pack { display: grid; grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
+<div class="stripe"></div>
+<div class="top">
+  <a href="../../" id="home" data-t="home">← Rainbow mode</a>
+  <button type="button" class="lang" id="lang"></button>
+</div>
 <main>
-  <button class="lang" id="lang"></button>
-  <h1 data-t="install">Install Rainbow mode</h1>
-  <p data-t="about"></p>
-  <p><a id="dl" class="dl" download data-t="download"></a><br><span class="small" data-t="downloadWhy"></span></p>
-  <p data-t="intro"></p>
-  <p data-t="warn"></p>
-  <p class="small" data-t="direct"></p>
-  <p class="small" data-t="risk"></p>
-  <p class="small"><span data-t="brick"></span>
-    <a href="https://github.com/kurogedelic/FM-1-transporter" target="_blank" rel="noopener" style="color:inherit">FM-1-transporter</a></p>
-  <p class="small" id="version" hidden></p>
-  <p><button id="go" disabled data-t="install"></button></p>
-  <div id="mbootopt" hidden>
-    <p class="small"><label><input id="mboot" type="checkbox"> <span data-t="mboot"></span></label></p>
-    <p class="small"><span data-t="mbootwhy"></span>
-      <a href="https://github.com/jvitkauskas/m-bootloader" target="_blank" rel="noopener" style="color:inherit">github.com/jvitkauskas/m-bootloader</a></p>
-  </div>
-  <details id="pick" style="margin-top:8px">
-    <summary class="small" data-t="pickh"></summary>
-    <p class="small" data-t="pickwhy"></p>
-    <ul id="ports" class="small" style="padding-left:18px"></ul>
-  </details>
-  <details id="rescue" style="margin-top:8px">
-    <summary class="small" data-t="rescueh"></summary>
-    <p class="small" data-t="rescuewhy"></p>
-    <p class="small" data-t="rescue1"></p>
-    <p><button id="rescue-go" data-t="rescueGo"></button></p>
-    <p class="small"><span data-t="rescue2"></span><br>
-      <a href="https://github.com/Quixotic7/MvaveFM1Unbricker" target="_blank" rel="noopener" style="color:inherit">MvaveFM1Unbricker</a> ·
-      <a href="https://github.com/GoodPerson42/FM1-Unbricking-For-Dummies" target="_blank" rel="noopener" style="color:inherit">FM1 Unbricking For Dummies</a> ·
-      <a href="https://www.m-vave.com/product?id=fm-1" target="_blank" rel="noopener" style="color:inherit">M-VAVE FM-1 (FM-1.fwsc)</a></p>
-    <p class="small" data-t="rescue3"></p>
-  </details>
-  <section style="margin-top:20px">
-    <p><label><span data-t="nameTitle"></span><br>
-      <input id="kid-name" maxlength="10" autocomplete="off" spellcheck="false"
-             style="text-transform:uppercase; font:inherit; padding:6px 8px; width:12em"></label>
-      <button id="name-go" data-t="nameGo"></button></p>
-    <p class="small" data-t="nameHelp"></p>
+  <h1 id="title">Install Rainbow mode</h1>
+  <p class="lede" data-t="about"></p>
+  <p class="ver" id="ver"></p>
+
+  <section class="card" id="install-card" aria-labelledby="installh">
+    <h2 id="installh" data-t="installh"></h2>
+    <p data-t="intro"></p>
+    <p class="small" data-t="direct"></p>
+    <p class="backup"><strong data-t="bakh"></strong> <span data-t="confirmbak"></span>
+      <a href="../editor/" data-t="backuplink"></a></p>
+    <div id="mbootopt" hidden>
+      <p class="opt"><input id="mboot" type="checkbox"><label for="mboot" data-t="mboot"></label></p>
+      <p class="small"><span data-t="mbootwhy"></span>
+        <a href="https://github.com/jvitkauskas/m-bootloader" target="_blank" rel="noopener">github.com/jvitkauskas/m-bootloader</a></p>
+    </div>
+    <p class="row"><button id="go" class="big" disabled data-t="install"></button></p>
+    <p class="small" data-t="warn"></p>
+    <progress id="bar" max="100" value="0"></progress>
+    <p id="status" class="status" role="status"></p>
+    <pre id="log"></pre>
+    <hr>
+    <p class="small"><a id="dl" download data-t="download"></a> · <span data-t="downloadWhy"></span></p>
   </section>
-  <section style="margin-top:20px" id="packs">
-    <p><span data-t="packTitle"></span></p>
-    <p><img src="../../packs/christmas.png" alt="" style="max-width:100%;image-rendering:pixelated;border-radius:8px"></p>
-    <p><button id="pack-add" data-t="packAdd"></button> <button id="pack-off" data-t="packOff"></button>
-       <a href="../try/?pack=christmas" data-t="packTry"></a></p>
+
+  <section class="card" id="packs" aria-labelledby="packh">
+    <h2 id="packh" data-t="packh"></h2>
+    <p class="soft" data-t="packLead"></p>
+    <ul class="shop" id="shop"></ul>
+    <p class="row"><button id="pack-check" class="quiet" data-t="packCheck"></button></p>
+    <progress id="pack-meter" class="meter" max="16" value="0" hidden></progress>
+    <p id="pack-status" class="status" role="status"></p>
     <p class="small" data-t="packHelp"></p>
   </section>
-  <details style="margin-top:24px">
+
+  <section class="card" aria-labelledby="nameh">
+    <h2 id="nameh" data-t="nameh"></h2>
+    <label class="field" for="kid-name" data-t="nameTitle"></label>
+    <p class="row"><input id="kid-name" type="text" maxlength="10" autocomplete="off" spellcheck="false">
+      <button id="name-go" class="alt" data-t="nameGo"></button></p>
+    <p id="name-status" class="status" role="status"></p>
+    <p class="small" data-t="nameHelp"></p>
+  </section>
+
+  <p class="links"><a class="btn" href="../editor/" data-t="editor"></a> <a class="btn" href="../try/" data-t="tryit"></a></p>
+
+  <h2 class="help" data-t="helph"></h2>
+  <details id="pick">
+    <summary data-t="pickh"></summary>
+    <p class="small" data-t="pickwhy"></p>
+    <ul id="ports" class="small"></ul>
+  </details>
+  <details id="rescue">
+    <summary data-t="rescueh"></summary>
+    <p class="small" data-t="rescuewhy"></p>
+    <p class="small" data-t="rescue1"></p>
+    <p><button id="rescue-go" class="quiet" data-t="rescueGo"></button></p>
+    <p class="small"><span data-t="rescue2"></span><br>
+      <a href="https://github.com/Quixotic7/MvaveFM1Unbricker" target="_blank" rel="noopener">MvaveFM1Unbricker</a> ·
+      <a href="https://github.com/GoodPerson42/FM1-Unbricking-For-Dummies" target="_blank" rel="noopener">FM1 Unbricking For Dummies</a> ·
+      <a href="https://www.m-vave.com/product?id=fm-1" target="_blank" rel="noopener">M-VAVE FM-1 (FM-1.fwsc)</a></p>
+    <p class="small" data-t="rescue3"></p>
+  </details>
+  <details id="stock">
     <summary data-t="stockTitle"></summary>
     <p class="small" data-t="back"></p>
-    <p class="small"><a href="https://www.m-vave.com/download" target="_blank" rel="noopener" style="color:inherit">M-VAVE Downloads</a></p>
-    <p><label><span data-t="stockFile"></span><br><input id="stock-file" type="file" accept=".fwsc"></label></p>
-    <p><button id="stock-go" disabled data-t="stockGo"></button></p>
+    <p class="small"><a href="https://www.m-vave.com/download" target="_blank" rel="noopener">M-VAVE Downloads</a></p>
+    <p><label class="field" for="stock-file" data-t="stockFile"></label><input id="stock-file" type="file" accept=".fwsc"></p>
+    <p><button id="stock-go" class="quiet" disabled data-t="stockGo"></button></p>
     <p class="small" data-t="stockBackup"></p>
-    <p class="small"><label><input id="stock-recovery" type="checkbox"> <span data-t="stockRecovery"></span></label></p>
+    <p class="opt small"><input id="stock-recovery" type="checkbox"><label for="stock-recovery" data-t="stockRecovery"></label></p>
   </details>
-  <progress id="bar" max="100" value="0"></progress>
-  <p id="status"></p>
-  <pre id="log"></pre>
-  <p><a href="../editor/" style="color:inherit" data-t="editor"></a></p>
-  <p class="small">Felucca by Leo Kuroshita (@kurogedelic), <a href="https://hugelton.com" target="_blank" rel="noopener" style="color:inherit">Hügelton Instruments</a>, with its CrispyZebra waveforms, drum voices, Sample Pack and Fukiai icons (MIT).<br>
+  <details>
+    <summary data-t="trouble"></summary>
+    <p class="small" data-t="brick"></p>
+    <p class="small"><a href="https://github.com/kurogedelic/FM-1-transporter" target="_blank" rel="noopener">FM-1-transporter</a></p>
+    <p class="small"><span data-t="risk"></span> <a href="https://github.com/@REPO@/issues" target="_blank" rel="noopener">github.com/@REPO@/issues</a></p>
+  </details>
+</main>
+<dialog id="confirm" aria-labelledby="confirmh">
+  <form method="dialog">
+    <h2 id="confirmh" data-t="confirmh"></h2>
+    <p class="backup"><strong data-t="bakh"></strong> <span data-t="confirmbak"></span>
+      <a href="../editor/" target="_blank" rel="noopener" data-t="backuplink"></a></p>
+    <p class="opt"><input type="checkbox" id="bakok"><label for="bakok" data-t="bakok"></label></p>
+    <p data-t="confirm1"></p>
+    <p id="confirmboot" data-t="confirmboot"></p>
+    <div class="row"><button type="submit" class="quiet" value="cancel" data-t="confirmcancel"></button>
+      <button type="submit" id="confirmgo" value="go" disabled data-t="confirmgo"></button></div>
+  </form>
+</dialog>
+<footer>
+  <p class="small">Felucca by Leo Kuroshita (@kurogedelic), <a href="https://hugelton.com" target="_blank" rel="noopener">Hügelton Instruments</a>, with its CrispyZebra waveforms, drum voices, Sample Pack and Fukiai icons (MIT).<br>
     Font: Inter Tight (The Inter Project Authors, SIL OFL 1.1). Samples: Versilian Studios VSCO-2 Community Edition and VCSL (CC0 1.0).<br>
-    FM6 engine: msfa from Dexed (Google Inc., Pascal Gauthier, Apache-2.0). The package also holds three JieLi AC79 SDK files, uboot.boot, cfg_tool.bin and eq_cfg_hw.bin (JieLi Technology, Apache-2.0). <a href="../../firmware/LICENSING.md" style="color:inherit">Licences</a>: <a href="../../firmware/LICENSE" style="color:inherit">GPL-3.0</a>, <a href="../../firmware/LICENSES/Apache-2.0.txt" style="color:inherit">Apache-2.0</a>, <a href="../../firmware/LICENSES/" style="color:inherit">all</a>.<br>
-    Rainbow mode, the toy for little hands in this fork: <a href="https://github.com/@REPO@" target="_blank" rel="noopener" style="color:inherit">github.com/@REPO@</a>.
+    FM6 engine: msfa from Dexed (Google Inc., Pascal Gauthier, Apache-2.0). The package also holds three JieLi AC79 SDK files, uboot.boot, cfg_tool.bin and eq_cfg_hw.bin (JieLi Technology, Apache-2.0). <a href="../../firmware/LICENSING.md">Licences</a>: <a href="../../firmware/LICENSE">GPL-3.0</a>, <a href="../../firmware/LICENSES/Apache-2.0.txt">Apache-2.0</a>, <a href="../../firmware/LICENSES/">all</a>.<br>
+    Rainbow mode, the toy for little hands in this fork: <a href="https://github.com/@REPO@" target="_blank" rel="noopener">github.com/@REPO@</a>.
     With ideas from the r/MVaveFM1 community: u/veecheech (the T-Rex, Skeleton, Rancher, Rodeo, Vacuum and Space Hero, and STRUM),
     u/theskyisfalling1 (note values on the staff), u/lastapoc (WRITE, after Mario Paint), u/nutty_cartoon (chord names,
     GUESS and FOLLOW), u/ReallyLongLake (the switch that swaps out the look-alikes), u/Yablan (CHORDS, lofi chord lessons), u/litomanu (the acid friends),
@@ -100,13 +216,13 @@
     song in FOLLOW, and SEQ lit there), u/recore_87 (favorite songs in FOLLOW), a fan in Norway (the Norwegian songs and the Hot Dog),
     @eyeball226 on YouTube (full chords in CHORDS), and on GitHub zreese's daughter (Noodle), rondlite (better Dutch), kbrooks (flats), mentoc3000 (WRITE's lit keys
     and its saved songs, the installer's name and the site's fallback) and Undiy (the Russian version).
-    Thank you! All of them: <a href="https://github.com/@REPO@/blob/main/CREDITS.md" target="_blank" rel="noopener" style="color:inherit">CREDITS.md</a>.<br>
-    The check before installing, the Open firmware message, the port picker and the m-bootloader step follow
-    <a href="https://github.com/charlesvestal/fm1-base" target="_blank" rel="noopener" style="color:inherit">fm1-base</a>'s installer by Charles Vestal (MPL-2.0).
+    Thank you! All of them: <a href="https://github.com/@REPO@/blob/main/CREDITS.md" target="_blank" rel="noopener">CREDITS.md</a>.<br>
+    The page's layout, the check before installing, the Open firmware message, the port picker and the m-bootloader step follow
+    <a href="https://github.com/charlesvestal/fm1-base" target="_blank" rel="noopener">fm1-base</a>'s installer by Charles Vestal (MPL-2.0).
     m-bootloader by Julius Vitkauskas (MIT).<br>
     M-VAVE and FM-1 are trademarks of their respective owners.<br>
-    <span data-t="license"></span> <a href="https://github.com/hugelton/Felucca" target="_blank" rel="noopener" style="color:inherit">github.com/hugelton/Felucca</a></p>
-</main>
+    <span data-t="license"></span> <a href="https://github.com/hugelton/Felucca" target="_blank" rel="noopener">github.com/hugelton/Felucca</a></p>
+</footer>
 <script type="module">
 /* counted, with GitHub alone: the repository has a release, "counter", with two little files; fetching one once per install
  * (or play) adds one to its download count, which GitHub keeps and shows to anyone. Nothing about the person; no cookies */
@@ -122,13 +238,13 @@ const $ = (id) => document.getElementById(id);
 const APP = "Rainbow mode";
 const TEXT = {
   ja: {
-    about: APP + " は Felucca をもとにした、M-VAVE FM-1 用のファームウェアです。",
-    intro: "FM-1 を USB で接続してください。（Chrome か Edge で使えます）",
+    about: "小さな手のための音楽のおもちゃ。M-VAVE FM-1 用のファームウェアで、Felucca をもとにしています。無料です。",
+    intro: "FM-1 を USB で接続して、「インストール」を押してください。（Chrome か Edge で使えます）",
     warn: "書き込み中は USB を抜かないでください。",
     install: APP + " をインストール", other: "English",
     download: ".fwsc ファイルをダウンロード",
-    downloadWhy: "RemoteFM1 や m-flasher で入れる場合はこちら。下の「インストール」は先に FM-1 をバックアップしますが、これらのアプリはしないことがあります。",
-    editor: "エディタ（インストール後、パソコンから音色やシーケンスを編集）",
+    downloadWhy: "RemoteFM1 や m-flasher で入れる場合はこちら。",
+    editor: "エディタを開く",
     direct: "USB ケーブルはパソコンに直接つないでください。Probe や Transporter などの機材は不要です。",
     brick: "万一インストールに失敗して起動しなくなった場合は、復旧に Transporter が必要です:",
     risk: "不具合は GitHub で知らせてください。カスタムファームウェアは自己責任でインストールしてください。",
@@ -156,13 +272,13 @@ const TEXT = {
     license: "GPL-3.0、無保証。ソース:",
   },
   en: {
-    about: APP + " is firmware for the M-VAVE FM-1, built on Felucca.",
-    intro: "Connect the FM-1 by USB. (Works in Chrome or Edge.)",
+    about: "A music toy for little hands, on the M-VAVE FM-1. It's built on Felucca, and it's free.",
+    intro: "Connect the FM-1 by USB, then press Install. (It works in Chrome or Edge.)",
     warn: "Do not unplug the USB cable while writing.",
     install: "Install " + APP, other: "日本語",
     download: "Download the .fwsc file",
-    downloadWhy: "For RemoteFM1 or m-flasher. The Install button below backs up your FM-1 first; those apps may not.",
-    editor: "Editor (after installing: edit sounds and sequences from the computer)",
+    downloadWhy: "for RemoteFM1 or m-flasher, if you'd rather use one of those.",
+    editor: "Open the editor",
     direct: "Connect the USB cable directly to the computer. No probe or Transporter is needed.",
     brick: "If an install fails and the FM-1 no longer starts, recovering it needs a Transporter:",
     risk: "Please report problems on GitHub. Installing custom firmware is at your own risk.",
@@ -193,9 +309,9 @@ const TEXT = {
 /* the kid's name on the start screen: sent straight to the FM-1 by the editor's NAME (cmd 50: 10 letters or
  * spaces; the reply: rc, the name kept). Nothing goes to a server, and the page keeps nothing. */
 Object.assign(TEXT.ja, {
-  nameTitle: "起動時のあいさつに出る名前（任意、アルファベット10文字まで）", nameGo: "名前を送る",
-  packTitle: "拡張パック：クリスマス（8 人のともだち）", packAdd: "FM-1 に入れる", packOff: "外す", packTry: "ブラウザで試す",
-  packHelp: "USB で FM-1 に送ります（数秒）。ともだちは PRESETS の最後に加わります。サンプルのスロット USR3 を使うので、そこにあるサンプルは消えます。",
+  nameTitle: "アルファベット10文字まで（任意）。電源を入れるたびに、FM-1 がこの名前であいさつします。", nameGo: "名前を送る",
+  packAdd: "FM-1 に入れる", packOff: "外す", packTry: "ブラウザで試す",
+  packHelp: "USB で FM-1 に送ります（数秒）。ともだちは PRESETS の最後に加わります。パックはサンプルのスロット USR3 に入るので、そこにあるサンプルは消えます。入るパックは一度にひとつで、別のパックを入れると入れ替わります。",
   packSending: "パックを送っています… ", packDone: "入りました。PRESETS で最後の方へ回してください。", packRemoved: "パックを外しました。",
   packFail: "うまくいきませんでした（", packNoDevice: "Rainbow mode の FM-1 が見つかりません。USB で接続して、もう一度押してください。",
   nameHelp: "名前は USB で FM-1 にだけ送られ、サーバーには送られません。インストール前に入力しておくと、インストールの後で送ります。いつでも接続して「名前を送る」を押せます。空欄で送ると名前を消します。FM-1 本体では: HOME を1秒押したまま ALGORITHM を回します。",
@@ -205,9 +321,9 @@ Object.assign(TEXT.ja, {
   nameNoReply: "FM-1 が応答しません。先にこのバージョンをインストールしてから（古いバージョンは名前に未対応）、もう一度押してください。",
 });
 Object.assign(TEXT.en, {
-  nameTitle: "A name for the hello at power-up (optional, up to 10 letters)", nameGo: "Send the name",
-  packTitle: "Expansion pack: Christmas (8 friends)", packAdd: "Add to my FM-1", packOff: "Remove", packTry: "Try them in your browser",
-  packHelp: "Sent over USB to the FM-1 in a few seconds. The new friends come after the others in PRESETS. A pack uses the sample slot USR3, so a sample there is replaced. Not on the SMK-37 yet.",
+  nameTitle: "Up to 10 letters, if you like. The FM-1 says hello to it each time it's switched on.", nameGo: "Send the name",
+  packAdd: "Add to my FM-1", packOff: "Remove", packTry: "Try them in your browser",
+  packHelp: "A pack goes over USB to the FM-1 in a few seconds, and its friends come after the others in PRESETS. It lives in the sample slot USR3, so a sample there is replaced, and one pack fits at a time: adding another swaps it. Not on the SMK-37 yet.",
   packSending: "Sending the pack… ", packDone: "Done. Turn PRESETS to the end of the friends to meet them.", packRemoved: "The pack is removed.",
   packFail: "That didn't work (", packNoDevice: "No FM-1 with Rainbow mode found. Connect it by USB and press again.",
   nameHelp: "The name goes over USB to the FM-1 only, never to a server. Type it before installing and it is sent when the install is done, or connect any time and press Send. Sending it empty clears it. On the FM-1 itself: hold HOME for a second, then turn ALGORITHM.",
@@ -216,10 +332,40 @@ Object.assign(TEXT.en, {
   nameNoDevice: "No FM-1 with Rainbow mode found. Connect it by USB, close other apps that use MIDI, and press Send again.",
   nameNoReply: "The FM-1 did not answer. Install this version first (older ones have no names), then press Send again.",
 });
+/* the page's headings, the check before installing (a dialog, as on Rainbow Wave's installer) and the pack shop */
+Object.assign(TEXT.ja, {
+  home: "← Rainbow mode", installh: "FM-1 に入れる", tryit: "ブラウザで試す", helph: "うまくいかないとき",
+  trouble: "インストールに失敗して起動しなくなったら",
+  bakh: "先にバックアップを。", confirmbak: "インストールで " + APP + " に保存したものが消えることがあります。",
+  backuplink: "エディタでバックアップする",
+  confirmh: "インストールの前に", bakok: "バックアップを取った（または残したいものはない）",
+  confirm1: "書き込み中、FM-1 の画面には UPDATING と進み具合が出るか、暗いままになります。このページに「完了しました」と出るまで、USB ケーブルを抜いたり電源を切ったりしないでください。数分かかることがあります。",
+  confirmgo: "インストール", confirmcancel: "キャンセル",
+  packh: "拡張パック", packLead: APP + " の FM-1 に、あとからともだちを増やせます。無料です。", packFriends: "ともだち {n} 人",
+  nameh: "起動時のあいさつ",
+  packCheck: "FM-1 に入っているパックを見る", packNone: "パックは入っていません。パックのともだちは {max} 人まで入ります。",
+  packHas: "この FM-1 には {packs}。パックのともだち {n} / {max} 人。",
+  packNoAnswer: "FM-1 が応答しません。USB の接続と、Rainbow mode が動いていることを確かめて、もう一度押してください。",
+  packOld: "この FM-1 は、入っているパックを答えられません。先にこのバージョンをインストールしてから、もう一度押してください。",
+});
+Object.assign(TEXT.en, {
+  home: "← Rainbow mode", installh: "Put it on the FM-1", tryit: "Try it in your browser", helph: "If something goes wrong",
+  trouble: "If an install fails and the FM-1 won't start",
+  bakh: "Back up first.", confirmbak: "Installing can lose what " + APP + " has saved.",
+  backuplink: "Back it up in the editor",
+  confirmh: "Before you install", bakok: "I backed it up, or there's nothing to keep",
+  confirm1: "While it's written, the FM-1's screen shows UPDATING and a bar, or stays dark. Don't unplug the USB cable or switch the FM-1 off until this page says Done. It can take several minutes.",
+  confirmgo: "Install", confirmcancel: "Cancel",
+  packh: "Expansion packs", packLead: "More friends for an FM-1 that has " + APP + ". They're free, and you can take them off again.", packFriends: "{n} friends",
+  nameh: "A name for the hello",
+  packCheck: "What's on my FM-1?", packNone: "No pack on this FM-1. It has room for {max} pack friends.",
+  packHas: "On this FM-1: {packs}. {n} of {max} pack friends.",
+  packNoAnswer: "The FM-1 didn't answer. Check that it's connected and running Rainbow mode, then press again.",
+  packOld: "This FM-1 can't say which pack it has. Install this version first, then press again.",
+});
 /* the check before installing, M-VAVE's Open firmware, a port under another name and m-bootloader (after
  * fm1-base's installer, Charles Vestal) */
 Object.assign(TEXT.ja, {
-  confirmInstall: "インストールの前に: 書き込み中、FM-1 の画面には UPDATING と進み具合が出るか、暗いままになります。このページに「完了」と出るまで、USB ケーブルを抜いたり電源を切ったりしないでください。数分かかることがあります。書き込みで " + APP + " に保存したものが消えることがあります。残したいものがあれば、先にエディタでバックアップしてください。続けますか？",
   confirmboot: "ファームウェアの後に m-bootloader を書き込みます。FM-1 はその間にもう一度再起動します。",
   open: "この FM-1 は M-VAVE の Open ファームウェア（" + "{id}" + "）で動いています。これは M-VAVE 自身のファームウェアしか受け付けません。先に下の「公式V15に戻す」で公式ファームウェアに戻してから、もう一度インストールしてください。",
   mboot: "m-bootloader も書き込む: 電源を入れるときに PLAY を押したままでリカバリーメニュー、REC でアップデートモード。ファームウェアが起動しないときにも使えます。",
@@ -234,7 +380,6 @@ Object.assign(TEXT.ja, {
   pickok: "{port} で {id} が見つかりました。このブラウザが覚えておきます。もう一度インストールを押してください。",
 });
 Object.assign(TEXT.en, {
-  confirmInstall: "Before you install: while it is written, the FM-1's screen shows UPDATING and a bar, or stays dark. Don't unplug the USB cable or switch the FM-1 off until this page says Done. It can take several minutes. Installing can lose what " + APP + " has saved, so if there is something to keep, back it up in the editor first. Go ahead?",
   confirmboot: "m-bootloader is written after the firmware: the FM-1 restarts once more for it.",
   open: "This FM-1 runs M-VAVE's Open firmware ({id}), which takes only M-VAVE's own firmware. Put the official firmware back first (Return to official V15, below), then press Install again.",
   mboot: "Also install m-bootloader: hold PLAY while switching on for a recovery menu, or REC for update mode, even when a firmware won't start.",
@@ -282,17 +427,27 @@ const allowPorts = () => { try { const p = localStorage.getItem(PORT_KEY); retur
 let lang = (navigator.language || "en").toLowerCase().startsWith("ja") ? "ja" : "en";
 const t = (k) => TEXT[lang][k];
 let lastKey = null, lastArg = "";
+const PACKS = /*PACKS*/;                                         // (make_site.py: tools/packs/*.json)
+const packText = (p, k) => (lang !== "en" && p[lang] && p[lang][k]) || p[k];
+/* where the words go: the status line of the part of the page in use (install, a pack, the name) */
+let out = "status";
+const rainbow = (s) => { const b = document.createElement("span"); b.className = "rb";
+  for (const c of s) { const i = document.createElement("span"); i.textContent = c; b.append(i); } return b; };
 function applyLang() {
   document.documentElement.lang = lang;
   document.title = t("install");
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t(e.dataset.t); });
+  const [before, after] = t("install").split(APP);           // the name in the screen's colors, a letter each
+  $("title").replaceChildren(before, rainbow(APP), after ?? "");
   $("lang").textContent = t("other");
-  if (lastKey) $("status").textContent = t(lastKey) + lastArg;
+  drawShop();
+  if (lastKey) $(out).textContent = t(lastKey) + lastArg;
 }
 $("lang").addEventListener("click", () => { lang = lang === "ja" ? "en" : "ja"; applyLang(); });
 applyLang();
-const sayK = (k, arg = "") => { lastKey = k; lastArg = arg; $("status").textContent = t(k) + arg; };
-const say = (txt) => { lastKey = null; $("status").textContent = txt; };
+const sayK = (k, arg = "") => { lastKey = k; lastArg = arg; $(out).textContent = t(k) + arg; };
+const say = (txt) => { lastKey = null; $(out).textContent = txt; };
+const sayIn = (id) => { if (out !== id) { $(out).textContent = ""; out = id; lastKey = null; } };
 const log = (t) => { $("log").textContent += t + "\n"; };
 let image = null;
 const meta = /*META*/;
@@ -323,7 +478,7 @@ window.addEventListener("beforeunload", (e) => { if (writing) { e.preventDefault
     const pkg = new Uint8Array(await r.arrayBuffer());
     if (productOf(pkg) !== meta.product) { sayK("badpkg"); return; }
     image = logicalImage(pkg);
-    say(meta.rainbow ? `${meta.rainbow} (Felucca ${meta.version})` : `${APP} ${meta.version}`);
+    $("ver").textContent = meta.rainbow ? `${meta.rainbow} · Felucca ${meta.version}` : `${APP} ${meta.version}`;
     $("go").disabled = false;
   } catch (e) { sayK("loadfail", e.message); }
 })();
@@ -331,7 +486,8 @@ window.addEventListener("beforeunload", (e) => { if (writing) { e.preventDefault
 $("go").addEventListener("click", async () => {
   if (writing) return;
   const withBoot = !!boot && $("mboot").checked;
-  if (!confirm(t("confirmInstall") + (withBoot ? "\n\n" + t("confirmboot") : ""))) return;
+  sayIn("status");
+  if (!await askInstall(withBoot)) return;
   lockInstaller(true);
   let midi;
   try { midi = await navigator.requestMIDIAccess({ sysex: true }); }
@@ -349,9 +505,9 @@ $("go").addEventListener("click", async () => {
       if (k === "write") { sayK("write"); $("bar").value = ((74 + a) / total) * 100; }
       if (k === "reboot") sayK("reboot");
       if (k === "done") tally();
-      if (k === "done" && !withBoot) { $("bar").value = 100; sayK("done"); if (nameTyped()) setTimeout(() => sendName(6), 1500); }
+      if (k === "done" && !withBoot) { $("bar").value = 100; sayK("done"); if (nameTyped()) setTimeout(() => { sayIn("name-status"); sendName(6); }, 1500); }
       if (k === "bootstart" || k === "bootwrite") sayK(k);
-      if (k === "bootdone") { $("bar").value = 100; sayK("bootdone"); if (nameTyped()) setTimeout(() => sendName(6), 1500); }
+      if (k === "bootdone") { $("bar").value = 100; sayK("bootdone"); if (nameTyped()) setTimeout(() => { sayIn("name-status"); sendName(6); }, 1500); }
     };
     const thenBoot = async () => {
       if (!withBoot) return;
@@ -378,7 +534,17 @@ $("go").addEventListener("click", async () => {
   lockInstaller(false);
 });
 
+/* the check before installing: the backup ticked first, then Install */
+function askInstall(withBoot) {
+  const d = $("confirm");
+  $("bakok").checked = false; $("confirmgo").disabled = true; $("confirmboot").hidden = !withBoot;
+  d.returnValue = "";
+  return new Promise((res) => { d.addEventListener("close", () => res(d.returnValue === "go"), { once: true }); d.showModal(); });
+}
+$("bakok").addEventListener("change", () => { $("confirmgo").disabled = !$("bakok").checked; });
+
 $("rescue-go").addEventListener("click", async () => {
+  sayIn("status");
   if (writing || !confirm(t("rescueConfirm"))) return;
   let midi;
   try { midi = await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { sayK("denied"); return; }
@@ -391,6 +557,7 @@ $("rescue-go").addEventListener("click", async () => {
  * one that answers like an FM-1 is remembered (localStorage) and asked by itself from then on */
 $("pick").addEventListener("toggle", async () => {
   if (!$("pick").open) return;
+  sayIn("status");
   const list = $("ports");
   list.textContent = "";
   let midi;
@@ -417,6 +584,7 @@ $("pick").addEventListener("toggle", async () => {
 });
 
 $("stock-file").addEventListener("change", async () => {
+  sayIn("status");
   const epoch = ++stockFileEpoch, file = $("stock-file").files[0]; stock = null; lockInstaller(false);
   if (!file) return;
   try {
@@ -443,6 +611,7 @@ function archiveInfo(a) {
 }
 $("stock-go").addEventListener("click", async () => {
   if (!stock || writing) return;
+  sayIn("status");
   const selected = stock; lockInstaller(true);
   let link = null;
   try {
@@ -509,21 +678,22 @@ async function sendName(tries = 1) {
     return;
   }
 }
-$("name-go").addEventListener("click", () => { if (!writing) sendName(1); });
+$("name-go").addEventListener("click", () => { if (!writing) { sayIn("name-status"); sendName(1); } });
 
 /* an expansion pack (tools/make_pack.py): the editor's user-slot upload (ED_SMP_BEGIN, WRITE, END) into slot USR3. BEGIN
  * erases its header (a pack already there is gone: that is all "Remove" does), WRITE sends the friends 256 bytes at a
  * time from 512, END the header last: the FM-1 checks the friends' CRC before it writes it (editor.c ed_smp_end) */
-const SMP = { BEGIN: 11, WRITE: 12, END: 13 }, PACK_SLOT = 2;
-const pack7 = (b) => { const o = []; for (let i = 0; i < b.length; i += 7) { const g = [...b.slice(i, i + 7)];
+const SMP = { BEGIN: 11, WRITE: 12, END: 13, INFO: 15 }, PACK_SLOT = 2;
+const packGroups = (b) => { const o = []; for (let i = 0; i < b.length; i += 7) { const g = [...b.slice(i, i + 7)];
   o.push(g.reduce((m, x, j) => m | (((x >> 7) & 1) << j), 0)); for (const x of g) o.push(x & 0x7F); } return o; };
-async function packRun(bytes) {
+/* the FM-1's editor port, and ask(cmd, args): its answer, or null after ms */
+async function packPort() {
   let midi;
-  try { midi = await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { sayK("denied"); return; }
+  try { midi = await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { sayK("denied"); return null; }
   const isF = (p) => /melodee|felucca|rainbow/i.test(p.name || "") && p.state !== "disconnected";
   const input = [...midi.inputs.values()].find(isF), output = [...midi.outputs.values()].find(isF);
-  if (!input || !output) { sayK("packNoDevice"); return; }
-  const ask = (cmd, args, ms = 4000) => new Promise((res) => {
+  if (!input || !output) { sayK("packNoDevice"); return null; }
+  return (cmd, args, ms = 4000) => new Promise((res) => {
     const to = setTimeout(() => { input.onmidimessage = null; res(null); }, ms);
     input.onmidimessage = (e) => {
       const d = e.data;
@@ -531,29 +701,86 @@ async function packRun(bytes) {
     };
     output.send([0xF0, 0x7D, 0x46, 0x4C, cmd, ...args, 0xF7]);
   });
+}
+/* what's on the FM-1 (the editor's SMP_INFO): the sample slots, then (16.1 on) Rainbow mode's packs: how many pack
+ * friends fit, how many are in, and per slot its pack's friends and name. null: no answer; packs null: an older one */
+function slotInfo(d) {
+  let i = 5;
+  const b = () => { if (i >= d.length - 1) throw new Error("short"); return d[i++]; };
+  const str = () => { let s = ""; for (let c; (c = b());) s += String.fromCharCode(c); return s; };
+  const n = b(); b();
+  for (let k = 0; k < n; k++) { b(); str(); b(); }
+  if (i >= d.length - 1) return { packs: null };
+  const max = b(), used = b(), packs = [];
+  for (let k = 0; k < n; k++) { const nf = b(), name = str(); if (nf) packs.push({ nf, name }); }
+  return { max, used, packs };
+}
+async function packCheck(ask) {
+  const put = (txt) => { $("pack-status").textContent = txt; };   // (its own line, under the shop)
+  ask = ask || await packPort();
+  if (!ask) return;
+  const d = await ask(SMP.INFO, []);
+  let r;
+  try { r = d && slotInfo(d); } catch (_) { r = null; }
+  if (!r) { put(t("packNoAnswer")); $("pack-meter").hidden = true; return; }
+  if (!r.packs) { put(t("packOld")); $("pack-meter").hidden = true; return; }
+  const named = r.packs.map((p) => { const j = PACKS.find((q) => (q.name || "").slice(0, 16) === p.name);
+    return j ? packText(j, "title") : p.name; });
+  $("pack-meter").max = r.max; $("pack-meter").value = r.used; $("pack-meter").hidden = false;
+  put(named.length ? fillT("packHas", { packs: named.join(", "), n: r.used, max: r.max }) : fillT("packNone", { max: r.max }));
+}
+async function packRun(bytes) {
+  const ask = await packPort();
+  if (!ask) return;
   const rc = (d, at) => (d ? d[at] : 99);
   writing = true;
   try {
     let d = await ask(SMP.BEGIN, [PACK_SLOT], 8000);
     if (rc(d, 6)) { sayK("packFail", `BEGIN ${rc(d, 6)})`); return; }
-    if (!bytes) { sayK("packRemoved"); return; }
+    if (!bytes) { sayK("packRemoved"); setTimeout(() => packCheck(ask), 300); return; }
     for (let off = 512; off < bytes.length; off += 256) {
       sayK("packSending", Math.round((100 * off) / bytes.length) + " %");
       const chunk = bytes.slice(off, Math.min(off + 256, bytes.length));
-      d = await ask(SMP.WRITE, [PACK_SLOT, off & 0x7F, (off >> 7) & 0x7F, (off >> 14) & 0x7F, ...pack7(chunk)]);
+      d = await ask(SMP.WRITE, [PACK_SLOT, off & 0x7F, (off >> 7) & 0x7F, (off >> 14) & 0x7F, ...packGroups(chunk)]);
       if (rc(d, 9)) { sayK("packFail", `WRITE ${off}: ${rc(d, 9)})`); return; }
     }
-    d = await ask(SMP.END, [PACK_SLOT, ...pack7(bytes.slice(0, 480))], 8000);
+    d = await ask(SMP.END, [PACK_SLOT, ...packGroups(bytes.slice(0, 480))], 8000);
     if (rc(d, 6)) { sayK("packFail", `END ${rc(d, 6)})`); return; }
     sayK("packDone");
+    setTimeout(() => packCheck(ask), 300);
   } finally { writing = false; }
 }
-$("pack-add").addEventListener("click", async () => {
-  if (writing) return;
-  try { const r = await fetch("../../packs/christmas.rbpk"); if (!r.ok) throw new Error(r.status); packRun(new Uint8Array(await r.arrayBuffer())); }
-  catch (e) { sayK("packFail", e.message + ")"); }
-});
-$("pack-off").addEventListener("click", () => { if (!writing) packRun(null); });
+/* the shop: every pack in tools/packs/ (make_site.py), with its picture, its friends, Add, Remove and Try */
+function drawShop() {
+  $("shop").replaceChildren(...PACKS.map((p) => {
+    const li = document.createElement("li"), img = document.createElement("img"), box = document.createElement("div");
+    const h = document.createElement("h3"), n = document.createElement("small"), blurb = document.createElement("p");
+    const row = document.createElement("p"), add = document.createElement("button"), off = document.createElement("button");
+    const tr = document.createElement("a"), st = document.createElement("p");
+    li.className = "pack";
+    img.src = `../../packs/${p.id}.png`; img.alt = ""; img.loading = "lazy";
+    h.append(packText(p, "title"), n); n.textContent = fillT("packFriends", { n: p.friends });
+    blurb.textContent = packText(p, "blurb");
+    row.className = "row";
+    add.textContent = t("packAdd"); off.textContent = t("packOff"); off.className = "quiet";
+    tr.className = "btn"; tr.href = `../try/?pack=${encodeURIComponent(p.id)}`; tr.textContent = t("packTry");
+    st.className = "status"; st.id = `pack-status-${p.id}`; st.setAttribute("role", "status");
+    add.addEventListener("click", async () => {
+      if (writing) return;
+      sayIn(st.id);
+      try { const r = await fetch(`../../packs/${p.id}.rbpk`); if (!r.ok) throw new Error(r.status); await packRun(new Uint8Array(await r.arrayBuffer())); }
+      catch (e) { sayK("packFail", e.message + ")"); }
+    });
+    off.addEventListener("click", () => { if (!writing) { sayIn(st.id); packRun(null); } });
+    row.append(add, tr, off);
+    box.append(h, blurb, row, st);
+    li.append(img, box);
+    return li;
+  }));
+  if (out.startsWith("pack-status-") && !$(out)) out = "status";
+}
+$("packs").hidden = !PACKS.length;
+$("pack-check").addEventListener("click", () => { if (!writing) { sayIn("pack-status"); $("pack-status").textContent = ""; packCheck(); } });
 </script>
 </body>
 </html>

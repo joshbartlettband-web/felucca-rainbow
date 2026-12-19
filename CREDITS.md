@@ -98,4 +98,7 @@ the sounds are Felucca's own engines, tweaked toward the Prophet's classic patch
 ## Also
 
 - The treble clef: from the FreeSerif font (GNU FreeFont, GPL-3.0 or later), scaled down to a bitmap.
+- The installer page's layout, its check before installing, the Open firmware message, the port picker and the
+  m-bootloader step: after [fm1-base](https://github.com/charlesvestal/fm1-base)'s installer by Charles Vestal (MPL-2.0),
+  the one Rainbow Wave uses.
 - Everything else: original work in this repository, GPL-3.0.

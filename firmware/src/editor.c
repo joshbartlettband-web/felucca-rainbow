@@ -677,6 +677,22 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
             ed_str(nm, 8);
             ed_b(usr_nz[i] ? (h->data_len + 1023u) / 1024u : 0u);
         }
+#ifdef KP_MAGIC
+        /* then Rainbow mode's packs (after the slots, so an older reader stops before them): how many pack friends
+         * fit (KP_MAX), how many are in, then per slot its pack's friends (0: none) and name (the installer's shop) */
+        ed_b(KP_MAX);
+        ed_b(kp.n);
+        for (i = 0; i < SMP_USER_SLOTS; i++) {
+            const kp_hdr_t *p = (const kp_hdr_t *)smp_user_xip(i);
+            uint32_t pk = SMP_USER_HAS(i) && !usr_nz[i] && p->magic == KP_MAGIC && p->version == 1u && p->nf && p->nf <= KP_MAX;
+            char nm[17] = {0};
+            uint32_t j;
+            ed_b(pk ? p->nf : 0u);
+            for (j = 0; pk && j < 16u; j++)
+                nm[j] = p->name[j] >= 32 && p->name[j] < 127 ? p->name[j] : 0;
+            ed_str(nm, 16);
+        }
+#endif
         break;
     case ED_UP_LIST: {                                     /* start, count -> start, count, total, per slot: used, engine, name */
         uint32_t s0, cnt;

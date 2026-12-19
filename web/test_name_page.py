@@ -23,7 +23,7 @@ lib = "\n".join(
 html = html.replace("/*LIB*/", lib).replace(
     "/*META*/",
     json.dumps({"version": "9.8-rb", "product": "FM-1_900", "pkg": "fixture.fwsc"}),
-)
+).replace("/*PACKS*/", ms.packs_json())
 page_path = png.with_suffix(".html")
 page_path.write_text(html, encoding="utf-8")
 
@@ -69,7 +69,7 @@ with sync_playwright() as p:
     page.add_init_script(MOCK)
     page.goto(page_path.as_uri())
     expect(page.locator("#go")).to_be_enabled()
-    name_box, send, status = (page.locator(sel) for sel in ("#kid-name", "#name-go", "#status"))
+    name_box, send, status = (page.locator(sel) for sel in ("#kid-name", "#name-go", "#name-status"))
 
     name_box.fill("maya-2 lee")
     expect(name_box).to_have_value("MAYA LEE")
