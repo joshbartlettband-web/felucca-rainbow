@@ -16,6 +16,12 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 19 · Snowman · December 19, 2026
+
+- Expansion packs work on the SMK-37 too. Its flash has room for only two sample slots, so a pack goes in a space of
+  its own there, the 40 KB after them that the SMK-37's own firmware leaves unused. Its samples stay as they are.
+- The colorful sparkle a key sent up is gone. It didn't work well enough to keep.
+
 ## 18 · Rainbow · December 19, 2026
 
 - The Christmas pack has an eighth friend: a rainbow tree, striped red, orange, yellow, green, blue and purple from the
