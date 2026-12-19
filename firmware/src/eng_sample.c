@@ -45,16 +45,22 @@ static uint32_t pow2_q16(int32_t d16)
 #define SMP_USER_SLOTS 3
 #define SMP_USER_SIZE 0x14000u
 #if BOARD_SMK37
-/* SMK-37 Pro: only USR1 / USR2 have flash (USRFLASH 0xC2000..0xE9FFF, FL_SMP in fm1_flash_map.h); USR3 stays
- * empty: never scanned, its erase / write refused (SMP_USER_HAS). Its offset (0xEA000) is one no flash window
- * accepts. */
+/* SMK-37 Pro: only USR1 / USR2 have room for samples (USRFLASH 0xC2000..0xE9FFF, FL_SMP in fm1_flash_map.h); USR3
+ * has no sample: never scanned as one (SMP_USER_HAS). The 40 KiB after USR2, up to the stock resources (0xEA000 ..
+ * 0xF3FFF), are USR3 for Rainbow mode's expansion pack only (kid.c; SMP_SLOT_FLASH, SMP_SLOT_LIMIT): a pack of 16
+ * friends is under 29 KiB. */
 #define SMP_USER_FLASH_SLOTS 2u
 #define SMP_USER_BASE 0xC2000u                      /* USR1, USR2: 0xC2000..0xE9FFF */
 #define SMP_USER_HAS(k) ((uint32_t)(k) < SMP_USER_FLASH_SLOTS)
-_Static_assert(SMP_USER_BASE + SMP_USER_FLASH_SLOTS * SMP_USER_SIZE <= 0xEA000u, "SMK: user slots past FL_SMP");
+#define SMP_SLOT_FLASH(k) ((uint32_t)(k) < SMP_USER_SLOTS)   /* a slot with flash: a sample's, or USR3 a pack's */
+#define SMP_SLOT_LIMIT(k) ((uint32_t)(k) < SMP_USER_FLASH_SLOTS ? SMP_USER_SIZE : 0xA000u)
+_Static_assert(SMP_USER_BASE + SMP_USER_FLASH_SLOTS * SMP_USER_SIZE <= 0xEA000u, "SMK: user slots past USRFLASH");
+_Static_assert(SMP_USER_BASE + 2u * SMP_USER_SIZE + 0xA000u <= 0xF4000u, "SMK: USR3's pack past the stock resources");
 #else
 #define SMP_USER_BASE 0xA0000u
 #define SMP_USER_HAS(k) 1
+#define SMP_SLOT_FLASH(k) 1
+#define SMP_SLOT_LIMIT(k) SMP_USER_SIZE
 #endif
 #define SMP_USER_DATA 512u
 #define SMP_USER_MAGIC 0x504D5346u                  /* "FSMP" */
