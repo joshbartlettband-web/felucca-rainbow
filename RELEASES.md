@@ -16,6 +16,15 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 17 · Queen Butterfly · December 18, 2026
+
+- A second expansion pack, Storybook, with seven friends from old nursery rhymes and fairy tales: Humpty Dumpty on his
+  wall, Little Red with her basket, Goldilocks and her porridge, the hare from the race with the tortoise, the frog
+  prince with his golden ball, the cat with the fiddle from Hey Diddle Diddle, and the ugly duckling, grown into a swan.
+  The cat plays a hoedown, of course.
+- An FM-1 holds one pack at a time for now, so adding Storybook takes Christmas off, and the other way round. Both are
+  in the browser version too.
+
 ## 16 · Penguin · December 17, 2026
 
 - Expansion packs: extra friends you can add to an FM-1 from the installer page, over USB in a few seconds, and remove

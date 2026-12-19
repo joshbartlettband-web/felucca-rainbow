@@ -1,0 +1,58 @@
+{
+  "id": "storybook",
+  "name": "STORYBOOK",
+  "title": "Storybook",
+  "blurb": "Seven friends from old nursery rhymes and fairy tales: Humpty Dumpty, Little Red, Goldilocks, the hare from the race, the frog prince, the cat with the fiddle and the ugly duckling, grown into a swan.",
+  "ja_title": "えほん",
+  "ja_blurb": "むかしのおはなしのともだち 7 人：ハンプティダンプティ、あかずきん、ゴルディロックス、のうさぎ、かえるのおうじ、バイオリンねこ、はくちょう。",
+  "friends": [
+    {
+      "key": "humpty dumpty", "save_id": 135,
+      "names": {"en": "HUMPTY DUMPTY", "pt": "HUMPTY DUMPTY", "de": "HUMPTY DUMPTY", "fr": "HUMPTY DUMPTY", "es": "HUMPTY DUMPTY",
+                "it": "HUMPTY DUMPTY", "nl": "HUMPTY DUMPTY", "sv": "HUMPTY DUMPTY", "no": "HUMPTY DUMPTY", "da": "HUMPTY DUMPTY",
+                "ja": "ハンプティダンプティ", "ru": "ШАЛТАЙ-БОЛТАЙ"},
+      "sound": {"eng": 9, "preset": "MARIMBA", "level": 125, "sky": "KS_FLOWERS", "beat": "KB_POLKA"}
+    },
+    {
+      "key": "little red", "save_id": 136,
+      "names": {"en": "LITTLE RED", "pt": "CHAPEUZINHO VERMELHO", "de": "ROTKÄPPCHEN", "fr": "CHAPERON ROUGE", "es": "CAPERUCITA ROJA",
+                "it": "CAPPUCCETTO ROSSO", "nl": "ROODKAPJE", "sv": "RÖDLUVAN", "no": "RØDHETTE", "da": "RØDHÆTTE",
+                "ja": "あかずきん", "ru": "КРАСНАЯ ШАПОЧКА"},
+      "sound": {"eng": 7, "preset": "SOFT FLUTE", "level": 104, "sky": "KS_LEAVES", "beat": "KB_MARCH", "vib": 1}
+    },
+    {
+      "key": "goldilocks", "save_id": 137,
+      "names": {"en": "GOLDILOCKS", "pt": "CACHINHOS DOURADOS", "de": "GOLDLÖCKCHEN", "fr": "BOUCLE D OR", "es": "RICITOS DE ORO",
+                "it": "RICCIOLI D ORO", "nl": "GOUDLOKJE", "sv": "GULDLOCK", "no": "GULLHÅR", "da": "GULDLOK",
+                "ja": "ゴルディロックス", "ru": "ЗЛАТОВЛАСКА"},
+      "sound": {"eng": 9, "preset": "HARP", "level": 121, "sky": "KS_FLOWERS", "beat": "KB_LULLABY"}
+    },
+    {
+      "key": "hare", "save_id": 138,
+      "names": {"en": "HARE", "pt": "LEBRE", "de": "HASE", "fr": "LIÈVRE", "es": "LIEBRE", "it": "LEPRE",
+                "nl": "HAAS", "sv": "HARE", "no": "HARE", "da": "HARE", "ja": "のうさぎ", "ru": "ЗАЯЦ"},
+      "sound": {"eng": 6, "preset": "ARP LEAD", "level": 96, "sky": "KS_CLOUDS", "beat": "KB_BREAK"}
+    },
+    {
+      "key": "frog prince", "save_id": 139,
+      "names": {"en": "FROG PRINCE", "pt": "PRÍNCIPE SAPO", "de": "FROSCHKÖNIG", "fr": "PRINCE GRENOUILLE", "es": "PRÍNCIPE RANA",
+                "it": "PRINCIPE RANOCCHIO", "nl": "KIKKERKONING", "sv": "GRODPRINS", "no": "FROSKEPRINS", "da": "FRØPRINS",
+                "ja": "かえるのおうじ", "ru": "ПРИНЦ-ЛЯГУШКА"},
+      "sound": {"eng": 12, "preset": "BRASS", "level": 104, "sky": "KS_BUBBLES", "beat": "KB_MARCH"}
+    },
+    {
+      "key": "fiddle cat", "save_id": 140,
+      "names": {"en": "FIDDLE CAT", "pt": "GATO VIOLINISTA", "de": "GEIGENKATZE", "fr": "CHAT VIOLONISTE", "es": "GATO VIOLINISTA",
+                "it": "GATTO VIOLINISTA", "nl": "VIOOLKAT", "sv": "FIOLKATT", "no": "FELEKATT", "da": "VIOLINKAT",
+                "ja": "バイオリンねこ", "ru": "КОТ СО СКРИПКОЙ"},
+      "sound": {"eng": 0, "preset": "STRINGS", "level": 93, "sky": "KS_STARS", "beat": "KB_HOEDOWN", "vib": 1}
+    },
+    {
+      "key": "swan", "save_id": 141,
+      "names": {"en": "SWAN", "pt": "CISNE", "de": "SCHWAN", "fr": "CYGNE", "es": "CISNE", "it": "CIGNO",
+                "nl": "ZWAAN", "sv": "SVAN", "no": "SVANE", "da": "SVANE", "ja": "はくちょう", "ru": "ЛЕБЕДЬ"},
+      "sound": {"eng": 2, "preset": "STRING", "level": 89, "sky": "KS_SEA", "beat": "KB_BOSSA"},
+      "sing": [5, 12, 2, 0]
+    }
+  ]
+}

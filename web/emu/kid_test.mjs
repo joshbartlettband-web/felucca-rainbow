@@ -191,16 +191,16 @@ check(`all ${NF} friends sound, alike to the ear (within ${(hi - lo).toFixed(1)}
   }
   ex.web_kid_friend_set(0); render(2500);
 }
-// EXPANSION PACKS: a pack (tools/make_pack.py, build/packs) copied into a user slot is more friends after the built-in
-// ones: PRESETS reaches them, each shows its picture and its name, sings, and they go when the pack is taken away
-{
-  const packFile = new URL("../../build/packs/christmas.rbpk", import.meta.url);
-  if (!fs.existsSync(packFile)) check("EXPANSION PACKS: build/packs/christmas.rbpk (tools/make_pack.py christmas)", false);
+// EXPANSION PACKS: each pack (tools/make_pack.py, build/packs) copied into a user slot is more friends after the
+// built-in ones: PRESETS reaches them, each shows its picture and its name, sings, and they go when the pack is taken away
+for (const pid of fs.readdirSync(new URL("../../tools/packs/", import.meta.url)).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort()) {
+  const packFile = new URL(`../../build/packs/${pid}.rbpk`, import.meta.url);
+  if (!fs.existsSync(packFile)) check(`EXPANSION PACKS: build/packs/${pid}.rbpk (tools/make_pack.py ${pid})`, false);
   else {
     const pk = fs.readFileSync(packFile), at = ex.web_kid_pack_at(2), nor = new Uint8Array(mem.buffer, ex.web_nor(), ex.web_nor_size());
     const npk = pk.readUInt32LE(8);
     nor.set(pk, at); ex.web_kid_pack_scan();
-    check(`EXPANSION PACKS: the Christmas pack adds its ${npk} friends (${ex.web_kid_nf()} in all)`, ex.web_kid_nf() === NF + npk);
+    check(`EXPANSION PACKS: the ${pid} pack adds its ${npk} friends (${ex.web_kid_nf()} in all)`, ex.web_kid_nf() === NF + npk);
     ex.web_kid_friend_set(NF - 1); render(1200);                                // (the stars are all won here: the
     ex.web_enc(EN.PRESETS, 1); render(1500);                                     //  secret friend is the last built-in one)
     const name = () => { let t = ""; for (let i = 0; i < 24; i++) { const c = ex.web_kid_name(i); if (!c) break; t += String.fromCharCode(c); } return t; };

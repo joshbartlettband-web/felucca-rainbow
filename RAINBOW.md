@@ -391,6 +391,13 @@ The first pack, Christmas, has seven: a reindeer with a red nose and a bell (FM6
 stocking with a toy star peeking out (TINE EP, SHUFFLE), a sleigh full of presents that sends notes up (BELL, TRAIN) and
 a Christmas tree with a star and lights that glow (CHOIR AAH, LULLABY), under snowy, starry and confetti skies.
 
+The second, Storybook (release 17), has seven from old nursery rhymes, fables and fairy tales, all public domain and drawn
+fresh, with no film's look: Humpty Dumpty in a bow tie on his wall (PHYS's MARIMBA, POLKA), Little Red in her hood with a
+basket (SOFT FLUTE, MARCH, under autumn leaves), Goldilocks with her curls and the porridge (HARP, LULLABY), the hare from
+the race with a number 1 on its vest (TRIO's ARP LEAD, BREAK), the frog prince in a gold crown with the golden ball (FM6's
+BRASS, MARCH), the cat with the fiddle from Hey Diddle Diddle (ANALOG's STRINGS, HOEDOWN) and the ugly duckling, grown
+into a swan, which sings from its beak (PHASE's STRING, BOSSA, by the sea). Save IDs 135 to 141.
+
 ## Other languages
 
 Each language is its own firmware file, so nothing has to be cut to fit: each package carries only its own words and songs.
