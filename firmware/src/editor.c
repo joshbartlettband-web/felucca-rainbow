@@ -89,13 +89,13 @@ static int ed_smp_erase(uint32_t k, uint32_t all)  /* header sector, or the whol
     uint32_t i, took;
     int rc = 0;
 #if BOARD_SMK37
-    if (!SMP_USER_HAS(k))
-        return -8;                                 /* SMK: USR3 has no flash */
+    if (!SMP_SLOT_FLASH(k))
+        return -8;                                 /* (no flash for this slot) */
 #endif
     usr_nz[k] = 0;
     for (i = 0; i < 16u; i++)
         usr_zone[k][i].n = 0;                     /* a sounding voice ends instead of reading 0xFF */
-    for (i = 0; i < (all ? SMP_USER_SIZE / 0x1000u : 1u) && !rc; i++) {
+    for (i = 0; i < (all ? SMP_SLOT_LIMIT(k) / 0x1000u : 1u) && !rc; i++) {   /* (SMK USR3: its 40 KiB) */
         audio_silence();
         rc = fl_erase4k(ed_smp_slot(k) + i * 0x1000u, &took);
         fm1_wdt_feed();
@@ -111,8 +111,8 @@ static int ed_smp_end(uint32_t k, const uint8_t *a, uint32_t na)
 {
     const smp_user_hdr_t *h = (const smp_user_hdr_t *)ed_smp_buf;
 #if BOARD_SMK37
-    if (!SMP_USER_HAS(k))
-        return 4;                                      /* SMK: USR3 has no flash */
+    if (!SMP_SLOT_FLASH(k))
+        return 4;                                      /* (no flash for this slot) */
 #endif
     if (ed_unpack7(a, na, ed_smp_buf, sizeof(smp_user_hdr_t)) != sizeof(smp_user_hdr_t))
         return 1;
@@ -123,7 +123,8 @@ static int ed_smp_end(uint32_t k, const uint8_t *a, uint32_t na)
         if (ed_flash_stop())
             return 1;
         ed_smp_inval(k);
-        if (!kid_pack_ok((const kp_hdr_t *)ed_smp_buf, smp_user_xip(k) + SMP_USER_DATA))
+        if (((const kp_hdr_t *)ed_smp_buf)->data_len > SMP_SLOT_LIMIT(k) - SMP_USER_DATA ||
+            !kid_pack_ok((const kp_hdr_t *)ed_smp_buf, smp_user_xip(k) + SMP_USER_DATA))
             return 3;
         if (fl_write(ed_smp_slot(k), ed_smp_buf, sizeof(smp_user_hdr_t)))
             return 4;
@@ -132,9 +133,9 @@ static int ed_smp_end(uint32_t k, const uint8_t *a, uint32_t na)
         return 0;
     }
 #endif
-    if (h->magic != SMP_USER_MAGIC || h->version != 1 || !h->nz || h->nz > 16u ||
+    if (!SMP_USER_HAS(k) || h->magic != SMP_USER_MAGIC || h->version != 1 || !h->nz || h->nz > 16u ||
         h->data_len > SMP_USER_SIZE - SMP_USER_DATA)
-        return 2;
+        return 2;                                      /* (SMK USR3: a pack only) */
     if (usr_nz[k])                                     /* published zones may still be read by live voices */
         return memcmp(h, smp_user_xip(k), sizeof *h) ? 2 : 0;
     if (ed_flash_stop())                               /* (only a header that will be written stops the transport) */
@@ -637,9 +638,9 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
             return;
         off = (uint32_t)a[1] | (uint32_t)a[2] << 7 | (uint32_t)a[3] << 14;
         len = ed_unpack7(a + 4, na - 4u, ed_smp_buf, 256u);
-        if (off < SMP_USER_DATA || (off & 0xFFu) || !len || off + len > SMP_USER_SIZE)
+        if (off < SMP_USER_DATA || (off & 0xFFu) || !len || off + len > SMP_SLOT_LIMIT(a[0]))
             rc = 1;
-        else if (usr_nz[a[0]] || !SMP_USER_HAS(a[0]))
+        else if (usr_nz[a[0]] || !SMP_SLOT_FLASH(a[0]))
             rc = 4;                                        /* slot in use: SMP_BEGIN first (voices read it) */
         else if (ed_flash_stop())
             rc = 1;
@@ -684,7 +685,7 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
         ed_b(kp.n);
         for (i = 0; i < SMP_USER_SLOTS; i++) {
             const kp_hdr_t *p = (const kp_hdr_t *)smp_user_xip(i);
-            uint32_t pk = SMP_USER_HAS(i) && !usr_nz[i] && p->magic == KP_MAGIC && p->version == 1u && p->nf && p->nf <= KP_MAX;
+            uint32_t pk = SMP_SLOT_FLASH(i) && !usr_nz[i] && p->magic == KP_MAGIC && p->version == 1u && p->nf && p->nf <= KP_MAX;
             char nm[17] = {0};
             uint32_t j;
             ed_b(pk ? p->nf : 0u);

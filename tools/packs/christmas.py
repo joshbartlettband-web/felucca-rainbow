@@ -63,18 +63,18 @@ def snowy_owl():                 # a round snowy owl in a red scarf
     return p.done()
 
 
-def candy_cane():                # a candy cane, standing, red and white stripes, with a face on its crook
+def peppermint():                # a round peppermint in its wrapper, red and white swirls, with a face in the middle
     p = Pic()
-    p.line([(28, 41), (28, 16)], "white", 9)                     # the stick
-    p.ell(20, 14, 12, 11, "white")                               # the crook, round
-    for y in range(18, 42, 6):                                   # stripes down the stick
-        p.poly([(24, y + 3), (32, y - 1), (32, y + 2), (24, y + 6)], "red")
-    for a0, a1 in ((150, 175), (195, 220), (240, 265), (285, 310), (330, 355)):   # .. and round the crook
-        p.pie(20, 14, 12, a0, a1, "red")
-    p.ell(20, 14, 7, 6, "white")                                 # the crook's face, a white circle
-    p.eye(17, 13, 2); p.eye(24, 13, 2)
-    p.smile(20, 17, 2)
-    p.cheek(14, 16); p.cheek(27, 16)
+    for s in (-1, 1):                                            # the wrapper's twisted ends
+        p.poly([(24 + s * 14, 24), (24 + s * 22, 17), (24 + s * 20, 24), (24 + s * 22, 31)], "glass")
+        p.line([(24 + s * 15, 24), (24 + s * 19, 24)], "dwhite", 1)
+    p.ball(24, 24, 15, 15, "white", "dwhite")                    # the mint
+    for a in range(0, 360, 45):                                  # its pinwheel of red wedges
+        p.pie(24, 24, 14, a + 8, a + 38, "red")
+    p.ell(24, 24, 8, 8, "white")                                 # the middle, a white circle, and the face on it
+    p.dot_eye(21, 23); p.dot_eye(27, 23)
+    p.smile(24, 28, 2)
+    p.cheek(18, 27); p.cheek(30, 27)
     return p.done()
 
 
@@ -127,5 +127,23 @@ def christmas_tree():            # a Christmas tree with a star, lights, and a f
     return p.done()
 
 
-PICTURES = {"reindeer": reindeer, "gingerbread": gingerbread, "snowy owl": snowy_owl, "candy cane": candy_cane,
-            "stocking": stocking, "sleigh": sleigh, "christmas tree": christmas_tree}
+def rainbow_tree():              # a Christmas tree in rainbow stripes, red at the top, with little lights
+    p = Pic()
+    p.ball(24, 43, 12, 2, "red", "dred")                         # the red skirt underneath
+    cone = lambda y: 17 * (y - 4) / 38                           # the tree's half width at a row
+    for i, c in enumerate(("red", "orange", "yellow", "green", "blue", "purple")):   # a stripe for each colour, each
+        y0, y1 = 8 + i * 6, 14 + i * 6 - (i == 5) * 2            # a little tier with its bottom flared like branches
+        p.poly([(24 - cone(y0), y0), (24 + cone(y0), y0), (24 + cone(y1) + 3, y1), (24 - cone(y1) - 3, y1)], c)
+    p.poly([(24, 0), (26, 3), (30, 3), (27, 6), (28, 10), (24, 8), (20, 10), (21, 6), (18, 3), (22, 3)], "gold")   # the star
+    for x, y, c in ((26, 12, "lpink"), (20, 17, "lblue"), (29, 18, "lime"), (13, 33, "lime"), (35, 32, "lpink"), (9, 40, "lblue"),
+                    (39, 38, "lime"), (24, 40, "lpink"), (17, 38, "lime"), (31, 38, "lblue")):   # lights
+        p.ell(x, y, 1, 1, c)
+    p.eye(20, 26, 3); p.eye(28, 26, 3)
+    p.smile(24, 32, 2)
+    p.cheek(15, 31); p.cheek(33, 31)
+    return p.done()
+
+
+PICTURES = {"reindeer": reindeer, "gingerbread": gingerbread, "snowy owl": snowy_owl, "peppermint": peppermint,
+            "stocking": stocking, "sleigh": sleigh, "christmas tree": christmas_tree,
+            "rainbow tree": rainbow_tree}
