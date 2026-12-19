@@ -61,7 +61,9 @@
   .opt { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 8px; }
   .opt input { margin-top: 5px; accent-color: var(--yellow); width: 18px; height: 18px; flex: none; }
   progress { width: 100%; height: 10px; margin: 16px 0 0; accent-color: var(--green); border-radius: 5px; }
-  progress[value="0"] { display: none; }
+  progress[value="0"]:not(.meter) { display: none; }
+  progress.meter { margin: 0 0 4px; accent-color: var(--yellow); }
+  progress[hidden] { display: none; }
   .status { margin: 12px 0 0; min-height: 0; font-weight: 600; }
   .status:empty { display: none; }
   pre { color: var(--dim); font-size: 12px; white-space: pre-wrap; margin: 12px 0 0; max-height: 14em; overflow-y: auto;
@@ -140,6 +142,9 @@
     <h2 id="packh" data-t="packh"></h2>
     <p class="soft" data-t="packLead"></p>
     <ul class="shop" id="shop"></ul>
+    <p class="row"><button id="pack-check" class="quiet" data-t="packCheck"></button></p>
+    <progress id="pack-meter" class="meter" max="16" value="0" hidden></progress>
+    <p id="pack-status" class="status" role="status"></p>
     <p class="small" data-t="packHelp"></p>
   </section>
 
@@ -338,6 +343,10 @@ Object.assign(TEXT.ja, {
   confirmgo: "インストール", confirmcancel: "キャンセル",
   packh: "拡張パック", packLead: APP + " の FM-1 に、あとからともだちを増やせます。無料です。", packFriends: "ともだち {n} 人",
   nameh: "起動時のあいさつ",
+  packCheck: "FM-1 に入っているパックを見る", packNone: "パックは入っていません。パックのともだちは {max} 人まで入ります。",
+  packHas: "この FM-1 には {packs}。パックのともだち {n} / {max} 人。",
+  packNoAnswer: "FM-1 が応答しません。USB の接続と、Rainbow mode が動いていることを確かめて、もう一度押してください。",
+  packOld: "この FM-1 は、入っているパックを答えられません。先にこのバージョンをインストールしてから、もう一度押してください。",
 });
 Object.assign(TEXT.en, {
   home: "← Rainbow mode", installh: "Put it on the FM-1", tryit: "Try it in your browser", helph: "If something goes wrong",
@@ -349,6 +358,10 @@ Object.assign(TEXT.en, {
   confirmgo: "Install", confirmcancel: "Cancel",
   packh: "Expansion packs", packLead: "More friends for an FM-1 that has " + APP + ". They're free, and you can take them off again.", packFriends: "{n} friends",
   nameh: "A name for the hello",
+  packCheck: "What's on my FM-1?", packNone: "No pack on this FM-1. It has room for {max} pack friends.",
+  packHas: "On this FM-1: {packs}. {n} of {max} pack friends.",
+  packNoAnswer: "The FM-1 didn't answer. Check that it's connected and running Rainbow mode, then press again.",
+  packOld: "This FM-1 can't say which pack it has. Install this version first, then press again.",
 });
 /* the check before installing, M-VAVE's Open firmware, a port under another name and m-bootloader (after
  * fm1-base's installer, Charles Vestal) */
@@ -670,16 +683,17 @@ $("name-go").addEventListener("click", () => { if (!writing) { sayIn("name-statu
 /* an expansion pack (tools/make_pack.py): the editor's user-slot upload (ED_SMP_BEGIN, WRITE, END) into slot USR3. BEGIN
  * erases its header (a pack already there is gone: that is all "Remove" does), WRITE sends the friends 256 bytes at a
  * time from 512, END the header last: the FM-1 checks the friends' CRC before it writes it (editor.c ed_smp_end) */
-const SMP = { BEGIN: 11, WRITE: 12, END: 13 }, PACK_SLOT = 2;
+const SMP = { BEGIN: 11, WRITE: 12, END: 13, INFO: 15 }, PACK_SLOT = 2;
 const packGroups = (b) => { const o = []; for (let i = 0; i < b.length; i += 7) { const g = [...b.slice(i, i + 7)];
   o.push(g.reduce((m, x, j) => m | (((x >> 7) & 1) << j), 0)); for (const x of g) o.push(x & 0x7F); } return o; };
-async function packRun(bytes) {
+/* the FM-1's editor port, and ask(cmd, args): its answer, or null after ms */
+async function packPort() {
   let midi;
-  try { midi = await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { sayK("denied"); return; }
+  try { midi = await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { sayK("denied"); return null; }
   const isF = (p) => /melodee|felucca|rainbow/i.test(p.name || "") && p.state !== "disconnected";
   const input = [...midi.inputs.values()].find(isF), output = [...midi.outputs.values()].find(isF);
-  if (!input || !output) { sayK("packNoDevice"); return; }
-  const ask = (cmd, args, ms = 4000) => new Promise((res) => {
+  if (!input || !output) { sayK("packNoDevice"); return null; }
+  return (cmd, args, ms = 4000) => new Promise((res) => {
     const to = setTimeout(() => { input.onmidimessage = null; res(null); }, ms);
     input.onmidimessage = (e) => {
       const d = e.data;
@@ -687,12 +701,43 @@ async function packRun(bytes) {
     };
     output.send([0xF0, 0x7D, 0x46, 0x4C, cmd, ...args, 0xF7]);
   });
+}
+/* what's on the FM-1 (the editor's SMP_INFO): the sample slots, then (16.1 on) Rainbow mode's packs: how many pack
+ * friends fit, how many are in, and per slot its pack's friends and name. null: no answer; packs null: an older one */
+function slotInfo(d) {
+  let i = 5;
+  const b = () => { if (i >= d.length - 1) throw new Error("short"); return d[i++]; };
+  const str = () => { let s = ""; for (let c; (c = b());) s += String.fromCharCode(c); return s; };
+  const n = b(); b();
+  for (let k = 0; k < n; k++) { b(); str(); b(); }
+  if (i >= d.length - 1) return { packs: null };
+  const max = b(), used = b(), packs = [];
+  for (let k = 0; k < n; k++) { const nf = b(), name = str(); if (nf) packs.push({ nf, name }); }
+  return { max, used, packs };
+}
+async function packCheck(ask) {
+  const put = (txt) => { $("pack-status").textContent = txt; };   // (its own line, under the shop)
+  ask = ask || await packPort();
+  if (!ask) return;
+  const d = await ask(SMP.INFO, []);
+  let r;
+  try { r = d && slotInfo(d); } catch (_) { r = null; }
+  if (!r) { put(t("packNoAnswer")); $("pack-meter").hidden = true; return; }
+  if (!r.packs) { put(t("packOld")); $("pack-meter").hidden = true; return; }
+  const named = r.packs.map((p) => { const j = PACKS.find((q) => (q.name || "").slice(0, 16) === p.name);
+    return j ? packText(j, "title") : p.name; });
+  $("pack-meter").max = r.max; $("pack-meter").value = r.used; $("pack-meter").hidden = false;
+  put(named.length ? fillT("packHas", { packs: named.join(", "), n: r.used, max: r.max }) : fillT("packNone", { max: r.max }));
+}
+async function packRun(bytes) {
+  const ask = await packPort();
+  if (!ask) return;
   const rc = (d, at) => (d ? d[at] : 99);
   writing = true;
   try {
     let d = await ask(SMP.BEGIN, [PACK_SLOT], 8000);
     if (rc(d, 6)) { sayK("packFail", `BEGIN ${rc(d, 6)})`); return; }
-    if (!bytes) { sayK("packRemoved"); return; }
+    if (!bytes) { sayK("packRemoved"); setTimeout(() => packCheck(ask), 300); return; }
     for (let off = 512; off < bytes.length; off += 256) {
       sayK("packSending", Math.round((100 * off) / bytes.length) + " %");
       const chunk = bytes.slice(off, Math.min(off + 256, bytes.length));
@@ -702,6 +747,7 @@ async function packRun(bytes) {
     d = await ask(SMP.END, [PACK_SLOT, ...packGroups(bytes.slice(0, 480))], 8000);
     if (rc(d, 6)) { sayK("packFail", `END ${rc(d, 6)})`); return; }
     sayK("packDone");
+    setTimeout(() => packCheck(ask), 300);
   } finally { writing = false; }
 }
 /* the shop: every pack in tools/packs/ (make_site.py), with its picture, its friends, Add, Remove and Try */
@@ -734,6 +780,7 @@ function drawShop() {
   if (out.startsWith("pack-status-") && !$(out)) out = "status";
 }
 $("packs").hidden = !PACKS.length;
+$("pack-check").addEventListener("click", () => { if (!writing) { sayIn("pack-status"); $("pack-status").textContent = ""; packCheck(); } });
 </script>
 </body>
 </html>

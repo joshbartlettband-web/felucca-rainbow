@@ -40,12 +40,12 @@ def product_of(raw):
 
 
 def packs_json():
-    """the expansion packs for the installer's shop (tools/packs/*.json): id, title, blurb, how many friends, and the
+    """the expansion packs for the installer's shop (tools/packs/*.json): id, name (as the FM-1 reports it), title, blurb, how many friends, and the
     title and blurb in Japanese when the pack has them (ja_title, ja_blurb)"""
     packs = []
     for f in sorted((HERE.parent / "tools" / "packs").glob("*.json")):
         p = json.loads(f.read_text(encoding="utf-8"))
-        one = {"id": p["id"], "title": p["title"], "blurb": p["blurb"], "friends": len(p["friends"])}
+        one = {"id": p["id"], "name": p["name"], "title": p["title"], "blurb": p["blurb"], "friends": len(p["friends"])}
         if p.get("ja_title"):
             one["ja"] = {"title": p["ja_title"], "blurb": p.get("ja_blurb", p["blurb"])}
         packs.append(one)

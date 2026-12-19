@@ -26,6 +26,8 @@ website, the installer and the browser version, and makes a GitHub release with 
 - Before an install, a box asks you to back up first and tick that you did, instead of a pop-up.
 - Expansion packs have a shop of their own on the installer: each pack with its picture, how many friends, Add, Remove
   and Try. New packs show up there by themselves.
+- "What's on my FM-1?" under the packs asks the FM-1 which pack it has and shows how many of its 16 pack friends are
+  in use, on a bar. It checks again by itself after Add or Remove. The FM-1 needs 16.1 for this.
 - The download note no longer says the Install button backs up the FM-1. It doesn't; the editor does.
 
 ## 16 · Penguin · December 17, 2026
