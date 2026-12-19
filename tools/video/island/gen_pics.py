@@ -25,7 +25,13 @@ CAST = {"STAR": "STAR", "DUCKY": "DUCKY", "KITTY": "KITTY", "BUNNY": "BUNNY", "E
         "BEE": "BEE", "BUTTERFLY": "BUTTERFLY", "BEAR_MUD": "BEAR MUD", "ROBIN": "ROBIN",
         # Dance Party (party.mjs): the dance squad
         "WOBBLE": "WOBBLE", "QUEEN_BUTTERFLY": "QUEEN BUTTERFLY", "BOOMBOX": "BOOMBOX", "POM_POM": "POM-POM", "STRETCH": "STRETCH",
-        "PIANO_PAL": "PIANO PAL", "PANDA": "PANDA"}
+        "PIANO_PAL": "PIANO PAL", "PANDA": "PANDA",
+        # The Christmas Sack (holiday.mjs): Santa (santa()), the Snowman, and the Christmas pack's friends (PACK_CAST)
+        "SANTA": "SANTA", "SNOWMAN": "SNOWMAN"}
+
+# the expansion packs' friends in the films: the key, the pack (tools/packs/NAME.json, NAME.py) and the friend's key there.
+# Every friend of the pack comes, the ones added later too, as XMAS_ and its key in capitals ("christmas tree": XMAS_CHRISTMAS_TREE)
+PACKS = {"XMAS": "christmas"}
 
 
 def kid():
@@ -46,6 +52,47 @@ def kid():
     p.smile(24, 20, 2)
     p.cheek(16, 19); p.cheek(32, 19)
     return p.done()
+
+
+def santa():
+    """Santa, drawn for the films in the toy's way (gen_kid_art.Pic): red suit, white beard, a hat with a bobble"""
+    p = g.Pic()
+    p.ell(18, 43, 4, 2, "black"); p.ell(30, 43, 4, 2, "black")                    # boots
+    p.rect(16, 37, 31, 41, "red"); p.rect(23, 39, 24, 41, "dred")                 # trousers
+    p.ell(9, 29, 4, 7, "red"); p.ell(39, 29, 4, 7, "dred")                        # arms
+    p.ell(8, 36, 3, 3, "black"); p.ell(40, 36, 3, 3, "black")                     # mittens
+    p.ball(24, 30, 13, 10, "red", "dred")                                         # the coat
+    p.rect(22, 22, 26, 40, "white")                                               # its fur trim
+    p.rect(11, 33, 37, 35, "black")                                               # the belt and buckle
+    p.rect(20, 32, 27, 36, "gold"); p.rect(22, 33, 25, 35, "black")
+    p.ell(24, 21, 11, 8, "white")                                                 # the beard
+    p.ball(24, 14, 8, 7, "tan", "dtan")                                           # the face
+    p.ell(20, 18, 4, 2, "white"); p.ell(28, 18, 4, 2, "white")                    # the moustache
+    p.ell(24, 16, 2, 2, "lred")                                                   # nose
+    p.poly([(15, 8), (33, 8), (38, 4), (28, 2), (20, 4)], "red")                  # the hat, flopping to the side
+    p.rect(14, 7, 34, 10, "white")
+    p.ball(39, 5, 3, 3, "white", "dwhite")
+    p.eye(20, 13, 2); p.eye(28, 13, 2)
+    p.smile(24, 22, 2)
+    p.cheek(16, 15); p.cheek(32, 15)
+    return p.done()
+
+
+def pack_friends():
+    """the packs' friends (PACKS): the key, and the picture as tools/make_pack.py draws it, with its eyes and mouth"""
+    sys.path.insert(0, str(ROOT / "tools" / "packs"))
+    import make_pack                                          # noqa: E402
+    out, order = {}, {}
+    for pre, pid in PACKS.items():
+        spec = json.loads((ROOT / "tools" / "packs" / f"{pid}.json").read_text())
+        mod = __import__(pid)
+        for f in spec["friends"]:
+            im, pal, idx, eyes, mouth, cols, tint, hat = make_pack.picture(f["key"], mod.PICTURES[f["key"]], f.get("sing"))
+            glow = [g.C[c] for c in f.get("glow", []) if c in g.C]
+            key = pre + "_" + re.sub(r"[^A-Z0-9]+", "_", f["key"].upper())
+            out[key] = (im, cols, eyes, mouth, glow)
+            order.setdefault(pid, []).append({"key": key, "name": f["names"]["en"]})
+    return out, order
 
 
 def bear_mud():
@@ -79,7 +126,7 @@ def with_hat(name, im, hat):
 
 
 def main():
-    fn = dict(g.FRIENDS + list(g.STAND_INS.values()) + [("ROBIN", kid), ("BEAR MUD", bear_mud)])
+    fn = dict(g.FRIENDS + list(g.STAND_INS.values()) + [("ROBIN", kid), ("BEAR MUD", bear_mud), ("SANTA", santa)])
     shimmer = [g.C[k] for k in g.SHIMMER]
     out = {}
     for key, who in CAST.items():
@@ -105,6 +152,18 @@ def main():
                     "shim": [pal.index(c) + 1 for c in shimmer if c in pal],
                     "eyes": [[e & 63, ((e >> 6) & 63) + up, (e >> 12) & 7, (e >> 15) & 7, (e >> 18) & 15] for e in eyes if e],
                     "mouth": [mouth & 63, ((mouth >> 6) & 63) + up, (mouth >> 12) & 7] if mouth else None}
+    packed, order = pack_friends()
+    for key, (im, cols, eyes, mouth, glow) in packed.items():
+        pal = [tuple(c) for c in cols]
+        px = []
+        for y in range(g.N):
+            for x in range(g.N):
+                c = im.getpixel((x, y))
+                px.append(chr(48 + (pal.index(c[:3]) + 1 if c[3] else 0)))
+        out[key] = {"w": g.N, "h": g.N, "pal": ["#%02x%02x%02x" % c for c in pal], "px": "".join(px),
+                    "shim": [pal.index(c) + 1 for c in glow if c in pal],
+                    "eyes": [[e & 63, (e >> 6) & 63, (e >> 12) & 7, (e >> 15) & 7, (e >> 18) & 15] for e in eyes if e],
+                    "mouth": [mouth & 63, (mouth >> 6) & 63, (mouth >> 12) & 7] if mouth else None}
     src = (ROOT / "firmware/src/kid.c").read_text()
     i = src.index("static const uint8_t KID_FONT[][7] = {")
     j = src.index("/* accented", i)
@@ -116,7 +175,9 @@ def main():
                  ",": [0, 0, 0, 0, 0x0C, 0x04, 0x08], "'": [0x04, 0x04, 0x08, 0, 0, 0, 0]})
     dest = Path(__file__).with_name("pics.js")
     dest.write_text("export const PICS = " + json.dumps(out) + ";\nexport const FONT = " + json.dumps(font) +
-                    ';\nexport const OUTLINE = "#341a3a";\n')
+                    ';\nexport const OUTLINE = "#341a3a";\n' +
+                    "// the packs' friends in the pack's order (holiday.mjs): the key above, and the English name\n" +
+                    "export const PACK_FRIENDS = " + json.dumps(order) + ";\n")
     print(f"{len(out)} pictures, {len(font)} letters -> {dest}")
 
 
