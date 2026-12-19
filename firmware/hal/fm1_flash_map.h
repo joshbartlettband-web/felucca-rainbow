@@ -33,7 +33,7 @@
  *   0xC0000-0xC0FFF  BTIF (BT pairing)              NEVER
  *   0xC1000-0xC1FFF  USRTRIM (key/pad/wheel calibration, "trimdat")   NEVER
  *   0xC2000-0xE9FFF  USRFLASH: user sample slots USR1, USR2 (2 x 80 KiB)           FL_SMP
- *   0xEA000-0xF3FFF  free (USRFLASH tail + unlisted), unused
+ *   0xEA000-0xF3FFF  USR3, Rainbow mode's expansion pack only (40 KiB; was free)    FL_SMP
  *   0xF4000-0xFDFFF  USR (stock resources; kept for a rollback)   NEVER
  *   0xFE000-0xFEFFF  free, unused
  *   0xFF000-0xFFFFF  key_mac                        NEVER
@@ -55,7 +55,7 @@
 #define FL_OTA_LO       0x000BB000u                /* M-UPGRADE loader staging, ota.c */
 #define FL_OTA_HI       0x000C0000u
 #define FL_SMP_LO       0x000C2000u                /* user sample slots (eng_sample.c) */
-#define FL_SMP_HI       0x000EA000u
+#define FL_SMP_HI       0x000F4000u                /* (USR3 up to the stock resources: a pack, kid.c) */
 /* a window [lo, hi) is allowed: sector aligned, non-empty, and clear of every protected range */
 #define FL_WIN_SAFE(lo, hi) ((lo) % 0x1000u == 0u && (hi) % 0x1000u == 0u && (lo) < (hi) && \
                              (lo) >= FL_HEAD_HI && (hi) <= FL_KEYMAC_LO && \

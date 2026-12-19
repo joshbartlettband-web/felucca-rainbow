@@ -603,9 +603,6 @@ static struct {
     uint32_t act_ms;                    /* the last key, button or knob: a minute after it, with nothing playing, the friend dozes */
     uint32_t shake_ms;                  /* a wrong answer: a head shake since (fm1_ms | 1), 0 none */
     uint32_t win_ms;                    /* a game won: a double hop and a spin since (fm1_ms | 1), 0 none */
-    uint32_t sp_t[3], sp_key;           /* the SPARKLES: when each went up (0 none); the key_ms that sent the last one */
-    uint16_t sp_col[3];                 /* .. each one's colour, its key's */
-    uint8_t sp_i;
     uint32_t help_ms;                   /* ALGORITHM turned: its card (KID_HELP) since (fm1_ms | 1), 0 none */
     uint32_t cheer_ms;                  /* the cheer's next note at (a few notes the friend plays when something is won) */
     uint8_t cheer_i, cheer_n, cheer_on; /* .. which note, how many (0 none), sounding */
@@ -722,7 +719,8 @@ static void kid_pack_scan(void)                 /* the packs in the user slots: 
     kp.n = 0;
     for (k = 0; k < SMP_USER_SLOTS; k++) {
         const kp_hdr_t *h = (const kp_hdr_t *)smp_user_xip(k);
-        if (!SMP_USER_HAS(k) || !kid_pack_ok(h, smp_user_xip(k) + SMP_USER_DATA))
+        if (!SMP_SLOT_FLASH(k) || h->data_len > SMP_SLOT_LIMIT(k) - SMP_USER_DATA ||   /* (SMK-37: USR3, 40 KiB) */
+            !kid_pack_ok(h, smp_user_xip(k) + SMP_USER_DATA))
             continue;
         for (i = 0; i < h->nf && kp.n < KP_MAX; i++) {
             const kp_friend_t *f = (const kp_friend_t *)(smp_user_xip(k) + SMP_USER_DATA) + i;
@@ -3218,10 +3216,10 @@ static struct {
     uint8_t mouth;                      /* .. the mouth is open this far, the friend singing (KID_MOUTH), 0 shut */
     uint8_t wag;                        /* .. MANGO's tail: 0 up, at rest; 1 and 2 the two sides of a wag */
     uint8_t nt_n;                       /* .. or music notes rising from a friend with no mouth (kid_notes_px), and the
-                                         * sparkles and the star flying home (the same list, kid_frame_setup) */
+                                         * star flying home (the same list, kid_frame_setup) */
     int16_t nt_x[8], nt_y[8];
     uint16_t nt_c[8];                   /* .. each one's colour */
-    uint8_t nt_k[8];                    /* .. and shape: KN_NOTE, KN_SPARK, KN_STAR */
+    uint8_t nt_k[8];                    /* .. and shape: KN_NOTE, KN_STAR */
     int8_t look;                        /* the eyes glance toward the key: -1 left (a low key), 1 right (a high one), 0 ahead */
     int8_t hat_lag;                     /* the hat a moment behind the hop (px: + lower, - floating up) */
     uint8_t doze;                       /* nobody has played for a minute: eyes shut, Zs floating up */
@@ -3260,7 +3258,7 @@ static struct {
 
 static uint32_t kid_beat_ms(void) { return 60000u / (uint32_t)clamp(song.g[G_BPM], 40, 240); }
 
-enum { KN_NOTE, KN_SPARK, KN_STAR };
+enum { KN_NOTE, KN_STAR };
 
 static int32_t kid_hop(uint32_t t)      /* how high the friend is at ms t */
 {
@@ -3344,12 +3342,6 @@ static void kid_moves(uint32_t now, int32_t *s, int32_t *h)
         }
         kid.sang = (uint8_t)singing;
         kf.wag = (uint8_t)(art == KID_PIC_MANGO && singing ? 1u + ((now / 90u) & 1u) : 0u);   /* (a happy wag) */
-        if (!notes && kid.key >= 0 && kid.key_ms == kid.hop_ms && kid.sp_key != kid.hop_ms) {   /* the SPARKLES: one */
-            uint32_t k = kid.sp_i++ % 3u;                         /* for each key, in its colour (a friend that sends */
-            kid.sp_t[k] = now ? now : 1u;                         /* notes up has those instead) */
-            kid.sp_col[k] = KID_NOTE_COL[((uint32_t)kid.key + 5u) % 12u];
-            kid.sp_key = kid.hop_ms;
-        }
         /* DOZING: a minute with no key, button or knob and nothing playing: the eyes shut and Zs float up; a key wakes it */
         kf.doze = (uint8_t)(!singing && !song.playing && !kid.hello_ms && now - kid.act_ms > 60000u);
         if (kf.doze)
@@ -3519,22 +3511,6 @@ static void kid_frame_setup(uint32_t now)
         kf.nt_y[kf.nt_n] = (int16_t)y;
         kf.nt_k[kf.nt_n] = KN_NOTE;
         kf.nt_c[kf.nt_n++] = KID_RAINBOW[(kid.nt_t[k] / 7u + k) % 7u];
-    }
-    for (k = 0; k < 3u; k++) {                                    /* the SPARKLES: out from the friend's sides and up, */
-        uint32_t age = now - kid.sp_t[k];                         /* for 0.6 s */
-        int32_t side = (kid.sp_i + k) & 1u ? 1 : -1, x, y;
-        if (!kid.sp_t[k] || age >= 600u) {
-            kid.sp_t[k] = 0;
-            continue;
-        }
-        x = kf.in[0].x + kf.in[0].w / 2 - 8 + side * (kf.in[0].w / 2 - 6 + (int32_t)(age * 22u / 600u));
-        y = kf.in[0].y + kf.in[0].h / 4 - (int32_t)(age * 34u / 600u);
-        if (y < 2)
-            continue;
-        kf.nt_x[kf.nt_n] = (int16_t)clamp(x, 2, 222);
-        kf.nt_y[kf.nt_n] = (int16_t)y;
-        kf.nt_k[kf.nt_n] = KN_SPARK;
-        kf.nt_c[kf.nt_n++] = kid.sp_col[k];
     }
     if (kid.star_ms && now - kid.star_ms < 900u) {                /* a star won flies home, in an arc to the top right */
         int32_t a = (int32_t)(now - kid.star_ms), x0 = kf.in[0].x + kf.in[0].w / 2 - 8, y0 = kf.in[0].y;
@@ -4874,13 +4850,12 @@ static uint16_t kid_hello_px(int32_t x, int32_t y)
  * in its colour, outlined in ink. -1: none here */
 static int32_t kid_notes_px(int32_t x, int32_t y)
 {
-    static const char *const SHAPE[3][9] = {
+    static const char *const SHAPE[2][9] = {
         {"...##...", "...###..", "...#.##.", "...#..#.", "...#....", ".###....", "####....", "####....", ".##....."},
-        {"........", "...#....", "...#....", "..###...", "#######.", "..###...", "...#....", "...#....", "........"},
         {"...#....", "..###...", "#######.", ".#####..", "..###...", ".##.##..", "##...##.", "........", "........"}};
     uint32_t i;
     for (i = 0; i < kf.nt_n; i++) {
-        const char *const *NOTE = SHAPE[kf.nt_k[i] % 3u];
+        const char *const *NOTE = SHAPE[kf.nt_k[i] % 2u];
         int32_t gx = x - kf.nt_x[i] + 2, gy = y - kf.nt_y[i] + 2, cx, cy, ox, oy;
         if (gx < 0 || gy < 0 || gx >= 20 || gy >= 22)
             continue;

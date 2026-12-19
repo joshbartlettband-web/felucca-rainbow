@@ -334,12 +334,11 @@ And the little moves everyone else has (`kid_moves`, `kid_face_px`), with no pic
   the scissors, a mask, Boombox, Sax Cat with the sax in its mouth, Noodle with its tongue out) and the drum friends send music notes up instead (`kid_notes_px`): an eighth note in a
   rainbow colour as each note starts and every 0.4 s while it holds, rising and swaying from either side of its head for
   1.2 s. `kid_test.mjs` checks all 104 show one or the other, and stop after.
-- **Ten little moves** (release 15, from a list Josh picked; `kid_moves`, `kid_frame_setup`, `kid_hop`):
-  a new friend slides in from the side PRESETS turned toward (`arr_ms`); after a minute with no key, button or knob
+- **Nine little moves** (release 15, from a list Josh picked; a tenth, a sparkle in the key's colour, went in 19;
+  `kid_moves`, `kid_frame_setup`, `kid_hop`): a new friend slides in from the side PRESETS turned toward (`arr_ms`); after a minute with no key, button or knob
   and nothing playing it dozes, eyes shut, breathing slowly, SLEEPY's Zs floating up, until a key wakes it
   (`act_ms`, `kf.doze`); every friend squishes up to 8% on a low key and stretches on a high one (Stretch and
-  Boombox keep their own); each key sends a sparkle in its note's colour out from the friend's side (`sp_t`, drawn
-  with the notes, `KN_SPARK`); a wrong answer shakes the friend's head (`shake_ms`); a win adds two big hops and a
+  Boombox keep their own); a wrong answer shakes the friend's head (`shake_ms`); a win adds two big hops and a
   spin to the confetti (`win_ms`), and the star flies up to the top right (`KN_STAR`); the eyes glance a pixel toward
   the key for 1.5 s, inside each eye `KID_EYES` records (`kf.look`); a hat lands 90 ms after the hop
   (`kf.hat_lag`); in 3 FRIENDS the two at the sides lean in while they sing.
@@ -383,8 +382,10 @@ pictures at 4 bits a pixel (`KP_ART` ..), palettes, eyes and mouths, glow, hat p
 and names in all twelve languages (UTF-16, drawn with the build's letters, `KID_CP`; a missing letter: the English
 name). WRITE saves a band friend by its save ID in 8 bits since this release (version 4); a pack friend is 128 .. 255,
 and if its pack is gone its notes play with DUCKY. In the browser version `?pack=christmas` adds the pack and
-`?pack=none` takes it away, kept with the rest of its saved flash. Packs need the FM-1's third user slot, so not on
-the SMK-37 yet.
+`?pack=none` takes it away, kept with the rest of its saved flash. On the SMK-37, whose flash has room for only two
+sample slots, USR3 is a pack's alone: the 40 KiB after USR2 up to the stock resources (0xEA000 .. 0xF3FFF, which the
+stock firmware leaves unused; `fm1_flash_map.h`), enough for a pack of 16 friends (`SMP_SLOT_FLASH`, `SMP_SLOT_LIMIT`
+in `eng_sample.c`).
 
 The first pack, Christmas, has seven: a reindeer with a red nose and a bell (FM6's BELL, POLKA), a gingerbread friend
 (MARIMBA, SKA), a snowy owl in a red scarf (WHEEL's SOFT FLUTE, LULLABY), a candy cane (PHYS's KALIMBA, DISCO), a
