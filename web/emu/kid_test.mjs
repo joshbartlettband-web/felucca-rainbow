@@ -666,6 +666,8 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
 {
   const col = (r, g, b) => ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3);
   const C_RED = col(236, 40, 52), E_YEL = col(255, 218, 36), G_TEAL = col(30, 176, 150), B_PINK = col(242, 86, 176), D_OR = col(255, 140, 26);
+  ex.web_kid_friend_set(0); render(1500);                                       // (a friend that plays notes: HOME's surprise
+                                                                                 //  friend earlier is anyone, a drum one too)
   const tapb = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); render(250); };
   const algo = (d) => { ex.web_enc(EN.ALGO, d); render(200); };
   render(7000);
