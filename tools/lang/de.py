@@ -127,6 +127,7 @@ SONG_PICS = {
     'FREUDE': 'PIANO PAL',
     'O TANNENBAUM': 'PENGUIN',
     'STILLE NACHT': 'NIGHT LIGHT',
+    'FÜR ELISE': 'LADYBUG',
 }
 
 SOLFA_SONGS = []
@@ -171,4 +172,7 @@ SONGS = [
     ("O TANNENBAUM", "G3 C4 C4 C4 D4 E4 E4 E4 E4 D4 E4 F4 B3 D4 C4 G4 G4 E4 A4 G4 G4 F4 F4 F4 F4 D4 G4 F4 F4 E4 E4 G3 C4 C4 C4 D4 E4 E4 E4 E4 D4 E4 F4 B3 D4 C4"),
     # Stille Nacht, heilige Nacht (de.wikipedia.org, its score, moved -2)
     ("STILLE NACHT", "G4 A4 G4 E4 G4 A4 G4 E4 D5 CS5 D5 B4 C5 B4 C5 G4 A4 A4 C5 B4 A4 G4 A4 G4 E4 A4 A4 C5 B4 A4 G4 A4 G4 E4 B4 B4 B4 D5 C5 B4 C5 E5 C5 G4 E4 G4 F4 D4 C4"),
+    # Für Elise (Beethoven) (en.wikipedia.org, its score: bars 1 to 5, then 6 to 8, the end of the phrase, as bars 2 and 3
+    # with the last notes E4 C5 B4 A4; the right hand only)
+    ("FÜR ELISE", "E5 DS5 E5 DS5 E5 B4 D5 C5 A4 C4 E4 A4 B4 E4 GS4 B4 C5 E4 E5 DS5 E5 DS5 E5 B4 D5 C5 A4 C4 E4 A4 B4 E4 C5 B4 A4"),
 ]

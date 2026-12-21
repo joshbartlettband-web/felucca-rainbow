@@ -16,6 +16,12 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 20 · Turtle · December 21, 2026
+
+- FOLLOW has Für Elise, in every language, with a ladybug for its picture. It's the opening everybody knows, Beethoven's
+  right hand only, from the score on Wikipedia. It sits with the German songs and has the German flag in the other
+  versions.
+
 ## 19 · Snowman · December 19, 2026
 
 - Expansion packs work on the SMK-37 too. Its flash has room for only two sample slots, so a pack goes in a space of
