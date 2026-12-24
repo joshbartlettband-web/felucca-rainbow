@@ -43,7 +43,7 @@ const shot = (name) => {
 const WHITE = 0xFFFF;
 const NF = 104;                                                              // the friends (kid_art.h KID_N), the secret one last
 const NFP = NF - 1;                                                          // (the ones PRESETS shows before the 50 stars)
-const OCT_TURN = 2;                                                           // (KNOB 1: the detents of an octave)
+const BUD_TURN = 2;                                                           // (KNOB 1: the detents of a step of BUDDY)
 const KID_Y = (step) => 54 - 3 * step;
 const FXB = [B.FX, B.SCL, B.ENV, B.LFO, B.EDIT, B.GLO];
 
@@ -72,8 +72,8 @@ render(1700);
 shot("friend2");
 check("PRESETS: another friend (the band shows its name)", band() !== name0);
 
-// the staff: a clef and five lines come in when the child plays, the notes are coloured heads, a chord is stacked, the octave
-// is marked (8VA), and it goes after about 6 s of quiet
+// the staff: a clef and five lines come in when the child plays, the notes are coloured heads, a chord is stacked, and it
+// goes after about 6 s of quiet
 {
   const INK = ((52 >> 3) << 11) | ((26 >> 2) << 5) | (58 >> 3);               // kid.c KID_INK
   const col = (r, g, b) => ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3);
@@ -95,13 +95,6 @@ check("PRESETS: another friend (the band shows its name)", band() !== name0);
   ex.web_enc(EN.ALGO, -3); render(100);
   press(0);                                                                    // F3: step -4, a ledger line under the staff
   check("a low note has its ledger lines (C4 below the staff)", px(125, KID_Y(0)) === INK && px(125, KID_Y(-2)) === INK && px(125, KID_Y(-4)) === INK);
-  ex.web_enc(EN.K1, OCT_TURN); render(300);
-  press(12);
-  shot("staff3");
-  let mark = false;
-  for (let y = 7; y < 16; y++) for (let x = 31; x < 50; x++) if (px(x, y) === INK) mark = true;
-  check("an octave up: 8VA is written over the staff", mark);
-  ex.web_enc(EN.K1, -OCT_TURN); render(300);
   render(6500);
   check("after about 6 s of quiet the staff goes", !lines());
   press(14);
@@ -277,7 +270,41 @@ check("MASTER all the way up stays at about half (no friend peaks over 0.3)", pm
   ex.web_buttons(1 << B.HOME); render(1300); ex.web_enc(EN.K2, 1); render(200); ex.web_buttons(0); render(2600);
   check(`..and again: back to ${first} (D is ${say(1 << 9)})`, say(1 << 9) === first);
 }
-// STAFF: HOME held 1 s, then KNOB 1 left: no staff when a key plays; right: it comes back. KNOB 1 alone still sizes
+// BUDDY (KNOB 1): a second friend sings along, a third, a fifth, an octave above; alone again to the left. One detent
+// changes nothing; a mono friend sings both notes; not in 3 FRIENDS or the ear games; FOLLOW's songs have it too
+{
+  const turn = (d) => { ex.web_enc(EN.K1, d); render(200); };
+  const f0 = ex.web_kid_friend(), n = (k) => { ex.web_keys(1 << k); render(120); const m = ex.web_kid_notes(); ex.web_keys(0); render(500); return m >>> 0; };
+  const box = () => ex.web_kid_box();
+  ex.web_kid_friend_set(0); render(1500);
+  const C = 7, one = n(C), b0 = box();
+  turn(1); const half = ex.web_kid_buddy() & 255;
+  turn(1); render(500);
+  const w3 = band(), b3 = box();
+  const third = n(C);
+  let white = true;                                                            // every key's third is a white key
+  for (let k = 0; k < 24; k++) { const m = n(k) & ~(1 << k), t = 31 - Math.clz32(m); white = white && (m & (m - 1)) === 0 && [3, 4].includes(t - k) && !((0x54A >> ((53 + t) % 12)) & 1); }
+  shot("buddy3");
+  turn(BUD_TURN); const fifth = n(C); turn(BUD_TURN); const oct = n(C); turn(6); const top = ex.web_kid_buddy() & 255;
+  check(`BUDDY: KNOB 1, two detents (one: ${half}): C sings C E, then C G, then C C (${[one, third, fifth, oct].map((x) => x.toString(16))})`,
+        half === 0 && one === 1 << C && third === (1 << C | 1 << C + 4) && fifth === (1 << C | 1 << C + 7) && oct === (1 << C | 1 << C + 12) && top === 3);
+  check("..the third above any key is a white key, so it fits the beat", white);
+  check(`..and it stands beside the friend (${b0} -> ${b3})`, b0 !== b3);
+  const algo = (d) => { for (let i = Math.abs(d); i--;) { ex.web_enc(EN.ALGO, Math.sign(d)); render(60); } render(240); };   // (a step a turn)
+  algo(1);
+  const choir = ex.web_kid_buddy() >> 8;
+  algo(4);
+  const follow = ex.web_kid_buddy() >> 8;
+  algo(-5); render(2600);
+  check(`..not in 3 FRIENDS (${choir}); in FOLLOW (${follow})`, choir === 0 && follow === 3);
+  let quiet = 0;
+  for (let f = 0; f < NFP; f++) { ex.web_kid_friend_set(f); render(60); if ((ex.web_kid_buddy() >> 8) === 0) { quiet++; continue; } const m = n(C); if (m !== (1 << C | 1 << C + 12)) check(`BUDDY sings with friend ${f} (${m.toString(16)})`, false); }
+  check(`..with every friend but the drum friends (${quiet})`, quiet > 0 && quiet < 12);
+  for (let i = 0; i < 4; i++) turn(-BUD_TURN);
+  check("..left again: the friend sings alone", (ex.web_kid_buddy() & 255) === 0 && w3 !== band());
+  ex.web_kid_friend_set(f0); render(1500);
+}
+// STAFF: HOME held 1 s, then KNOB 1 left: no staff when a key plays; right: it comes back. KNOB 1 alone is BUDDY
 {
   const INK = ((52 >> 3) << 11) | ((26 >> 2) << 5) | (58 >> 3);
   const lines = () => px(150, 24) === INK && px(150, 36) === INK && px(150, 48) === INK;
