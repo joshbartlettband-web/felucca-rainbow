@@ -16,11 +16,21 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
-## 19.1 · Snowman · December 24, 2026
+## 20.1 · Triceratops · December 24, 2026
 
 - Santa is in the sleigh. He's up front, waving a green mitten, with the sack of presents behind him, and he blinks and
   sings like the other friends. Songs written with the sleigh play as before.
 - Already have the Christmas pack? Add it again from the installer to pick him up.
+
+## 20 · Triceratops · December 24, 2026
+
+- The friends live in families now: Ducks, Pets, Farm, Zoo, Birds, Pond, Ocean, Dinos, Garden, Food, Monsters, Magic,
+  Heroes, Space, Things That Go, The Band and the Dance Squad. OCT+ jumps to the next family and OCT- to the one before,
+  with the family's name on the screen. No more turning past 80 friends to get to the fire truck.
+- PRESETS still goes one friend at a time, family by family. A pack is a family of its own, so Christmas is one press of
+  OCT- from Ducky.
+- OCT- and OCT+ used to make the friend bigger and smaller. KNOB 1 still does that.
+- Songs you wrote keep their friends.
 
 ## 19 · Snowman · December 19, 2026
 

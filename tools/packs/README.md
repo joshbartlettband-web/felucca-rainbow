@@ -1,8 +1,9 @@
 # Expansion packs
 
 A pack is more friends for the families who want them. It goes into one of the FM-1's user sample slots (USR3) from
-the installer page, over USB, and Rainbow mode adds its friends after the built-in ones in PRESETS. Removing it (the
-installer's Remove) erases the slot's header, and the friends go with it.
+the installer page, over USB, and Rainbow mode adds its friends after the built-in ones in PRESETS, as a family of
+their own (OCT- / OCT+), named by the pack's `name`. Removing it (the installer's Remove) erases the slot's header,
+and the friends go with it.
 
 ## Making one
 
@@ -18,6 +19,9 @@ installer's Remove) erases the slot's header, and the friends go with it.
 3. `python3 tools/make_pack.py NAME` writes `build/packs/NAME.rbpk` and `NAME.png`. `tools/build.py` builds every pack,
    and the site's publish puts them at `/packs/`.
 
+The band shows the pack's `name` as its family's. To have it in every language, add it to `KID_PACK_FAMILY` in `kid.c`
+and to `WORDS` in each `tools/lang/LL.py`.
+
 A pack friend can use only what the firmware has: its engines and presets, skies, beats and the moves every friend
 gets. Its Japanese and Russian names are drawn with that build's letters, and `gen_kid_lang.py` adds the packs' names
 to them; a pack made after a release, with a letter that release lacks, shows the English name there.
@@ -29,6 +33,6 @@ after a pack is retired. Built-in friends have 1 to 127 (`SAVE_ID` in `gen_kid_a
 
 | IDs | Pack |
 | --- | --- |
-| 128 to 134 | Christmas: reindeer, gingerbread, snowy owl, peppermint (once a candy cane), stocking, sleigh (with Santa in it since 19.1), Christmas tree |
+| 128 to 134 | Christmas: reindeer, gingerbread, snowy owl, peppermint (once a candy cane), stocking, sleigh (with Santa in it since 20.1), Christmas tree |
 | 135 to 141 | Storybook: Humpty Dumpty, Little Red, Goldilocks, hare, frog prince, fiddle cat, swan |
 | 142 | Christmas: rainbow tree |

@@ -31,7 +31,7 @@ for another model.
 | ARP / SEQ / SEQ PLAY / SEQ REC | sparkle / next beat (or song, lesson) / beat on-off / next sky |
 | PATCH (HOME) | a surprise friend |
 | BT (SAVE) | WRITE your own song, and back |
-| OCTAVE- / OCTAVE+ | bigger / smaller |
+| OCTAVE- / OCTAVE+ | the family of friends before / after |
 | KNOB BANK | a surprise friend |
 | FADER BANK | the next sky |
 | < / > | the friend before / after |
