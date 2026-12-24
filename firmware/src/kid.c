@@ -603,6 +603,9 @@ static struct {
     int8_t arr_dir;                     /* .. 1 from the right, -1 from the left */
     uint32_t act_ms;                    /* the last key, button or knob: a minute after it, with nothing playing, the friend dozes */
     uint32_t shake_ms;                  /* a wrong answer: a head shake since (fm1_ms | 1), 0 none */
+    int32_t ride;                       /* the sleigh: how far it has gone, px (kid_ride) */
+    uint16_t ride_f, ride_v;            /* .. and 1/1000 px; its speed, px a second */
+    uint32_t ride_ms, ride_on;          /* .. its last step, and when a note last sounded (0: none yet) */
     uint32_t win_ms;                    /* a game won: a double hop and a spin since (fm1_ms | 1), 0 none */
     uint32_t help_ms;                   /* ALGORITHM turned: its card (KID_HELP) since (fm1_ms | 1), 0 none */
     uint32_t cheer_ms;                  /* the cheer's next note at (a few notes the friend plays when something is won) */
@@ -650,6 +653,7 @@ static struct {
 #define KP_MAGIC 0x4B504252u            /* "RBPK" */
 #define KP_MAX 16u                      /* friends from packs, all slots together */
 #define KP_ART 160u                     /* a pack friend's picture number (kid_row): KP_ART + its place */
+#define KP_ID_SLEIGH 133u               /* the Christmas pack's sleigh, by its save ID: the ground slides by as it sings (kid_ride) */
 #define KP_LANGS 12u                    /* en pt de fr es it nl sv no da ja ru: KID_PACK_LANG is this build's */
 #ifndef KID_PACK_LANG
 #define KID_PACK_LANG 0                 /* KID_PACK_LANG (gen_kid_lang.py: a translated build's place in KP_LANGS) */
@@ -3279,6 +3283,7 @@ static struct {
     uint8_t nt_k[8];                    /* .. and shape: KN_NOTE, KN_STAR */
     int8_t look;                        /* the eyes glance toward the key: -1 left (a low key), 1 right (a high one), 0 ahead */
     int8_t hat_lag;                     /* the hat a moment behind the hop (px: + lower, - floating up) */
+    int32_t ride;                       /* the ground's hills are drawn this much further along (the sleigh: kid_ride), 0 still */
     uint8_t doze;                       /* nobody has played for a minute: eyes shut, Zs floating up */
     uint8_t glow;                       /* .. KID_GLOW's colours this much brighter (the Firefly, the Night Light) */
     /* the band */
@@ -3452,6 +3457,39 @@ static void kid_moves(uint32_t now, int32_t *s, int32_t *h)
         *h = (int32_t)KID_GROUND - 4;
 }
 
+/* the SLEIGH's ride (Josh's idea): while its notes sound the hills, pines, flowers and cacti slide by, as if it goes along the
+ * ground, the way its picture faces (left; BACKWARDS, right). Each note keeps it going 0.4 s, then it glides to a stop.
+ * A step each 40 ms at most: kid_draw paints the ground's strip again only then */
+#define KID_RIDE_V 80                   /* px a second */
+#define KID_RIDE_Y 108                  /* everything that slides is below this row */
+#define KID_RIDES(sc) ((sc) == KS_SNOW || (sc) == KS_FLOWERS || (sc) == KS_LEAVES || (sc) == KS_DESERT)   /* the skies with a ground */
+#define KID_RIDE_X0 (288 * 65536)       /* far along (the hills repeat every 288 px): never a negative place */
+static void kid_ride(uint32_t now)
+{
+    uint32_t dt = now - kid.ride_ms;
+    kf.ride = 0;
+    if (kid.fr < KID_N || kid_save_id(kid.fr) != KP_ID_SLEIGH) {
+        kid.ride_v = 0;
+        kid.ride_on = 0;
+        return;
+    }
+    if (kid.sang)                                                 /* (kid_moves: a note sounds) */
+        kid.ride_on = now | 1u;
+    if (dt >= 40u) {
+        int32_t want = kid.ride_on && (now | 1u) - kid.ride_on < 400u ? KID_RIDE_V : 0, v = kid.ride_v;
+        uint32_t f;
+        v += (want - v) / 4;
+        if (want - v < 4 && v - want < 4)
+            v = want;
+        kid.ride_v = (uint16_t)v;
+        f = kid.ride_f + (uint32_t)v * (dt > 100u ? 100u : dt);
+        kid.ride += (kid.fx >> KX_BACK) & 1u ? (int32_t)(f / 1000u) : -(int32_t)(f / 1000u);
+        kid.ride_f = (uint16_t)(f % 1000u);
+        kid.ride_ms = now;
+    }
+    kf.ride = KID_RIDE_X0 + kid.ride;
+}
+
 static void kid_frame_setup(uint32_t now)
 {
     static const uint16_t DAY_T = RGB(110, 196, 255), DAY_B = RGB(206, 238, 255);
@@ -3493,6 +3531,7 @@ static void kid_frame_setup(uint32_t now)
         s = s * 4 / 3 > KID_MAXS ? KID_MAXS : s * 4 / 3;
     h = (fx >> KX_SLEEPY) & 1u ? s * 3 / 4 : s;
     kid_moves(now, &s, &h);
+    kid_ride(now);
     if ((fx >> KX_HICCUP) & 1u)
         jx = (now / 45u) & 1u ? 3 : -3;
     if ((fx >> KX_BUZZ) & 1u)
@@ -4413,6 +4452,7 @@ static int32_t kid_street_px(int32_t x, int32_t y)
 static int32_t kid_scene_px(uint32_t scene, int32_t x, int32_t y)   /* the scene's decoration, -1 none */
 {
     uint32_t t = kf.t, h;
+    int32_t gx = x + kf.ride;                                     /* (along the ground: the sleigh rides) */
     switch (scene) {
     case KS_RAINBOW: {
         int32_t dx = x - 120, dy = y - 236, d = dx * dx + dy * dy, i;
@@ -4467,14 +4507,14 @@ static int32_t kid_scene_px(uint32_t scene, int32_t x, int32_t y)   /* the scene
         break;
     }
     case KS_FLOWERS: {
-        int32_t hy = 146 + KID_SIN[(x / 8) & 31] * 8 / 127, cx, fx, fy, dx, dy;
+        int32_t hy = 146 + KID_SIN[(gx / 8) & 31] * 8 / 127, cx, fx, fy, dx, dy;
         if (y >= hy)
             return y < hy + 3 ? RGB(56, 156, 66) : kid_mix(RGB(110, 210, 90), RGB(70, 170, 70), (uint32_t)(y - hy) * 6u);
-        cx = x / 26;
+        cx = gx / 26;
         h = kid_hash((uint32_t)cx + 31u, 5u);
         fx = cx * 26 + 13;
         fy = 146 + KID_SIN[(fx / 8) & 31] * 8 / 127 - 8 - (int32_t)(h % 10u);
-        dx = x - fx;
+        dx = gx - fx;
         dy = y - fy;
         if (dx * dx + dy * dy <= 4)
             return RGB(255, 216, 46);
@@ -4502,18 +4542,18 @@ static int32_t kid_scene_px(uint32_t scene, int32_t x, int32_t y)   /* the scene
         break;
     }
     case KS_SNOW: {                                               /* snowy hills, little pines, and falling snow */
-        int32_t hy = 150 + KID_SIN[((x + 20) / 9) & 31] * 7 / 127, yy, cx, cy, fx, fy, dx, dy, tx;
-        cx = x / 44;                                              /* a pine on some of the hills */
+        int32_t hy = 150 + KID_SIN[((gx + 20) / 9) & 31] * 7 / 127, yy, cx, cy, fx, fy, dx, dy, tx;
+        cx = gx / 44;                                             /* a pine on some of the hills */
         h = kid_hash((uint32_t)cx + 53u, 9u);
         tx = cx * 44 + 10 + (int32_t)(h % 24u);
         if ((h >> 5) % 3u != 0u) {
             int32_t ty = 150 + KID_SIN[((tx + 20) / 9) & 31] * 7 / 127, top = ty - 30, w;
             if (y >= top && y < ty - 4) {
                 w = (y - top) * 9 / 26 + ((y - top) % 9) / 2;
-                if (x - tx <= w && tx - x <= w)
+                if (gx - tx <= w && tx - gx <= w)
                     return y < top + 6 || (y - top) % 9 == 0 ? KID_WHITE : RGB(36, 130, 64);
             }
-            if (y >= ty - 4 && y < ty + 2 && x - tx <= 1 && tx - x <= 1)
+            if (y >= ty - 4 && y < ty + 2 && gx - tx <= 1 && tx - gx <= 1)
                 return RGB(120, 76, 40);
         }
         if (y >= hy)
@@ -4535,7 +4575,7 @@ static int32_t kid_scene_px(uint32_t scene, int32_t x, int32_t y)   /* the scene
     case KS_LEAVES: {                                             /* autumn hills, and leaves drifting down */
         static const uint8_t LEAF[7] = {0x08, 0x1C, 0x3E, 0x7F, 0x3E, 0x1C, 0x08};
         static const uint16_t LC[4] = {RGB(236, 92, 36), RGB(255, 176, 30), RGB(200, 52, 40), RGB(170, 110, 40)};
-        int32_t hy = 152 + KID_SIN[((x + 60) / 8) & 31] * 6 / 127, yy, cx, cy, lx, ly;
+        int32_t hy = 152 + KID_SIN[((gx + 60) / 8) & 31] * 6 / 127, yy, cx, cy, lx, ly;
         if (y >= hy)
             return y < hy + 3 ? RGB(150, 120, 40) : kid_mix(RGB(206, 170, 70), RGB(150, 140, 60), (uint32_t)(y - hy) * 6u);
         yy = y - (int32_t)(t / 30u) + (1 << 26);                  /* (twice size: a leaf is 14 x 18) */
@@ -4556,13 +4596,13 @@ static int32_t kid_scene_px(uint32_t scene, int32_t x, int32_t y)   /* the scene
         break;
     }
     case KS_DESERT: {                                             /* mesas far off, dunes, and cacti */
-        int32_t dy0 = 156 + KID_SIN[((x + 40) / 10) & 31] * 6 / 127, cx, tx, ty, dx, ry;
-        cx = x / 70;                                              /* a cactus on some of the dunes */
+        int32_t dy0 = 156 + KID_SIN[((gx + 40) / 10) & 31] * 6 / 127, cx, tx, ty, dx, ry;
+        cx = gx / 70;                                             /* a cactus on some of the dunes */
         h = kid_hash((uint32_t)cx + 83u, 3u);
         tx = cx * 70 + 14 + (int32_t)(h % 40u);
         ty = 156 + KID_SIN[((tx + 40) / 10) & 31] * 6 / 127;
         if ((h >> 6) % 3u != 0u) {
-            dx = x - tx;
+            dx = gx - tx;
             ry = ty - y;
             if ((dx >= -3 && dx <= 3 && ry >= 0 && ry < 34) ||                        /* the trunk, two arms */
                 (dx >= -11 && dx <= -8 && ry >= 14 && ry < 26) || (dx >= -11 && dx <= -3 && ry >= 14 && ry < 17) ||
@@ -5416,7 +5456,7 @@ static void kw_draw(uint32_t now, uint32_t band)
 static void kid_draw(void)
 {
     uint32_t now = fm1_ms, i, band = kid_band_icon(kid_band_setup(now)), sig = 0, ssig, top = 0;
-    int32_t x0 = 240, y0 = 240, x1 = 0, y1 = 0;
+    int32_t x0 = 240, y0 = 240, x1 = 0, y1 = 0, ride = kf.ride;
     int anim = kid.scene == KS_STARS || kid.scene == KS_HEARTS || kid.scene == KS_BUBBLES || kid.scene == KS_CONFETTI || kid.scene >= KS_SEA;
     band ^= kid_batt_setup(now);                                  /* (the battery: the band again when it changes) */
     kid_frame_setup(now);
@@ -5518,6 +5558,11 @@ static void kid_draw(void)
             kid_paint(0, 0, 240, KID_BAND_Y);                     /* (the confetti's last frame clears it) */
             kid.bg_ms = now;
             top = 1;
+        } else if (kf.ride != ride && KID_RIDES(kid.scene)) {     /* the sleigh rides: the friends above the ground's */
+            int32_t b = y1 > kid.by1 ? y1 : kid.by1;              /* strip, then the strip, all the way across */
+            kid_paint(x0 < kid.bx0 ? x0 : kid.bx0, y0 < kid.by0 ? y0 : kid.by0,
+                      x1 > kid.bx1 ? x1 : kid.bx1, b < KID_RIDE_Y ? b : KID_RIDE_Y);
+            kid_paint(0, KID_RIDE_Y, 240, KID_BAND_Y);
         } else if (sig != kid.pic_sig) {                          /* the friends moved: where they were and are */
             kid_paint(x0 < kid.bx0 ? x0 : kid.bx0, y0 < kid.by0 ? y0 : kid.by0,
                       x1 > kid.bx1 ? x1 : kid.bx1, y1 > kid.by1 ? y1 : kid.by1);

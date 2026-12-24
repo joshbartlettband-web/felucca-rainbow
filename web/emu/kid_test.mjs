@@ -254,6 +254,18 @@ for (const pid of fs.readdirSync(new URL("../../tools/packs/", import.meta.url))
       if (!seen) sung.push(f);
     }
     check(`..each one sings with its mouth or its notes (${sung.join(" ") || "every one"})`, sung.length === 0);
+    if (pid === "christmas") {                                                    // the SLEIGH (save ID 133) rides: the ground slides by
+      const ids = [...Array(npk).keys()].map((i) => pk[512 + i * 1764 + 120]), sleigh = NF + ids.indexOf(133), deer = NF + ids.indexOf(128);
+      const ground = () => { const fb = new Uint16Array(mem.buffer, ex.web_screen(), 240 * 240); let g = ""; for (let y = 145; y < 180; y++) g += fb.slice(y * 240, y * 240 + 24).join(",") + fb.slice(y * 240 + 216, y * 240 + 240).join(","); return g; };
+      const ride = (f) => {
+        ex.web_kid_friend_set(f); render(1500); const a = ground(); render(500); const still = ground() === a;
+        ex.web_keys(1 << 12); render(500); const b = ground(); render(200); const c = ground(); ex.web_keys(0); render(3000);
+        const d = ground(); render(500); return [still, a !== b && b !== c, ground() === d];
+      };
+      const s = ride(sleigh), r = ride(deer);
+      check(`..the sleigh rides: the ground still (${s[0]}), sliding by as a note sounds (${s[1]}), still again (${s[2]})`, s[0] && s[1] && s[2]);
+      check("..and only the sleigh: the reindeer's ground stays", r[0] && !r[1] && r[2]);
+    }
     ex.web_kid_friend_set(NF + 1); render(400);
     nor.fill(0xff, at, at + 512); ex.web_kid_pack_scan(); render(400);
     check(`..taken away: ${ex.web_kid_nf()} friends again, and the friend is back to DUCKY (${ex.web_kid_friend()})`, ex.web_kid_nf() === NF && ex.web_kid_friend() === 0);
