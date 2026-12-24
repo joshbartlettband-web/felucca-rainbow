@@ -46,6 +46,8 @@ def packs_json():
     for f in sorted((HERE.parent / "tools" / "packs").glob("*.json")):
         p = json.loads(f.read_text(encoding="utf-8"))
         one = {"id": p["id"], "name": p["name"], "title": p["title"], "blurb": p["blurb"], "friends": len(p["friends"])}
+        if p.get("video"):                                         # (its film, in landing/)
+            one["video"] = p["video"]
         if p.get("ja_title"):
             one["ja"] = {"title": p["ja_title"], "blurb": p.get("ja_blurb", p["blurb"])}
         packs.append(one)
