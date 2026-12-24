@@ -29,6 +29,6 @@ after a pack is retired. Built-in friends have 1 to 127 (`SAVE_ID` in `gen_kid_a
 
 | IDs | Pack |
 | --- | --- |
-| 128 to 134 | Christmas: reindeer, gingerbread, snowy owl, peppermint (once a candy cane), stocking, sleigh, Christmas tree |
+| 128 to 134 | Christmas: reindeer, gingerbread, snowy owl, peppermint (once a candy cane), stocking, sleigh (with Santa in it since 19.1), Christmas tree |
 | 135 to 141 | Storybook: Humpty Dumpty, Little Red, Goldilocks, hare, frog prince, fiddle cat, swan |
 | 142 | Christmas: rainbow tree |

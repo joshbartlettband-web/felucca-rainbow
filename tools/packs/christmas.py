@@ -6,7 +6,8 @@ from gen_kid_art import C, Pic
 
 C.update(ginger=(196, 118, 56), dginger=(140, 76, 34), icing=(255, 250, 240), fur=(160, 104, 60), dfur=(112, 68, 38),
          cream2=(236, 210, 170), antler=(214, 170, 110), snow=(244, 248, 255), dsnow=(196, 210, 232),
-         pine=(40, 150, 80), dpine=(24, 104, 56), wood=(150, 90, 50), dwood=(104, 58, 30), gold=(255, 200, 40))
+         pine=(40, 150, 80), dpine=(24, 104, 56), wood=(150, 90, 50), dwood=(104, 58, 30), gold=(255, 200, 40),
+         skin=(246, 200, 160), nose=(240, 130, 120))
 
 
 def reindeer():                  # a young reindeer, front on: antlers, a red nose, a bell on its collar
@@ -95,17 +96,31 @@ def stocking():                  # a Christmas stocking with a fluffy cuff, a st
     return p.done()
 
 
-def sleigh():                    # a red sleigh with curled runners and a sack of presents (no face: it sends notes)
+def sleigh():                    # Santa in his red sleigh, waving, with the sack of presents behind him
     p = Pic()
-    p.ball(28, 18, 8, 8, "wood", "dwood")                        # the sack
-    p.rect(19, 14, 25, 21, "green"); p.rect(21, 14, 23, 21, "gold")   # a present, with its ribbon
-    p.rect(30, 12, 36, 18, "blue"); p.rect(30, 14, 36, 15, "gold")
-    p.poly([(6, 22), (40, 22), (44, 26), (44, 36), (10, 36), (6, 30)], "red")   # the sleigh's body
-    p.poly([(6, 22), (4, 16), (10, 16), (12, 22)], "red")        # its curled front
-    p.rect(8, 27, 42, 29, "gold")                                # gold trim
-    p.line([(10, 36), (10, 42)], "gold", 2); p.line([(36, 36), (36, 42)], "gold", 2)
-    p.line([(4, 42), (44, 42), (46, 39)], "gold", 2)             # the runners, curled up at the front
-    p.line([(4, 42), (2, 39), (4, 37)], "gold", 2)
+    p.ball(38, 23, 8, 9, "wood", "dwood")                        # the sack
+    p.rect(33, 11, 39, 17, "green"); p.rect(35, 11, 37, 17, "gold")   # a present, with its ribbon
+    p.rect(40, 14, 45, 19, "blue"); p.rect(40, 16, 45, 17, "gold")
+    p.ball(20, 31, 12, 8, "red", "dred")                         # Santa's coat
+    p.line([(11, 29), (5, 20)], "red", 4)                        # his arm, up and waving: a cuff and a mitten
+    p.rect(2, 18, 7, 19, "white"); p.rect(2, 13, 5, 17, "green"); p.rect(6, 15, 7, 16, "green")
+    p.ell(20, 24, 11, 9, "white")                                # his beard
+    p.ell(20, 19, 9, 8, "skin")                                  # his face
+    p.ell(20, 27, 8, 4, "white")
+    p.poly([(11, 11), (15, 4), (22, 1), (28, 4), (32, 13), (28, 12), (27, 9), (29, 12)], "red")   # his hat, flopped over
+    p.line([(27, 6), (31, 13)], "dred", 2)
+    p.ell(32, 14, 2, 2, "white")                                 # its pompom
+    p.rect(10, 10, 30, 13, "white")                              # its fur
+    p.eye(16, 19, 3); p.eye(24, 19, 3)
+    p.rect(19, 22, 21, 23, "nose")                                # his nose, pink from the cold
+    p.cheek(13, 23); p.cheek(27, 23)
+    p.smile(20, 26, 2)
+    p.poly([(4, 31), (42, 31), (46, 28), (46, 40), (10, 40), (6, 37)], "red")   # the sleigh's body, its back up
+    p.poly([(4, 31), (1, 26), (6, 26), (10, 31)], "red")         # its curled front
+    p.line([(1, 26), (5, 31), (41, 31), (46, 27)], "gold", 2)     # gold trim along the top
+    p.line([(12, 40), (12, 44)], "gold", 2); p.line([(38, 40), (38, 44)], "gold", 2)
+    p.line([(4, 45), (44, 45), (46, 42)], "gold", 2)             # the runners, curled up at the ends
+    p.line([(4, 45), (2, 42), (4, 40)], "gold", 2)
     return p.done()
 
 
