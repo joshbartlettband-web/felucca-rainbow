@@ -2,7 +2,7 @@
 
 A music toy for little hands: this fork of [Felucca](https://github.com/hugelton/Felucca) starts the M-VAVE FM-1 as a toy for
 young children. 103 friends, each with its own picture, sound, sky and favorite beat; a color for every note; 21 beats with a
-bass line that always fits; and a knob for big and small, day and night, echo and wiggle.
+bass line that always fits; and a knob each for a buddy who sings along, day and night, echo and wiggle.
 
 - [Install Rainbow mode on an FM-1](https://joshbartlettband-web.github.io/felucca-rainbow/webapp/installer/) over USB in Chrome or Edge.
 - [Try Rainbow mode in your browser](https://joshbartlettband-web.github.io/felucca-rainbow/webapp/try/). No FM-1 needed.

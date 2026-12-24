@@ -46,8 +46,8 @@ WORDS = {
     "HICCUP": "しゃっくり", "BACKWARDS": "さかさま", "SLEEPY": "ねむねむ", "SQUEAKY": "ちゅうちゅう",
     "GIANT": "きょじん", "FREEZE": "ストップ", "BUZZ": "ブンブン", "CAVE": "どうくつ", "UNDERWATER": "すいちゅう", "MAGIC": "まほう", "ROBOT": "ロボット", "RADIO": "ラジオ",
     # the knobs
-    "BIG": "おおきい", "SMALL": "ちいさい", "DAY": "ひる", "SUNSET": "ゆうがた", "NIGHT": "よる", "ECHO": "エコー",
-    "WIGGLE": "ゆらゆら", "SLOW": "ゆっくり", "WALK": "てくてく", "FAST": "はやい", "MEDIUM": "ふつう",
+    "BUDDY": "いっしょに", "SOLO": "ひとり", "DAY": "ひる", "SUNSET": "ゆうがた", "NIGHT": "よる", "ECHO": "エコー",
+    "WIGGLE": "ゆらゆら", "SLOW": "ゆっくり", "WALK": "てくてく", "FAST": "はやい",
     # the beats
     "DANCE": "ダンス", "MARCH": "こうしん", "SPOOKY": "おばけ", "TRAIN": "きしゃ", "LULLABY": "こもりうた",
     "HOEDOWN": "カントリー", "POLKA": "ポルカ", "NO BEAT": "リズムなし",

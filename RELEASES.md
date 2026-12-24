@@ -16,6 +16,18 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 21 · Unicorn · December 24, 2026
+
+- KNOB 1 brings in a buddy. Turn it up and a second, smaller friend stands beside yours and sings along with every key:
+  a third above, then a fifth, then an octave. One key makes harmony, and the staff writes both notes. Turn it back down
+  and your friend sings alone.
+- It works in 1 FRIEND, in ACCORDION's tune and in FOLLOW, so the songs can be sung as duets. A drum friend's buddy just
+  hops along.
+- Every friend gets a little bigger on low keys and a little smaller on high ones.
+- KNOB 1 used to move the keys up and down an octave, which OCT- and OCT+ did too until release 20. The keys now always
+  play their own notes. SQUEAKY and GIANT still take the friend an octave up or down.
+- With a buddy, Robot uses his robot sound instead of saying the letters.
+
 ## 20 · Triceratops · December 24, 2026
 
 - The friends live in families now: Ducks, Pets, Farm, Zoo, Birds, Pond, Ocean, Dinos, Garden, Food, Monsters, Magic,

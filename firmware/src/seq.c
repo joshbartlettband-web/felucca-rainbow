@@ -91,6 +91,14 @@ static volatile uint8_t kb_strum_root, kb_strum_minor;   /* the chord picked (a 
 #define KB_SUB_TRK 2u
 static volatile uint8_t kb_sub_on;
 static uint8_t kb_sub[27];                        /* the sub note key k started, 0 none */
+/* Rainbow mode's BUDDY (kid.c, KNOB 1): a second friend sings along above track 1's key: 1 a third, 2 a fifth, 3 an
+ * octave, 0 nobody. The third is the one of the white keys (C: E, D: F ..; a black key's is the nearest white key a
+ * third up), so it fits the beat's bass line and the songs; the fifth is a pure one on every key */
+static volatile uint8_t kb_bud;
+static uint32_t kb_bud_iv(uint32_t n)             /* .. how far above note n, in half steps */
+{
+    return kb_bud == 3u ? 12u : kb_bud == 2u ? 7u : (0x54Au >> ((n + 3u) % 12u)) & 1u ? 4u : 3u;
+}
 static uint32_t kb_strum_map(uint32_t k)
 {
     uint32_t n = 53u + k, pc = n % 12u, i, w, tone, third, cnt = 0;
@@ -611,18 +619,23 @@ static uint32_t key_vel(uint32_t k)
  * holds already sounds: it is not started again (nor sent to MIDI OUT); the key keeps its notes */
 static void key_on(uint32_t k, track_t *t)
 {
-    uint32_t n, i, mc = trk_midi_ch(trk_index(t)), pc = (53u + k) % 12u;
+    uint32_t n, i, mc = trk_midi_ch(trk_index(t)), pc = (53u + k) % 12u, bud = CHORD_MAX;
     uint32_t acc = kb_accord && ((0x54Au >> pc) & 1u) && !ENGINES[eng_idx(t->eng_req)]->keys;   /* ACCORDION: a chord */
     if (acc)
         n = accord_chord(t, k, song.octave, kb_chord[k]);
     else
         n = chord_build(t, kb_note[k], kb_chord[k]);
+    if (kb_bud && !acc && n && n < CHORD_MAX && t == &trk[0] && kb_note[k] + 12u < 128u && !chord_kit(t)) {   /* BUDDY */
+        bud = n;
+        kb_chord[k][n++] = (uint8_t)(kb_note[k] + kb_bud_iv(kb_note[k]));
+    }
     kb_chn[k] = 0;
     for (i = 0; i < n; i++) {
         uint32_t x = kb_chord[k][i];
         if (midi_local_held(t, x))
             continue;
-        input_on(t, x, acc ? (n > 3u ? 52u : 60u) : key_vel(k));    /* (ACCORDION's chord: softer, four notes more so) */
+        input_on(t, x, acc ? (n > 3u ? 52u : 60u) : i == bud ? key_vel(k) * 3u / 4u : key_vel(k));   /* (ACCORDION's chord:
+                                                     * softer, four notes more so; BUDDY a little under the tune) */
         midi_out_event(0x09u | (0x90u | mc) << 8 | x << 16 | key_vel(k) << 24);
     }
     kb_chn[k] = (uint8_t)n;

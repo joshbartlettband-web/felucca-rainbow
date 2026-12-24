@@ -539,6 +539,7 @@ EXPORT uint32_t web_kid_fsong(void) { return kid.f_song; }                      
 EXPORT uint32_t web_kid_faved(uint32_t song) { return (uint32_t)kid_faved(song); }   /*  and its heart) */
 EXPORT uint32_t web_kid_card(void) { return kf.card ? 1u + kid.mode : 0u; }   /* (kid_test.mjs: ALGORITHM's card, mode + 1) */
 EXPORT uint32_t web_kid_knobs(void) { return kid.echo | (uint32_t)kid.wiggle << 8 | (uint32_t)kid.night << 16; }   /* (kid_test.mjs: KNOB 3, 4, 2) */
+EXPORT uint32_t web_kid_buddy(void) { return kid.bud | (uint32_t)kb_bud << 8; }   /* (kid_test.mjs: KNOB 1, and what it plays) */
 EXPORT uint32_t web_kid_cheer(void) { return kid.cheer_n | ((uint32_t)kid.cheer_on << 8); }   /* (kid_test.mjs: the cheer's notes left, and sounding) */
 EXPORT uint32_t web_kid_friend(void) { return kid.fr; }
 EXPORT uint32_t web_kid_nf(void) { return kid_nf(); }                             /* (kid_test.mjs: the friends, the packs' too) */
@@ -551,6 +552,14 @@ EXPORT uint32_t web_kid_fam_name(uint32_t i) { return (uint8_t)kid_fam_name(kid.
 EXPORT void web_kid_friend_set(uint32_t f) { if (f < kid_nf()) kid_friend(f); }   /* (tools/video: straight to a friend) */
 EXPORT uint32_t web_kb_chord(uint32_t k, uint32_t i)    /* (kid_test.mjs: the notes key k started, 0 none) */
 { return k < 27u && i < kb_chn[k] ? kb_chord[k][i] : 0u; }
+EXPORT uint32_t web_kid_notes(void)                       /* (kid_test.mjs: the friend's held notes, a bit each from F3) */
+{
+    uint32_t i, m = 0;
+    for (i = 0; i < NVOICE; i++)
+        if (trk[0].v[i].gate && trk[0].v[i].note >= 53u && trk[0].v[i].note < 85u)
+            m |= 1u << (trk[0].v[i].note - 53u);
+    return m;
+}
 EXPORT uint32_t web_voices(uint32_t t)                  /* (kid_test.mjs: a track's sounding voices) */
 {
     uint32_t i, n = 0;

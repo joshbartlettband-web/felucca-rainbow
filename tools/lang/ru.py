@@ -51,8 +51,8 @@ WORDS = {
     "FREEZE": "ЗАМРИ", "BUZZ": "ЖУЖЖАНИЕ", "CAVE": "ПЕЩЕРА", "UNDERWATER": "ПОД ВОДОЙ", "MAGIC": "ВОЛШЕБСТВО",
     "ROBOT": "РОБОТ", "RADIO": "РАДИО",
     # the knobs
-    "BIG": "БОЛЬШОЙ", "SMALL": "МАЛЕНЬКИЙ", "DAY": "ДЕНЬ", "SUNSET": "ЗАКАТ", "NIGHT": "НОЧЬ", "ECHO": "ЭХО",
-    "WIGGLE": "КАЧКА", "SLOW": "МЕДЛЕННО", "WALK": "ШАГОМ", "FAST": "БЫСТРО", "MEDIUM": "СРЕДНЕ",
+    "BUDDY": "ДУЭТ", "SOLO": "СОЛО", "DAY": "ДЕНЬ", "SUNSET": "ЗАКАТ", "NIGHT": "НОЧЬ", "ECHO": "ЭХО",
+    "WIGGLE": "КАЧКА", "SLOW": "МЕДЛЕННО", "WALK": "ШАГОМ", "FAST": "БЫСТРО",
     # the beats
     "DANCE": "ТАНЕЦ", "MARCH": "МАРШ", "SPOOKY": "ПРИВИДЕНИЕ", "TRAIN": "ПОЕЗД", "LULLABY": "КОЛЫБЕЛЬНАЯ",
     "HOEDOWN": "КАНТРИ", "POLKA": "ПОЛЬКА", "NO BEAT": "БЕЗ БИТА",

@@ -16,7 +16,7 @@ at the next power-on.
 | OCT- / OCT+ | The family of friends before or after: its first friend slides in and the band says the family's name (DUCKS, PETS, FARM ..; the list is under The friends). An expansion pack is a family of its own, after the others. In HIGH OR LOW these are the answers, and in WRITE they move the cursor. |
 | ALGORITHM | How the keys play, one step per turn (below): 1 FRIEND, 3 FRIENDS, STRUM, ACCORDION, GUESS, FOLLOW, CHORDS, COPY ME, ECHO BEAT, HIGH OR LOW. |
 | SELECT | The beat slower or faster (SLOW, WALK, FAST). |
-| KNOB 1 | Big and small. Low notes make a big friend, high notes a small one. |
+| KNOB 1 | BUDDY: a second, smaller friend sings along with every key, a third above, then a fifth, then an octave (two detents a step). The band's dots count the letters (3, 5, 8; SOLO, the friend alone, is 1) and the staff writes both notes. The third is always a white key's, so it fits the beat. In 1 FRIEND, ACCORDION (its white keys) and FOLLOW; in the other modes a turn shows the mode's name. |
 | KNOB 2 | Day to night. The sky darkens, the sun sets, the moon comes out, and the sound gets softer and darker. |
 | KNOB 3 | Echo. The sound repeats, and copies of the friend follow it around. |
 | KNOB 4 | Wiggle. The sound wobbles (vibrato) and so does the friend. |
@@ -39,7 +39,7 @@ at the next power-on.
 | HOME held 1 s, then KNOB 3 | The STARS (below): how far the next secret is. |
 | HOME held 1 s, then PRESETS | The grown-ups' LOOK-ALIKES: left swaps the friends drawn after TV and film characters for original stand-ins, right brings them back (below). |
 | HOME held 1 s, then KNOB 2 | The grown-ups' NOTE NAMES: the band says DO RE MI FA SOL LA SI instead of C D E F G A B, and back on the next turn (an idea from u/Competitive_Tank_150 in Brazil). Chords too (DO MI SOL, LA# MAJOR). Kept over power-off. KNOB 2 alone is still day and night. |
-| HOME held 1 s, then KNOB 1 | The grown-ups' STAFF: left hides the music staff over the friend (STAFF OFF), right brings it back (STAFF ON). Kept over power-off, in favorites.factory[13][31]. KNOB 1 alone still makes the friend big or small. The cards and WRITE's big staff still show. |
+| HOME held 1 s, then KNOB 1 | The grown-ups' STAFF: left hides the music staff over the friend (STAFF OFF), right brings it back (STAFF ON). Kept over power-off, in favorites.factory[13][31]. KNOB 1 alone is BUDDY. The cards and WRITE's big staff still show. |
 | HOME held 1 s, then SEQ / REC | FOLLOW's FAVORITES (u/recore_87's idea): SEQ goes through every song, and REC puts a heart on the one showing, or takes it off. Let go, and SEQ goes through only the hearted songs (all of them when none is). Up to 32, kept over power-off, each by its tune, so a heart stays on its song when a release adds more. |
 | HOME held 1 s, then SELECT | The grown-ups' KEY: each detent moves the whole toy a half step (KEY C, KEY C#, KEY D .. KEY B). The friend, the beat's bass line, the chords, the songs in FOLLOW and the cheers all move together, like a capo on a guitar, so the white keys still always fit. The letters, colours and staff stay with the keys: in KEY D the red C key plays a D. Good for matching a child's singing voice, or a grown-up's guitar. C# to F go up, F# to B go down, so nothing moves more than half an octave. Drum friends stay as they are. Kept over power-off, in favorites.factory[13][14]. The full Felucca always plays in its own key. SELECT alone still sets the beat's speed. (On the SMK-37: not yet.) An idea from Josh. |
 | MASTER | Volume, up to the VOLUME the grown-ups chose (about half, unless changed). |
@@ -97,8 +97,8 @@ FM-1's settings (the same as for the name and the hat). The SMK-37 counts stars 
 
 Scissors, Beat Bot, Toy Drum, Bongo and Monkey play drum kits: every key is a different drum (Felucca's GM drum map). For them the
 band shows the drum's name (KICK, SNARE, CLAP, HI-HAT, OPEN HAT, TOM, CONGA, RIM, CLAVE, COWBELL, CYMBAL) in its own color instead of
-a note letter, the staff stays quiet (drums are not notes on it), 3 FRIENDS plays one drum a key, and KNOB 1 only changes the
-friend's size: each key always plays the same drum. In WRITE their notes are written as the drums their keys play.
+a note letter, the staff stays quiet (drums are not notes on it), 3 FRIENDS plays one drum a key, and with KNOB 1 a BUDDY hops
+along but plays nothing: each key always plays the same drum. In WRITE their notes are written as the drums their keys play.
 
 ## How loud everything is
 
@@ -113,8 +113,8 @@ singing (3 FRIENDS) play 2.5 dB softer and the ACCORDION's chords softer too, so
 
 When the child plays, a treble clef and five lines drop in at the top of the screen and write the notes as colored heads (the color of the
 letter in the band), left to right, up to 8 of them; the oldest drops off. Keys played together, or a key with ALGORITHM on (three friends), stack as a chord. A
-black key gets a sharp sign, notes below the staff get their ledger lines, and **8VA / 8VB** (or 15MA / 15MB) shows over or under the
-staff when KNOB 1 has moved the keys an octave or two up or down. Each note also shows how long it was held, against the beat: a quick tap is a sixteenth (a stem and two flags), then an eighth, a
+black key gets a sharp sign, notes below the staff get their ledger lines, and with a BUDDY (KNOB 1)
+its note is written over the key's (left out where it would go off the top of the panel). Each note also shows how long it was held, against the beat: a quick tap is a sixteenth (a stem and two flags), then an eighth, a
 quarter (about one beat), a half (an open head, about two beats) and a whole (an open head with no stem). The note grows through them
 while the key is held, so a long sound can be seen to become a long note (suggested by u/theskyisfalling1 on r/MVaveFM1). The staff is
 in 4/4 (shown after the clef) and draws a barline each time the written notes fill four beats; a note that runs past the bar gets the
@@ -372,8 +372,8 @@ level set so they all play at about the same loudness. Each also has a home sky 
 plays the drum kit: every key is a different drum.
 
 The pictures are drawn on a roomy canvas, then trimmed, centred and stood on the bottom of a 48 x 48 grid;
-a picture that would not fit stops the build, so none is ever cut off. On the screen they are drawn at 1x,
-1.5x, 2x, 2.5x or 3x (KNOB 1) and kept inside the screen even at their biggest, hopping and wiggling.
+a picture that would not fit stops the build, so none is ever cut off. On the screen they are drawn at 2x (a BUDDY
+at 1.5x, 1.25x or 1x), up to 16 % bigger on a low key and smaller on a high one, and kept inside the screen, hopping and wiggling.
 They are stored a row at a time as runs of one colour (`KID_RLE`: 54 KB for all 112 pictures, friends and stand-ins, from 129 KB), and
 `kid_row` in `kid.c` decodes a row as the screen is drawn, keeping the last 16 rows (about 800 B of RAM).
 
