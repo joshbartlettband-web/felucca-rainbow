@@ -79,7 +79,7 @@ WORDS = {
     "DUCKS": "УТКИ", "PETS": "ПИТОМЦЫ", "FARM": "ФЕРМА", "ZOO": "ЗООПАРК", "BIRDS": "ПТИЦЫ", "POND": "ПРУД",
     "OCEAN": "МОРЕ", "DINOS": "ДИНОЗАВРЫ", "GARDEN": "САД", "FOOD": "ЕДА", "MONSTERS": "МОНСТРЫ", "HEROES": "ГЕРОИ",
     "SPACE": "КОСМОС", "THINGS THAT GO": "ТРАНСПОРТ", "THE BAND": "ГРУППА", "DANCE SQUAD": "ТАНЦЫ",
-    "CHRISTMAS": "РОЖДЕСТВО", "STORYBOOK": "СКАЗКИ",
+    "CHRISTMAS": "РОЖДЕСТВО", "STORYBOOK": "СКАЗКИ", "PRAIRIE": "ПРЕРИЯ",
 }
 
 NAMES = {   # the friends (and the look-alikes' stand-ins): one line of 13, or two words of 13 and 15 in all

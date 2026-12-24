@@ -50,7 +50,7 @@ WORDS = {
     "DUCKS": "PATOS", "PETS": "MASCOTES", "FARM": "FAZENDA", "ZOO": "ZOO", "BIRDS": "AVES", "POND": "LAGOA",
     "OCEAN": "MAR", "DINOS": "DINOS", "GARDEN": "JARDIM", "FOOD": "COMIDA", "MONSTERS": "MONSTROS",
     "HEROES": "HERÓIS", "SPACE": "ESPAÇO", "THINGS THAT GO": "VEÍCULOS", "THE BAND": "A BANDA",
-    "DANCE SQUAD": "TURMA DA DANÇA", "CHRISTMAS": "NATAL", "STORYBOOK": "CONTOS",
+    "DANCE SQUAD": "TURMA DA DANÇA", "CHRISTMAS": "NATAL", "STORYBOOK": "CONTOS", "PRAIRIE": "PRADARIA",
 }
 
 NAMES = {   # the friends (and the look-alikes' stand-ins): one line of 13, or two words of 13 and 15 in all

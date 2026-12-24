@@ -1163,7 +1163,8 @@ static const char *const KID_FAMILY[KID_FAM_N] = {
     [KID_FAM_HEROES] = "HEROES", [KID_FAM_SPACE] = "SPACE", [KID_FAM_THINGS_THAT_GO] = "THINGS THAT GO",
     [KID_FAM_THE_BAND] = "THE BAND", [KID_FAM_DANCE_SQUAD] = "DANCE SQUAD"};
 /* the packs' names we know, so a translation can have them; another's as its header has it */
-static const char *const KID_PACK_FAMILY[][2] = {{"CHRIST" "MAS", "CHRISTMAS"}, {"STORY" "BOOK", "STORYBOOK"}};
+static const char *const KID_PACK_FAMILY[][2] = {{"CHRIST" "MAS", "CHRISTMAS"}, {"STORY" "BOOK", "STORYBOOK"},
+                                                  {"PRAI" "RIE", "PRAIRIE"}};
 
 static uint32_t kid_fam(uint32_t f) { return f < KID_N ? KID_FAM[f] : KID_FAM_N + kp.slot[(f - KID_N) % KP_MAX]; }
 

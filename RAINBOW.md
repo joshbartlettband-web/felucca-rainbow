@@ -411,6 +411,13 @@ the race with a number 1 on its vest (TRIO's ARP LEAD, BREAK), the frog prince i
 BRASS, MARCH), the cat with the fiddle from Hey Diddle Diddle (ANALOG's STRINGS, HOEDOWN) and the ugly duckling, grown
 into a swan, which sings from its beak (PHASE's STRING, BOSSA, by the sea). Save IDs 135 to 141.
 
+The third, Prairie (release 21), has eight from the Nebraska prairie: a sandhill crane with a red cap and one wing up
+(PHASE's BRASS with a wide vibrato, SAMBA), a shaggy bison (TRIO's FAT BASS, TRAP), a western meadowlark on a fence post
+(the real flute, each note dropping onto its key, HOEDOWN), a prairie dog at its burrow (LOFI's PULSE LD, a yip, SKA), a
+prairie chicken puffing out its orange cheeks (ANALOG's SINE KEY, whooping up to the key, BREAK), a pronghorn (PHYS's
+MARIMBA, TRAIN), an ear of corn (FM6's PLUCK, POLKA) and a farm windmill with a face in its wheel (PHYS's BOWED METAL,
+LULLABY). Save IDs 143 to 150.
+
 ## Other languages
 
 Each language is its own firmware file, so nothing has to be cut to fit: each package carries only its own words and songs.

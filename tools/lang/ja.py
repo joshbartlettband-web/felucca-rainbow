@@ -70,7 +70,7 @@ WORDS = {
     # the friends' families (OCT- / OCT+; MAGIC, among the tricks, is one too), and the packs'
     "DUCKS": "あひる", "PETS": "ペット", "FARM": "ぼくじょう", "ZOO": "どうぶつえん", "BIRDS": "とり", "POND": "いけ", "OCEAN": "うみ",
     "DINOS": "きょうりゅう", "GARDEN": "にわ", "FOOD": "おやつ", "MONSTERS": "モンスター", "HEROES": "ヒーロー", "SPACE": "うちゅう",
-    "THINGS THAT GO": "のりもの", "THE BAND": "バンド", "DANCE SQUAD": "ダンス", "CHRISTMAS": "クリスマス", "STORYBOOK": "えほん",
+    "THINGS THAT GO": "のりもの", "THE BAND": "バンド", "DANCE SQUAD": "ダンス", "CHRISTMAS": "クリスマス", "STORYBOOK": "えほん", "PRAIRIE": "プレーリー",
 }
 
 NAMES = {   # the friends (and the look-alikes' stand-ins): one line of 9, or two words of 9 and 15 in all
