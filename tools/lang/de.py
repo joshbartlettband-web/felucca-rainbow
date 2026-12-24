@@ -62,6 +62,11 @@ WORDS = {
     # the drums' names
     "KICK": "BASSDRUM", "SNARE": "SNARE", "CLAP": "KLATSCHEN", "HI-HAT": "HI-HAT", "OPEN HAT": "HI-HAT OFFEN",
     "RIM": "RAND", "COWBELL": "KUHGLOCKE", "CYMBAL": "BECKEN",
+    # the friends' families (OCT- / OCT+; MAGIC, among the tricks, is one too), and the packs'
+    "DUCKS": "ENTEN", "PETS": "HAUSTIERE", "FARM": "BAUERNHOF", "ZOO": "ZOO", "BIRDS": "VÖGEL", "POND": "TEICH",
+    "OCEAN": "MEER", "DINOS": "DINOS", "GARDEN": "GARTEN", "FOOD": "ESSEN", "MONSTERS": "MONSTER",
+    "HEROES": "HELDEN", "SPACE": "WELTRAUM", "THINGS THAT GO": "FAHRZEUGE", "THE BAND": "DIE BAND",
+    "DANCE SQUAD": "TANZGRUPPE", "CHRISTMAS": "WEIHNACHTEN", "STORYBOOK": "MÄRCHEN",
 }
 
 NAMES = {   # the friends (and the look-alikes' stand-ins): one line of 13, or two words of 13 and 15 in all

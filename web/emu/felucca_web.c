@@ -545,6 +545,9 @@ EXPORT uint32_t web_kid_nf(void) { return kid_nf(); }                           
 EXPORT uint32_t web_kid_pack_at(uint32_t k) { return SMP_USER_BASE + k * SMP_USER_SIZE; }   /* (.. where slot k is in web_nor) */
 EXPORT void web_kid_pack_scan(void) { kid_pack_scan(); }                         /* (.. after a pack is copied in) */
 EXPORT uint32_t web_kid_name(uint32_t i) { const char *n = kid_name(kid_art(kid.fr)); return (uint8_t)n[i]; }   /* (.. the friend's name) */
+EXPORT uint32_t web_kid_family(void) { return kid_fam(kid.fr); }                 /* (.. the friend's family, KID_FAM_N .. a pack's) */
+EXPORT uint32_t web_kid_nfam(void) { return KID_FAM_N; }
+EXPORT uint32_t web_kid_fam_name(uint32_t i) { return (uint8_t)kid_fam_name(kid.fr)[i]; }   /* (.. and its name) */
 EXPORT void web_kid_friend_set(uint32_t f) { if (f < kid_nf()) kid_friend(f); }   /* (tools/video: straight to a friend) */
 EXPORT uint32_t web_kb_chord(uint32_t k, uint32_t i)    /* (kid_test.mjs: the notes key k started, 0 none) */
 { return k < 27u && i < kb_chn[k] ? kb_chord[k][i] : 0u; }

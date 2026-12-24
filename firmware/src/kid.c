@@ -12,7 +12,8 @@
  *               the child finds it), FOLLOW (songs to learn: the next key lights, SEQ the next song). Keys held together
  *               show their letters in their colours and the chord's name
  *   SELECT      the beat slower / faster
- *   KNOB 1      big / small: the octave (low notes, a big friend; high notes, a small one); OCT- / OCT+ too
+ *   OCT- / OCT+ the family of friends before / after (DUCKS, PETS, FARM ..): its first friend, its name in the band
+ *   KNOB 1      big / small: the octave (low notes, a big friend; high notes, a small one)
  *   KNOB 2      day / night: the sky, the sun and the moon, and the sound gets darker (fx.c dark_block)
  *   KNOB 3      echo: delay and reverb, and copies of the friend that follow it
  *   KNOB 4      wiggle: vibrato, and the friend wobbles
@@ -503,7 +504,7 @@ static const int8_t KID_SIN[32] = {0, 25, 49, 71, 90, 106, 117, 125, 127, 125, 1
                                    0, -25, -49, -71, -90, -106, -117, -125, -127, -125, -117, -106, -90, -71, -49, -25};
 
 enum { KH_NONE, KH_SIZE, KH_NIGHT, KH_ECHO, KH_WIGGLE, KH_SPEED, KH_CHORD, KH_SPARKLE, KH_BEAT, KH_VOLUME, KH_NEWSONG, KH_SONG,
-       KH_LOOK, KH_HAT, KH_STARS, KH_NEWHAT, KH_NEWFRIEND, KH_NEWSKY, KH_NOTES, KH_STAFF, KH_KEY, KH_ABOUT };
+       KH_LOOK, KH_HAT, KH_STARS, KH_NEWHAT, KH_NEWFRIEND, KH_NEWSKY, KH_NOTES, KH_STAFF, KH_KEY, KH_ABOUT, KH_FAMILY };
 enum { KB_NAME, KB_NOTE, KB_HINT, KB_CHORD };
 /* ALGORITHM: how the keys play (kid_mode_set). CHOIR: three friends sing a chord; STRUM: an Omnichord (seq.c
  * kb_strum_map); GUESS: an ear game; FOLLOW: songs to learn, the next key lit */
@@ -682,6 +683,7 @@ static struct {
     const kp_friend_t *f[KP_MAX];
     kid_sound_t snd[KP_MAX];
     char name[KP_MAX][24];
+    uint8_t slot[KP_MAX];               /* the slot its pack is in: a pack's friends are a family (kid_fam) */
 } kp;
 
 static uint32_t st_crc32(const void *p, uint32_t n);   /* (storage.c) */
@@ -739,6 +741,7 @@ static void kid_pack_scan(void)                 /* the packs in the user slots: 
             s->tw = f->tw;
             if (!kid_pack_name(kp.name[kp.n], f->name[KID_PACK_LANG]) && !kid_pack_name(kp.name[kp.n], f->name[0]))
                 memcpy(kp.name[kp.n], "NEW FRIEND", 11);
+            kp.slot[kp.n] = (uint8_t)k;
             kp.f[kp.n++] = f;
         }
     }
@@ -1150,12 +1153,59 @@ static void kid_stars_set(uint32_t n)
 #define KID_FRIEND_LOCKED(f) ((f) == KID_SECRET_FR && kid_stars() < KID_STAR_FRIEND)
 #define KID_SCENE_LOCKED(sc) ((sc) == KS_AURORA && kid_stars() < KID_STAR_SKY)
 static void kid_cheer_stop(void);
-static uint32_t kid_next_friend(int32_t d)                        /* the friend after (d > 0) or before this one, a secret one left out */
+
+/* the friends' families (gen_kid_art.py FAMILIES): PRESETS goes through the friends a family after another (KID_TOUR), then
+ * the packs', each pack a family; OCT- / OCT+ go to the family before / after. A friend's number stays what it was */
+static const char *const KID_FAMILY[KID_FAM_N] = {
+    [KID_FAM_DUCKS] = "DUCKS", [KID_FAM_PETS] = "PETS", [KID_FAM_FARM] = "FARM", [KID_FAM_ZOO] = "ZOO",
+    [KID_FAM_BIRDS] = "BIRDS", [KID_FAM_POND] = "POND", [KID_FAM_OCEAN] = "OCEAN", [KID_FAM_DINOS] = "DINOS",
+    [KID_FAM_GARDEN] = "GARDEN", [KID_FAM_FOOD] = "FOOD", [KID_FAM_MONSTERS] = "MONSTERS", [KID_FAM_MAGIC] = "MAGIC",
+    [KID_FAM_HEROES] = "HEROES", [KID_FAM_SPACE] = "SPACE", [KID_FAM_THINGS_THAT_GO] = "THINGS THAT GO",
+    [KID_FAM_THE_BAND] = "THE BAND", [KID_FAM_DANCE_SQUAD] = "DANCE SQUAD"};
+/* the packs' names we know, so a translation can have them; another's as its header has it */
+static const char *const KID_PACK_FAMILY[][2] = {{"CHRIST" "MAS", "CHRISTMAS"}, {"STORY" "BOOK", "STORYBOOK"}};
+
+static uint32_t kid_fam(uint32_t f) { return f < KID_N ? KID_FAM[f] : KID_FAM_N + kp.slot[(f - KID_N) % KP_MAX]; }
+
+static const char *kid_fam_name(uint32_t f)      /* the name of friend f's family */
 {
-    uint32_t f = kid.fr;
-    do
-        f = (f + (d > 0 ? 1u : kid_nf() - 1u)) % kid_nf();          /* (the packs' friends after the built-in ones) */
-    while (KID_FRIEND_LOCKED(f));
+    static char own[17];
+    const char *n;
+    uint32_t i;
+    if (f < KID_N)
+        return KID_FAMILY[KID_FAM[f]];
+    n = ((const kp_hdr_t *)smp_user_xip(kp.slot[(f - KID_N) % KP_MAX]))->name;
+    for (i = 0; i < 16u && n[i]; i++)            /* (capitals: the band's font) */
+        own[i] = (char)(n[i] >= 'a' && n[i] <= 'z' ? n[i] - 32 : n[i]);
+    own[i] = 0;
+    for (i = 0; i < sizeof KID_PACK_FAMILY / sizeof KID_PACK_FAMILY[0]; i++)
+        if (str_eq(own, KID_PACK_FAMILY[i][0]))
+            return KID_PACK_FAMILY[i][1];
+    return own;
+}
+
+static uint32_t kid_tour_step(uint32_t f, int32_t d)              /* the friend after (d > 0) or before f, a secret one left out */
+{
+    uint32_t at = f;
+    if (f < KID_N)
+        for (at = 0; at < KID_N - 1u && KID_TOUR[at] != f; at++)
+            ;
+    do {
+        at = (at + (d > 0 ? 1u : kid_nf() - 1u)) % kid_nf();        /* (the packs' friends after the built-in ones) */
+        f = at < KID_N ? KID_TOUR[at] : at;
+    } while (KID_FRIEND_LOCKED(f));
+    return f;
+}
+static uint32_t kid_next_friend(int32_t d) { return kid_tour_step(kid.fr, d); }
+
+static uint32_t kid_next_family(int32_t d)                        /* the first friend of the family after or before */
+{
+    uint32_t f = kid.fr, p, fam = kid_fam(f);
+    while (kid_fam(f) == fam)
+        f = kid_tour_step(f, d);
+    if (d < 0)                                                    /* (its last friend: back to its first) */
+        for (fam = kid_fam(f); kid_fam(p = kid_tour_step(f, -1)) == fam; f = p)
+            ;
     return f;
 }
 
@@ -1347,6 +1397,13 @@ static void kid_size(int32_t d)
         kid.hop_ms = fm1_ms;
     }
     kid_hint(KH_SIZE);
+}
+
+static void kid_arrive(uint32_t f, int32_t d)     /* friend f, sliding in from the side of d */
+{
+    kid_friend(f);
+    kid.arr_ms = fm1_ms | 1u;
+    kid.arr_dir = (int8_t)(d > 0 ? 1 : -1);
 }
 
 /* the grown-ups' VOLUME one step (OCT- / OCT+ with HOME held 1 s): kept over power-off */
@@ -2905,8 +2962,10 @@ static void kid_input(void)
             else if (kw.on) {                     /* WRITE: the column back / on */
                 kw.cur = (uint8_t)((kw.cur + (b == B_OCTUP ? 1u : KW_COLS - 1u)) % KW_COLS);
                 kw.adv = 0;
-            } else
-                kid_size(b == B_OCTUP ? 1 : -1);
+            } else {                              /* the family before / after */
+                kid_arrive(kid_next_family(b == B_OCTUP ? 1 : -1), b == B_OCTUP ? 1 : -1);
+                kid_hint(KH_FAMILY);
+            }
             break;
         default:
             break;
@@ -3024,9 +3083,7 @@ static void kid_input(void)
             kid.fr = (uint8_t)kid_next_friend(s);
             kw_stamp(kid.fr);
         } else {
-            kid_friend(kid_next_friend(s));
-            kid.arr_ms = fm1_ms | 1u;                 /* (sliding in from the side PRESETS turned toward) */
-            kid.arr_dir = (int8_t)(s > 0 ? 1 : -1);
+            kid_arrive(kid_next_friend(s), s);    /* (from the side PRESETS turned toward) */
         }
     }
     if ((s = panel_enc(EN_ALGO)) != 0 && kid.vol_open && !kw.on) {   /* HOME held 1 s: the grown-ups' NAME */
@@ -3867,7 +3924,7 @@ static uint32_t kid_band_setup(uint32_t now)
         sig = 0x400u | kid.fxk;
     } else if (kid.hint != KH_NONE && now - kid.hint_ms < 1500u) {
         static const char *const WORD[] = {"", "", "DAY", "ECHO", "WIGGLE", "", "", "SPARKLE", "", "VOLUME", "", "", "", "", "STARS",
-                                           "NEW HAT!", "NEW FRIEND!", "NEW SKY!", "", "", ""};
+                                           "NEW HAT!", "NEW FRIEND!", "NEW SKY!", "", "", "", "", ""};
         static char key_word[16];
         int32_t v = 0;
         kf.band = KB_HINT;
@@ -3905,6 +3962,7 @@ static uint32_t kid_band_setup(uint32_t now)
             break;
         case KH_HAT: kf.txt = KID_HAT ? KID_HAT_NAME[KID_HAT - 1u] : "NO HAT"; v = -1; break;
         case KH_ABOUT: kf.txt = RAINBOW_RELEASE; v = -1; break;   /* (its friend's name and picture: kid_band_icon) */
+        case KH_FAMILY: kf.txt = kid_fam_name(kid.fr); v = -1; break;
         case KH_NEWHAT: case KH_NEWFRIEND: case KH_NEWSKY: v = -1; break;
         case KH_STARS: {                                  /* how far the next secret is (dots: no reading needed) */
             uint32_t n = kid_stars(), next = n < KID_STAR_HAT ? KID_STAR_HAT : n < KID_STAR_SKY ? KID_STAR_SKY : KID_STAR_FRIEND;
@@ -3922,6 +3980,8 @@ static uint32_t kid_band_setup(uint32_t now)
                (uint32_t)kid.c_lesson << 29) + (uint32_t)kid.f_song * 0x01000193u;   /* (any song: drawn again) */
         if (kid.hint == KH_KEY)
             sig ^= (KID_KEY + 1u) << 20;                  /* (another key: drawn again) */
+        if (kid.hint == KH_FAMILY)
+            sig ^= (kid.fr + 1u) << 20;                   /* (another family: drawn again) */
     } else {
         kf.band = KB_NAME;
         kf.txt = kid_name(kid_art(kid.fr));
@@ -4034,7 +4094,10 @@ static uint32_t kid_band_icon(uint32_t sig)
         pic = (int32_t)kid_song_pic(kid.f_song);
         if (!kf.bt2.sc)
             kf.bt.y = (int16_t)(KID_BAND_Y + (56 - 7 * kf.bt.sc) / 2 + 2);
-    } else if (kf.band == KB_HINT && kid.hint == KH_CHORD) {      /* (no dots under it: the word in the middle) */
+    } else if (kf.band == KB_HINT && kid.hint == KH_FAMILY) {     /* (no dots under it: the word in the middle) */
+        if (!kf.bt2.sc)
+            kf.bt.y = (int16_t)(KID_BAND_Y + (56 - 7 * kf.bt.sc) / 2 + 2);
+    } else if (kf.band == KB_HINT && kid.hint == KH_CHORD) {      /* (nor here) */
         m = kid.mode;
         kf.bt.y = (int16_t)(KID_BAND_Y + (56 - 7 * kf.bt.sc) / 2 + 2);
     }

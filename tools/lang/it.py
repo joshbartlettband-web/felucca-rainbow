@@ -59,6 +59,11 @@ WORDS = {
     # the drums' names
     "KICK": "CASSA", "SNARE": "RULLANTE", "CLAP": "BATTIMANI", "HI-HAT": "HI-HAT", "OPEN HAT": "HI-HAT APERTO",
     "RIM": "CERCHIO", "COWBELL": "CAMPANACCIO", "CYMBAL": "PIATTO",
+    # the friends' families (OCT- / OCT+; MAGIC, among the tricks, is one too), and the packs'
+    "DUCKS": "PAPERE", "PETS": "CUCCIOLI", "FARM": "FATTORIA", "ZOO": "ZOO", "BIRDS": "UCCELLI", "POND": "STAGNO",
+    "OCEAN": "MARE", "DINOS": "DINOSAURI", "GARDEN": "GIARDINO", "FOOD": "CIBO", "MONSTERS": "MOSTRI",
+    "HEROES": "EROI", "SPACE": "SPAZIO", "THINGS THAT GO": "VEICOLI", "THE BAND": "LA BANDA",
+    "DANCE SQUAD": "SI BALLA", "CHRISTMAS": "NATALE", "STORYBOOK": "FIABE",
 }
 
 NAMES = {   # the friends (and the look-alikes' stand-ins): one line of 13, or two words of 13 and 15 in all

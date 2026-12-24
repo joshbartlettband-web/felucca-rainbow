@@ -12,10 +12,11 @@ at the next power-on.
 | Control | What happens |
 | --- | --- |
 | Keys | Play the friend's sound. The note's letter shows big in the band at the bottom, in its own color, and the friend hops. A music staff drops in at the top and writes the note (see below). |
-| PRESETS | Next or previous friend (103 of them, and a secret one; each with its own picture, sound, home sky and favorite beat). |
+| PRESETS | Next or previous friend (103 of them, and a secret one; each with its own picture, sound, home sky and favorite beat), a family after another. |
+| OCT- / OCT+ | The family of friends before or after: its first friend slides in and the band says the family's name (DUCKS, PETS, FARM ..; the list is under The friends). An expansion pack is a family of its own, after the others. In HIGH OR LOW these are the answers, and in WRITE they move the cursor. |
 | ALGORITHM | How the keys play, one step per turn (below): 1 FRIEND, 3 FRIENDS, STRUM, ACCORDION, GUESS, FOLLOW, CHORDS, COPY ME, ECHO BEAT, HIGH OR LOW. |
 | SELECT | The beat slower or faster (SLOW, WALK, FAST). |
-| KNOB 1 | Big and small. Low notes make a big friend, high notes a small one. OCT- and OCT+ do the same. |
+| KNOB 1 | Big and small. Low notes make a big friend, high notes a small one. |
 | KNOB 2 | Day to night. The sky darkens, the sun sets, the moon comes out, and the sound gets softer and darker. |
 | KNOB 3 | Echo. The sound repeats, and copies of the friend follow it around. |
 | KNOB 4 | Wiggle. The sound wobbles (vibrato) and so does the friend. |
@@ -96,7 +97,7 @@ FM-1's settings (the same as for the name and the hat). The SMK-37 counts stars 
 
 Scissors, Beat Bot, Toy Drum, Bongo and Monkey play drum kits: every key is a different drum (Felucca's GM drum map). For them the
 band shows the drum's name (KICK, SNARE, CLAP, HI-HAT, OPEN HAT, TOM, CONGA, RIM, CLAVE, COWBELL, CYMBAL) in its own color instead of
-a note letter, the staff stays quiet (drums are not notes on it), 3 FRIENDS plays one drum a key, and KNOB 1 / OCT only change the
+a note letter, the staff stays quiet (drums are not notes on it), 3 FRIENDS plays one drum a key, and KNOB 1 only changes the
 friend's size: each key always plays the same drum. In WRITE their notes are written as the drums their keys play.
 
 ## How loud everything is
@@ -113,7 +114,7 @@ singing (3 FRIENDS) play 2.5 dB softer and the ACCORDION's chords softer too, so
 When the child plays, a treble clef and five lines drop in at the top of the screen and write the notes as colored heads (the color of the
 letter in the band), left to right, up to 8 of them; the oldest drops off. Keys played together, or a key with ALGORITHM on (three friends), stack as a chord. A
 black key gets a sharp sign, notes below the staff get their ledger lines, and **8VA / 8VB** (or 15MA / 15MB) shows over or under the
-staff when OCT or KNOB 1 has moved the keys an octave or two up or down. Each note also shows how long it was held, against the beat: a quick tap is a sixteenth (a stem and two flags), then an eighth, a
+staff when KNOB 1 has moved the keys an octave or two up or down. Each note also shows how long it was held, against the beat: a quick tap is a sixteenth (a stem and two flags), then an eighth, a
 quarter (about one beat), a half (an open head, about two beats) and a whole (an open head with no stem). The note grows through them
 while the key is held, so a long sound can be seen to become a long note (suggested by u/theskyisfalling1 on r/MVaveFM1). The staff is
 in 4/4 (shown after the clef) and draws a barline each time the written notes fill four beats; a note that runs past the bar gets the
@@ -217,6 +218,14 @@ Note colors follow the colored tubes and bells used in many early music classes:
 E yellow, F green, G teal, A purple, B pink. Sharps get the color in between.
 
 ## The friends
+
+They come in seventeen families, in this order on PRESETS (OCT- and OCT+ go from one to the next): Ducks (6), Pets
+(7), Farm (5), Zoo (9), Birds (4), Pond (6), Ocean (8), Dinos (4), Garden (10), Food (7), Monsters (8), Magic (4),
+Heroes (4), Space (4), Things That Go (6), The Band (7), Dance Squad (5), then an expansion pack's. The lists are
+`FAMILIES` in `gen_kid_art.py`, and the build stops if a friend is in none or in two. Gold Ducky, the secret one, is
+with the Ducks. A family is only an order: a friend's number and save ID stay the same. With LOOK-ALIKES off, a
+stand-in is in its look-alike's family.
+
 
 Ducky, Pink Ducky, Cool Ducky, Axolotl, Unicorn, Giraffe, Goo, Goobert, Blue Pup, Red Monster,
 Blue Monster, April (a dog), Scissors, Ghost, Web Hero, Butterfly, Kitty, Frog, Robot, Rainbow,

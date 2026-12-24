@@ -2454,6 +2454,30 @@ FRIENDS = [
 ]
 SECRET_FRIEND = "GOLD DUCKY"
 
+# The friends in families (kid.c KID_FAMILY has their names): the order PRESETS goes through them, and OCT- / OCT+ go from
+# family to family. Only that: FRIENDS above keeps its order (the sounds, the save IDs), so a new friend still goes there
+# before the last one, and into one of these. A pack's friends are a family of their own, after these (kid_fam)
+FAMILIES = {
+    "DUCKS": ["DUCKY", "PINK DUCKY", "COOL DUCKY", "PRINCESS DUCKY", "DRAGON DUCK", "GOLD DUCKY"],
+    "PETS": ["KITTY", "APRIL", "NOODLE", "MANGO", "BLUE PUP", "RED PUP", "BUNNY"],
+    "FARM": ["COW", "PIG", "SHEEP", "RANCHER", "RODEO"],
+    "ZOO": ["GIRAFFE", "ELEPHANT", "MONKEY", "PANDA", "BEAR", "TIGER CUB", "WOLF", "RACCOON", "CAMEL"],
+    "BIRDS": ["OWL", "PENGUIN", "YELLOW BIRD", "PEACOCK"],
+    "POND": ["FROG", "TURTLE", "AXOLOTL", "KING AXOLOTL", "GREEN QUEEN", "NIGHT LIGHT"],
+    "OCEAN": ["WHALE", "FISH", "OCTOPUS", "SHARK", "JELLYFISH", "SEAHORSE", "STARFISH", "CRAB"],
+    "DINOS": ["DINO", "T-REX", "TRICERATOPS", "STEGOSAURUS"],
+    "GARDEN": ["BUTTERFLY", "BEE", "LADYBUG", "CATERPILLAR", "SNAIL", "FIREFLY", "SUNFLOWER", "MORNING GLORY", "GOLDENROD",
+               "FLYTRAP"],
+    "FOOD": ["ICE CREAM", "CUPCAKE", "DONUT", "PIZZA", "HOT DOG", "STRAWBERRY", "BANANA"],
+    "MONSTERS": ["RED MONSTER", "BLUE MONSTER", "GROUCH", "GOO", "GOOBERT", "SLIMY", "GHOST", "SKELETON"],
+    "MAGIC": ["UNICORN", "RAINBOW", "FAIRY MONSTER", "SNOWMAN"],
+    "HEROES": ["WEB HERO", "SPIDER MOM", "SPIDER GRANDMA", "SCIENTIST"],
+    "SPACE": ["ROCKET", "SPACE HERO", "ROBOT", "STAR"],
+    "THINGS THAT GO": ["RACE CAR", "FIRE TRUCK", "SCHOOL BUS", "TRAIN", "HELICOPTER", "VACUUM"],
+    "THE BAND": ["PIANO PAL", "FLUTE BIRD", "SAX CAT", "TOY DRUM", "BONGO", "BEAT BOT", "SCISSORS"],
+    "DANCE SQUAD": ["WOBBLE", "QUEEN BUTTERFLY", "BOOMBOX", "POM-POM", "STRETCH"],
+}
+
 # WRITE's save IDs (kid.c kw_pack, kw_unpack): each friend keeps its number in saved songs when the list's order
 # changes. A new friend takes the next unused number (126 at most); a removed friend's number is never used again. They
 # start as the order was in release 12, when songs saved the friend's place in the list (mentoc3000's idea, PR 43).
@@ -2980,6 +3004,16 @@ def main(out, png=None):
         back[i] = k
     lines.append("static const uint8_t KID_WRITE_ID[KID_N] = {" + ", ".join(map(str, ids)) + "};   /* (WRITE: a friend's save ID) */")
     lines.append("static const uint8_t KID_WRITE_FRIEND[127] = {" + ", ".join(map(str, back)) + "};   /* (.. and back: 255 none) */")
+    tour = [n for f in FAMILIES.values() for n in f]
+    if sorted(tour) != sorted(names) or tour[0] != names[0]:
+        raise SystemExit("gen_kid_art: FAMILIES needs every friend once, the first one first: " +
+                         ", ".join(sorted(set(tour) ^ set(names)) or sorted(n for n in names if tour.count(n) > 1) or [tour[0]]))
+    lines += [f"#define KID_FAM_{re.sub(r'[^A-Z0-9]', '_', n)} {i}" for i, n in enumerate(FAMILIES)]
+    lines.append(f"#define KID_FAM_N {len(FAMILIES)}")
+    lines.append("static const uint8_t KID_TOUR[KID_N] = {" + ", ".join(str(names.index(n)) for n in tour) +
+                 "};   /* the friends in PRESETS' order, a family after another */")
+    lines.append("static const uint8_t KID_FAM[KID_N] = {" + ", ".join(
+        str(next(i for i, f in enumerate(FAMILIES.values()) if n in f)) for n in names) + "};   /* a friend's family */")
     icons = []                                                   # ALGORITHM's pictures: runs too, after the pictures
     for f in ICONS:
         im, cols, idx = f().im, [], []
