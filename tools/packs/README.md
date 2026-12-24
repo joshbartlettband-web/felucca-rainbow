@@ -8,7 +8,8 @@ and the friends go with it.
 ## Making one
 
 1. `tools/packs/NAME.json`: the pack's `name` (ASCII, 16 letters at most), its `title` and `blurb` for the installer's
-   shop (and `ja_title` and `ja_blurb` for its Japanese page, if wanted), and for each friend its `key`, `save_id`,
+   shop (and `ja_title` and `ja_blurb` for its Japanese page, if wanted; and `video`, its film's file in `landing/`,
+   which the shop plays, with its poster in `landing/packs/ID-film.jpg`), and for each friend its `key`, `save_id`,
    its `names` in all twelve languages (en pt de fr es it nl sv no da ja ru, 20 letters at most, capitals, the band's
    font), its `sound` (`eng`, the engine's number; `preset`, one of that engine's presets by name; `level`; `sky` and
    `beat` as kid.c's `KS_*` and `KB_*`; and if wanted `vib`, `glide`, `dist`, `kit` and `tw`, tweaks as

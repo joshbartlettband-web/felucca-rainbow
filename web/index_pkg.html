@@ -74,6 +74,7 @@
   .shop { display: grid; gap: 16px; margin: 0 0 14px; padding: 0; list-style: none; }
   .pack { background: var(--panel-2); border-radius: 16px; overflow: hidden; }
   .pack img { display: block; width: 100%; height: auto; image-rendering: pixelated; background: #1a1124; }
+  .pack video { display: block; width: 100%; aspect-ratio: 16 / 9; margin: 0 0 14px; border-radius: 12px; background: #1a1124; }
   .pack > div { padding: 14px 16px 16px; }
   .pack h3 { margin: 0; font-size: 1.25rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
   .pack h3 small { font-size: 14px; font-weight: 700; color: var(--green); }
@@ -310,7 +311,7 @@ const TEXT = {
  * spaces; the reply: rc, the name kept). Nothing goes to a server, and the page keeps nothing. */
 Object.assign(TEXT.ja, {
   nameTitle: "アルファベット10文字まで（任意）。電源を入れるたびに、FM-1 がこの名前であいさつします。", nameGo: "名前を送る",
-  packAdd: "FM-1 に入れる", packOff: "外す", packTry: "ブラウザで試す",
+  packAdd: "FM-1 に入れる", packOff: "外す", packFilm: "{title}パックの動画", packTry: "ブラウザで試す",
   packHelp: "USB で FM-1 に送ります（数秒）。ともだちは PRESETS の最後に加わります。パックはサンプルのスロット USR3 に入るので、FM-1 ではそこにあるサンプルは消えます（SMK-37 では専用の場所に入ります）。入るパックは一度にひとつで、別のパックを入れると入れ替わります。",
   packSending: "パックを送っています… ", packDone: "入りました。PRESETS で最後の方へ回してください。", packRemoved: "パックを外しました。",
   packFail: "うまくいきませんでした（", packNoDevice: "Rainbow mode の FM-1 が見つかりません。USB で接続して、もう一度押してください。",
@@ -322,7 +323,7 @@ Object.assign(TEXT.ja, {
 });
 Object.assign(TEXT.en, {
   nameTitle: "Up to 10 letters, if you like. The FM-1 says hello to it each time it's switched on.", nameGo: "Send the name",
-  packAdd: "Add to my FM-1", packOff: "Remove", packTry: "Try them in your browser",
+  packAdd: "Add to my FM-1", packOff: "Remove", packFilm: "The {title} pack's video", packTry: "Try them in your browser",
   packHelp: "A pack goes over USB to the FM-1 in a few seconds, and its friends come after the others in PRESETS. It lives in the sample slot USR3, so on an FM-1 a sample there is replaced (the SMK-37 keeps it in a space of its own), and one pack fits at a time: adding another swaps it.",
   packSending: "Sending the pack… ", packDone: "Done. Turn PRESETS to the end of the friends to meet them.", packRemoved: "The pack is removed.",
   packFail: "That didn't work (", packNoDevice: "No FM-1 with Rainbow mode found. Connect it by USB and press again.",
@@ -774,6 +775,16 @@ function drawShop() {
     off.addEventListener("click", () => { if (!writing) { sayIn(st.id); packRun(null); } });
     row.append(add, tr, off);
     box.append(h, blurb, row, st);
+    if (p.video) {                                                 // (its film, once, at the site's root: a language's
+      const v = document.createElement("video");                   // installer is one folder deeper, so the second source)
+      v.controls = true; v.preload = "none"; v.playsInline = true;
+      v.poster = `../../packs/${p.id}-film.jpg`;
+      v.setAttribute("aria-label", fillT("packFilm", { title: packText(p, "title") }));
+      for (const up of ["../../", "../../../"]) {
+        const s = document.createElement("source"); s.src = up + p.video; s.type = "video/mp4"; v.append(s);
+      }
+      blurb.after(v);
+    }
     li.append(img, box);
     return li;
   }));
