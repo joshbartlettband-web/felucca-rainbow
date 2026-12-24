@@ -43,6 +43,7 @@ const shot = (name) => {
 const WHITE = 0xFFFF;
 const NF = 104;                                                              // the friends (kid_art.h KID_N), the secret one last
 const NFP = NF - 1;                                                          // (the ones PRESETS shows before the 50 stars)
+const OCT_TURN = 2;                                                           // (KNOB 1: the detents of an octave)
 const KID_Y = (step) => 54 - 3 * step;
 const FXB = [B.FX, B.SCL, B.ENV, B.LFO, B.EDIT, B.GLO];
 
@@ -94,13 +95,13 @@ check("PRESETS: another friend (the band shows its name)", band() !== name0);
   ex.web_enc(EN.ALGO, -3); render(100);
   press(0);                                                                    // F3: step -4, a ledger line under the staff
   check("a low note has its ledger lines (C4 below the staff)", px(125, KID_Y(0)) === INK && px(125, KID_Y(-2)) === INK && px(125, KID_Y(-4)) === INK);
-  ex.web_buttons(1 << B.OCTUP); render(60); ex.web_buttons(0); render(250);
+  ex.web_enc(EN.K1, OCT_TURN); render(300);
   press(12);
   shot("staff3");
   let mark = false;
   for (let y = 7; y < 16; y++) for (let x = 31; x < 50; x++) if (px(x, y) === INK) mark = true;
   check("an octave up: 8VA is written over the staff", mark);
-  ex.web_buttons(1 << B.OCTDN); render(60); ex.web_buttons(0); render(250);
+  ex.web_enc(EN.K1, -OCT_TURN); render(300);
   render(6500);
   check("after about 6 s of quiet the staff goes", !lines());
   press(14);
@@ -191,6 +192,36 @@ check(`all ${NF} friends sound, alike to the ear (within ${(hi - lo).toFixed(1)}
   }
   ex.web_kid_friend_set(0); render(2500);
 }
+const cstr = (f) => { let t = ""; for (let i = 0; i < 24; i++) { const c = f(i); if (!c) break; t += String.fromCharCode(c); } return t; };
+const famName = () => cstr(ex.web_kid_fam_name), bandTxt = () => cstr(ex.web_kid_txt);
+// FAMILIES: OCT+ and OCT- go to the family of friends after and before (its first friend, its name in the band, then the
+// friend's); PRESETS goes through a family's friends before the next one's; the secret friend is left out until it's won
+{
+  const oct = (b, ms = 200) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); render(ms); };
+  const nfam = ex.web_kid_nfam();
+  const walk = () => { ex.web_kid_friend_set(0); const o = []; for (let i = 0; i < NF; i++) { o.push([ex.web_kid_friend(), ex.web_kid_family()]); ex.web_enc(EN.PRESETS, 1); render(30); } return o; };
+  const w = walk(), runs = w.filter(([, f], i) => !i || f !== w[i - 1][1]).length;
+  check(`FAMILIES: PRESETS meets all ${NF} friends, a family after another (${runs} of ${nfam})`,
+        new Set(w.map(([f]) => f)).size === NF && runs === nfam && ex.web_kid_friend() === 0);
+  const firsts = w.filter(([, f], i) => !i || f !== w[i - 1][1]).map(([f]) => f);
+  ex.web_kid_friend_set(0); render(200);
+  const up = [], names = [], shown = [];
+  for (let i = 0; i < nfam; i++) { oct(B.OCTUP); up.push(ex.web_kid_friend()); names.push(famName()); shown.push(bandTxt()); if (i === 1) shot("family"); }
+  check(`..OCT+ goes round the families, to the first friend of each (${names.join(", ")})`, up.join() === [...firsts.slice(1), 0].join());
+  check("..each family's name shows in the band", new Set(names).size === nfam && shown.join() === names.join());
+  oct(B.OCTUP, 1700);                                                          // (not the first one: DUCKY is あひる, as its family)
+  check("..then the friend's own name", ex.web_kid_friend() === up[0] && bandTxt() !== names[0]);
+  oct(B.OCTDN);
+  ex.web_enc(EN.PRESETS, 1); render(100);
+  const down = [];
+  for (let i = 0; i < nfam; i++) { oct(B.OCTDN); down.push(ex.web_kid_friend()); }
+  check("..OCT- goes round the other way, also to the first of each", down.join() === [...firsts.slice(1).reverse(), 0].join());
+  ex.web_kid_stars_set(0);
+  const wl = walk().slice(0, NF - 1).map(([f]) => f);
+  check("..the secret friend is left out before the 50 stars", !wl.includes(NF - 1) && new Set(wl).size === NF - 1);
+  ex.web_kid_stars_set(50);
+  ex.web_kid_friend_set(0); render(2500);
+}
 // EXPANSION PACKS: each pack (tools/make_pack.py, build/packs) copied into a user slot is more friends after the
 // built-in ones: PRESETS reaches them, each shows its picture and its name, sings, and they go when the pack is taken away
 for (const pid of fs.readdirSync(new URL("../../tools/packs/", import.meta.url)).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort()) {
@@ -201,11 +232,17 @@ for (const pid of fs.readdirSync(new URL("../../tools/packs/", import.meta.url))
     const npk = pk.readUInt32LE(8);
     nor.set(pk, at); ex.web_kid_pack_scan();
     check(`EXPANSION PACKS: the ${pid} pack adds its ${npk} friends (${ex.web_kid_nf()} in all)`, ex.web_kid_nf() === NF + npk);
-    ex.web_kid_friend_set(NF - 1); render(1200);                                // (the stars are all won here: the
-    ex.web_enc(EN.PRESETS, 1); render(1500);                                     //  secret friend is the last built-in one)
+    ex.web_kid_friend_set(0); render(1200);
+    ex.web_buttons(1 << B.OCTDN); render(60); ex.web_buttons(0); render(300);    // (OCT- from the first family: the pack's,
+    const fam = famName(), famTxt = bandTxt(), famAt = ex.web_kid_family();      //  its first friend)
+    check(`..the pack is a family of its own, OCT- from the first one (${fam})`,
+          ex.web_kid_friend() === NF && famAt >= ex.web_kid_nfam() && famTxt === fam && fam.length > 1);
+    ex.web_enc(EN.PRESETS, -1); render(300);
+    const lastOwn = ex.web_kid_friend();
+    ex.web_enc(EN.PRESETS, 1); render(1500);
     const name = () => { let t = ""; for (let i = 0; i < 24; i++) { const c = ex.web_kid_name(i); if (!c) break; t += String.fromCharCode(c); } return t; };
     const first = ex.web_kid_friend(), nm = name();
-    check(`..PRESETS after the last built-in friend: the pack's first, ${nm} (friend ${first})`, first === NF && nm.length > 0 && nm !== "NEW FRIEND");
+    check(`..PRESETS after the last built-in friend: the pack's first, ${nm} (friend ${first})`, lastOwn < NF && first === NF && nm.length > 0 && nm !== "NEW FRIEND");
     const box = () => { const fb = new Uint16Array(mem.buffer, ex.web_screen(), 240 * 240); let n = 0; for (let y = 60; y < 186; y++) for (let x = 40; x < 200; x++) n += fb[y * 240 + x] !== fb[60 * 240 + 4] ? 1 : 0; return n; };
     check(`..and its picture is drawn (${box()} px)`, box() > 1500);
     const sung = [];
@@ -544,7 +581,7 @@ const tapB = (b) => { ex.web_buttons(1 << b); render(60); ex.web_buttons(0); ren
   check("VOLUME 6 to begin with: MASTER all up gives 2048", lvl() === 2048);
   ex.web_buttons(1 << B.HOME); render(300);
   ex.web_buttons((1 << B.HOME) | (1 << B.OCTDN)); render(80); ex.web_buttons(0); render(300);
-  check("HOME held a short while: OCT- is still the size, the volume stays", lvl() === 2048);
+  check("HOME held a short while: OCT- is still the family before, the volume stays", lvl() === 2048);
   render(3500);
   const name = band();
   holdHome();
