@@ -2473,8 +2473,8 @@ FRIENDS = [
 ]
 SECRET_FRIEND = "GOLD DUCKY"
 
-# The friends in families (kid.c KID_FAMILY has their names): the order PRESETS goes through them, and OCT- / OCT+ go from
-# family to family. Only that: FRIENDS above keeps its order (the sounds, the save IDs), so a new friend still goes there
+# The friends in families (kid.c KID_FAMILY has their names): the order PRESETS goes through them, a family at a time
+# with OCT- or OCT+ held. Only that: FRIENDS above keeps its order (the sounds, the save IDs), so a new friend still goes there
 # before the last one, and into one of these. A pack's friends are a family of their own, after these (kid_fam)
 FAMILIES = {
     "DUCKS": ["DUCKY", "PINK DUCKY", "COOL DUCKY", "PRINCESS DUCKY", "DRAGON DUCK", "GOLD DUCKY"],

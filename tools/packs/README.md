@@ -2,7 +2,7 @@
 
 A pack is more friends for the families who want them. It goes into one of the FM-1's user sample slots (USR3) from
 the installer page, over USB, and Rainbow mode adds its friends after the built-in ones in PRESETS, as a family of
-their own (OCT- / OCT+), named by the pack's `name`. Removing it (the installer's Remove) erases the slot's header,
+their own (PRESETS with OCT- or OCT+ held), named by the pack's `name`. Removing it (the installer's Remove) erases the slot's header,
 and the friends go with it.
 
 ## Making one

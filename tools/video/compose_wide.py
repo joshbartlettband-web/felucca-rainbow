@@ -94,13 +94,13 @@ class Film:
             if t0 <= t < t1:
                 x, y, w, h = OCT[b]; on = (btn >> b) & 1
                 d.rounded_rectangle([*P(x - 5, y - 5), *P(x + w + 5, y + h + 5)], 12, fill=(255, 216, 46, 110 if on else 0), outline=GOLD if on else (255, 255, 255, 150 + round(100 * math.sin(t / 90))), width=5)
-                say = f"PRESS {NAME[b]}"
+                say = f"{verb} {NAME[b]}"
         for t0, t1, r, way in self.m["arrows"]:
             if t0 <= t < t1:
                 x, y, rr = KNOB[r]; cx, cy = P(x, y); R, spin = rr + 17, t * 0.2 * way
                 for i, c in enumerate(BOW):
                     d.arc([cx - R, cy - R, cx + R, cy + R], spin + i * 45, spin + i * 45 + 46, fill=c, width=8)
-                say = f"TURN {NAME[r]}"
+                say = f"{say + ', ' if say else ''}TURN {NAME[r]}"
         if say:
             w = d.textlength(say, font=TB) + 56; cx = DX + 500
             d.rounded_rectangle([cx - w / 2, 936, cx + w / 2, 996], 30, fill=GOLD); d.text((cx, 967), say, font=TB, fill=BG, anchor="mm")

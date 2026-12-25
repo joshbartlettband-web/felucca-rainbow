@@ -39,6 +39,7 @@ WORDS = {
     "HICCUP": "HIK", "BACKWARDS": "ACHTERUIT", "SLEEPY": "SLAPERIG", "SQUEAKY": "PIEPSTEM", "GIANT": "REUS",
     "FREEZE": "BEVRIEZEN", "BUZZ": "ZOEMEN", "CAVE": "GROT", "UNDERWATER": "ONDERWATER", "MAGIC": "TOVERIJ", "ROBOT": "ROBOT", "RADIO": "RADIO",
     # the knobs
+    "BIG": "GROOT", "SMALL": "KLEIN", "MEDIUM": "MIDDEL",
     "BUDDY": "DUET", "SOLO": "SOLO", "DAY": "DAG", "SUNSET": "AVOND", "NIGHT": "NACHT", "ECHO": "ECHO",
     "WIGGLE": "WIEBELEN", "SLOW": "LANGZAAM", "WALK": "WANDELEN", "FAST": "SNEL",
     # the beats
@@ -60,7 +61,7 @@ WORDS = {
     # the drums' names
     "KICK": "BASDRUM", "SNARE": "SNAREDRUM", "CLAP": "KLAP", "HI-HAT": "HI-HAT", "OPEN HAT": "OPEN HI-HAT", "RIM": "RAND",
     "COWBELL": "KOEBEL", "CYMBAL": "BEKKEN",
-    # the friends' families (OCT- / OCT+; MAGIC, among the tricks, is one too), and the packs'
+    # the friends' families (OCT held, PRESETS; MAGIC, among the tricks, is one too), and the packs'
     "DUCKS": "EENDJES", "PETS": "HUISDIEREN", "FARM": "BOERDERIJ", "ZOO": "DIERENTUIN", "BIRDS": "VOGELS",
     "POND": "VIJVER", "OCEAN": "ZEE", "DINOS": "DINOSAURUSSEN", "GARDEN": "TUIN", "FOOD": "ETEN",
     "MONSTERS": "MONSTERS", "HEROES": "HELDEN", "SPACE": "RUIMTE", "THINGS THAT GO": "VOERTUIGEN",

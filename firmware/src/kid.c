@@ -12,7 +12,8 @@
  *               the child finds it), FOLLOW (songs to learn: the next key lights, SEQ the next song). Keys held together
  *               show their letters in their colours and the chord's name
  *   SELECT      the beat slower / faster
- *   OCT- / OCT+ the family of friends before / after (DUCKS, PETS, FARM ..): its first friend, its name in the band
+ *               .. with OCT- or OCT+ held: a family at a time (DUCKS, PETS, FARM ..), its first friend, its name in the band
+ *   OCT- / OCT+ the keys an octave down / up, two at most: low notes, a big friend; high notes, a small one
  *   KNOB 1      BUDDY: a second, smaller friend sings along, a third, a fifth or an octave above (seq.c kb_bud)
  *   KNOB 2      day / night: the sky, the sun and the moon, and the sound gets darker (fx.c dark_block)
  *   KNOB 3      echo: delay and reverb, and copies of the friend that follow it
@@ -507,7 +508,7 @@ static const int8_t KID_SIN[32] = {0, 25, 49, 71, 90, 106, 117, 125, 127, 125, 1
                                    0, -25, -49, -71, -90, -106, -117, -125, -127, -125, -117, -106, -90, -71, -49, -25};
 
 enum { KH_NONE, KH_BUDDY, KH_NIGHT, KH_ECHO, KH_WIGGLE, KH_SPEED, KH_CHORD, KH_SPARKLE, KH_BEAT, KH_VOLUME, KH_NEWSONG, KH_SONG,
-       KH_LOOK, KH_HAT, KH_STARS, KH_NEWHAT, KH_NEWFRIEND, KH_NEWSKY, KH_NOTES, KH_STAFF, KH_KEY, KH_ABOUT, KH_FAMILY };
+       KH_LOOK, KH_HAT, KH_STARS, KH_NEWHAT, KH_NEWFRIEND, KH_NEWSKY, KH_NOTES, KH_STAFF, KH_KEY, KH_ABOUT, KH_FAMILY, KH_SIZE };
 enum { KB_NAME, KB_NOTE, KB_HINT, KB_CHORD };
 /* ALGORITHM: how the keys play (kid_mode_set). CHOIR: three friends sing a chord; STRUM: an Omnichord (seq.c
  * kb_strum_map); GUESS: an ear game; FOLLOW: songs to learn, the next key lit */
@@ -579,6 +580,9 @@ static struct {
     int8_t big;                         /* % bigger (a low key) or smaller (a high one): eased (kid_moves) */
     int8_t stretch;                     /* STRETCH's height, % more (or less): eased toward the key's (kid_moves) */
     int8_t acc;                         /* KNOB 1: detents toward BUDDY's next step */
+    int8_t oct;                         /* OCT- / OCT+: -2 .. 2, song.octave; the friend's size follows */
+    int8_t oct0;                        /* .. what it was before the press being held (PRESETS then goes by families) */
+    uint8_t oct_held;                   /* .. that press: 1 held, 2 PRESETS turned (the octave put back); 0 none */
     uint8_t hint, home_down;
     uint16_t fx;                        /* the top row's effect that is on (a KX_* bit, or 0) */
     uint8_t fxk;                        /* .. the one tapped last (its word in the band) */
@@ -991,7 +995,8 @@ static void kid_knobs(void)                       /* the knobs' state into the f
                                                   * four-note chord took four of the eight voices, and the chord
                                                   * lost its top notes; the bass line plays the root there) */
     }
-    song.octave = 0;                              /* (every key at its own note) */
+    song.octave = kid.mode >= KM_GUESS || drum_track(t) ? 0 : kid.oct;   /* (GUESS, FOLLOW: the keys where the notes
+                                                  * are; a drum friend: each key always its drum, big or small) */
 }
 
 /* friend fr's sound into track t */
@@ -1167,7 +1172,7 @@ static void kid_stars_set(uint32_t n)
 static void kid_cheer_stop(void);
 
 /* the friends' families (gen_kid_art.py FAMILIES): PRESETS goes through the friends a family after another (KID_TOUR), then
- * the packs', each pack a family; OCT- / OCT+ go to the family before / after. A friend's number stays what it was */
+ * the packs', each pack a family; with OCT- or OCT+ held it goes a family at a time. A friend's number stays what it was */
 static const char *const KID_FAMILY[KID_FAM_N] = {
     [KID_FAM_DUCKS] = "DUCKS", [KID_FAM_PETS] = "PETS", [KID_FAM_FARM] = "FARM", [KID_FAM_ZOO] = "ZOO",
     [KID_FAM_BIRDS] = "BIRDS", [KID_FAM_POND] = "POND", [KID_FAM_OCEAN] = "OCEAN", [KID_FAM_DINOS] = "DINOS",
@@ -1413,6 +1418,17 @@ static void kid_bud_set(int32_t b)                /* BUDDY: nobody, or a third, 
         kid_knobs();
     }
     kid_hint(kid.bud && !kid_buddy() ? KH_CHORD : KH_BUDDY);      /* (a game with no buddy: the game's name) */
+}
+
+static void kid_oct_set(int32_t o)                /* OCT- / OCT+: the keys' octave, and the friend's size */
+{
+    o = clamp(o, -2, 2);
+    if (o != kid.oct) {
+        kid.oct = (int8_t)o;
+        kid.hop_ms = fm1_ms;
+        kid_knobs();
+    }
+    kid_hint(KH_SIZE);
 }
 
 static void kid_arrive(uint32_t f, int32_t d)     /* friend f, sliding in from the side of d */
@@ -2985,15 +3001,18 @@ static void kid_input(void)
             else if (kw.on) {                     /* WRITE: the column back / on */
                 kw.cur = (uint8_t)((kw.cur + (b == B_OCTUP ? 1u : KW_COLS - 1u)) % KW_COLS);
                 kw.adv = 0;
-            } else {                              /* the family before / after */
-                kid_arrive(kid_next_family(b == B_OCTUP ? 1 : -1), b == B_OCTUP ? 1 : -1);
-                kid_hint(KH_FAMILY);
+            } else {                              /* an octave down / up */
+                kid.oct0 = kid.oct;
+                kid.oct_held = 1;
+                kid_oct_set(kid.oct + (b == B_OCTUP ? 1 : -1));
             }
             break;
         default:
             break;
         }
     }
+    if (!(held & (1u << panel.btn[B_OCTDN] | 1u << panel.btn[B_OCTUP])))
+        kid.oct_held = 0;
     if (kid.star_dirty && (fm1_ms | 1u) - kid.star_ms > 30000u) {           /* the stars, kept after a quiet half minute */
         kid.star_dirty = 0;
         settings_save();
@@ -3105,6 +3124,12 @@ static void kid_input(void)
         if (kw.on) {                              /* WRITE: the friend to write with */
             kid.fr = (uint8_t)kid_next_friend(s);
             kw_stamp(kid.fr);
+        } else if (kid.oct_held) {                /* OCT- or OCT+ held: the family before / after, the octave as it was */
+            if (kid.oct_held == 1u)
+                kid_oct_set(kid.oct0);
+            kid.oct_held = 2;
+            kid_arrive(kid_next_family(s), s);
+            kid_hint(KH_FAMILY);
         } else {
             kid_arrive(kid_next_friend(s), s);    /* (from the side PRESETS turned toward) */
         }
@@ -3332,6 +3357,7 @@ static struct {
     uint8_t st_ty[KID_ST_N];            /* .. each entry's note value (KT_*) */
     uint8_t st_bar[KID_ST_N];           /* .. a barline after it (its note ends a 4/4 measure, or crosses into the next) */
     int8_t st_lo[KID_ST_N], st_hi[KID_ST_N];   /* .. its lowest and highest head (steps) */
+    kid_txt_t stl;                      /* .. its octave mark (8VA ..), sc 0 = none */
 } kf;
 
 static uint32_t kid_beat_ms(void) { return 60000u / (uint32_t)clamp(song.g[G_BPM], 40, 240); }
@@ -3367,7 +3393,9 @@ static int32_t kid_sway(uint32_t t)     /* side to side, px (the swaying dances)
     return KID_SIN[(((t - kid.play_ms) % bm) * 32u / bm) & 31u] * (dance == KD_SLOW ? 6 : 10) / 127;
 }
 
-#define KID_SIZE 96                     /* the friend: 2x the 48 px picture (kid_inst keeps every friend on the screen) */
+/* the friend's size by octave (-2 .. 2): 3x, 2.5x, 2x, 1.5x and 1x the 48 px picture (kid_inst keeps every friend on
+ * the screen) */
+static const uint8_t KID_SIZES[5] = {144, 120, 96, 72, 48};
 #define KID_MAXS 168                    /* GIANT: at most this */
 
 static void kid_inst(kid_inst_t *in, int32_t cx, int32_t w, int32_t h, int32_t hop, const uint16_t *pal)
@@ -3482,7 +3510,7 @@ static void kid_frame_setup(uint32_t now)
     static const uint16_t DAY_T = RGB(110, 196, 255), DAY_B = RGB(206, 238, 255);
     static const uint16_t NIGHT_T = RGB(18, 22, 70), NIGHT_B = RGB(96, 60, 150);
     uint32_t y, k, ne = kid.echo ? 1u + (kid.echo - 1u) / 3u : 0u, n = 0, fx = kid.fx;
-    int32_t s = KID_SIZE, h, bx = 0, jx = 0, sway = kid_sway(now);
+    int32_t s = KID_SIZES[clamp(kid.oct + 2, 0, 4)], h, bx = 0, jx = 0, sway = kid_sway(now);
     static const uint16_t SKY_T[4] = {RGB(70, 190, 220), RGB(120, 132, 156), RGB(14, 12, 54), RGB(4, 8, 36)};
     static const uint16_t SKY_B[4] = {RGB(18, 86, 170), RGB(188, 198, 214), RGB(86, 44, 112), RGB(22, 56, 78)};
     uint32_t ns = kid.scene >= KS_SEA ? kid.scene - KS_SEA : 0u;          /* (the sea, the rain, fireworks, the aurora: their own sky) */
@@ -3963,7 +3991,7 @@ static uint32_t kid_band_setup(uint32_t now)
         sig = 0x400u | kid.fxk;
     } else if (kid.hint != KH_NONE && now - kid.hint_ms < 1500u) {
         static const char *const WORD[] = {"", "", "DAY", "ECHO", "WIGGLE", "", "", "SPARKLE", "", "VOLUME", "", "", "", "", "STARS",
-                                           "NEW HAT!", "NEW FRIEND!", "NEW SKY!", "", "", "", "", ""};
+                                           "NEW HAT!", "NEW FRIEND!", "NEW SKY!", "", "", "", "", "", ""};
         static char key_word[16];
         int32_t v = 0;
         kf.band = KB_HINT;
@@ -4003,6 +4031,7 @@ static uint32_t kid_band_setup(uint32_t now)
         case KH_HAT: kf.txt = KID_HAT ? KID_HAT_NAME[KID_HAT - 1u] : "NO HAT"; v = -1; break;
         case KH_ABOUT: kf.txt = RAINBOW_RELEASE; v = -1; break;   /* (its friend's name and picture: kid_band_icon) */
         case KH_FAMILY: kf.txt = kid_fam_name(kid.fr); v = -1; break;
+        case KH_SIZE: kf.txt = kid.oct < 0 ? "BIG" : kid.oct > 0 ? "SMALL" : "MEDIUM"; v = 4 - kid.oct * 2; break;
         case KH_NEWHAT: case KH_NEWFRIEND: case KH_NEWSKY: v = -1; break;
         case KH_STARS: {                                  /* how far the next secret is (dots: no reading needed) */
             uint32_t n = kid_stars(), next = n < KID_STAR_HAT ? KID_STAR_HAT : n < KID_STAR_SKY ? KID_STAR_SKY : KID_STAR_FRIEND;
@@ -5016,6 +5045,7 @@ static uint16_t kid_pic_px(int32_t x, int32_t y)
 /* the staff: whether it shows, and a signature of what it shows (a change repaints its panel) */
 static uint32_t kid_staff_setup(uint32_t now)
 {
+    static const char *const MARK[5] = {"15MB", "8VB", 0, "8VA", "15MA"};
     uint32_t i, j, sig = 7, pos;
     kf.card = 0;
     kf.rhythm = 0;
@@ -5067,6 +5097,7 @@ static uint32_t kid_staff_setup(uint32_t now)
         kf.rh_n = (uint8_t)n;
         kf.rhythm = 1;
         kf.staff = 1;
+        kf.stl.sc = 0;
         return 0xEC000000u + sig * 16u + kid.e_rhythm;
     }
     kf.staff = KID_STAFF && kid.st_n && now - kid.st_ms < KID_ST_MS;   /* (the grown-ups' STAFF off: none) */
@@ -5097,7 +5128,11 @@ static uint32_t kid_staff_setup(uint32_t now)
         for (j = 0; j < e->n; j++)
             sig = sig * 31u + (uint8_t)e->step[j];
     }
-    return sig * 5u + 3u;
+    kf.stl.s = MARK[clamp(song.octave + 2, 0, 4)];                /* (not in FOLLOW, whose keys stay where they are) */
+    kf.stl.sc = kf.stl.s ? 1 : 0;
+    kf.stl.x = 31;
+    kf.stl.y = song.octave < 0 ? 60 : 8;
+    return sig * 5u + (uint32_t)(clamp(song.octave, -2, 2) + 3);
 }
 
 static int kid_staff_in(int32_t x, int32_t y, int32_t in, int32_t r)    /* in the panel, shrunk by in (corners: radius r) */
@@ -5216,6 +5251,8 @@ static uint16_t kid_staff_px(int32_t x, int32_t y)
     if (x >= 12 && x < 228 && y >= 24 && y <= 48 && (y - 24) % 6 == 0)
         return KID_INK;
     if (kid_char_ink('4', 35, 27, 1, x, y) || kid_char_ink('4', 35, 39, 1, x, y))   /* the time: 4/4 */
+        return KID_INK;
+    if (kf.stl.sc && kid_ink_at(&kf.stl, x, y))
         return KID_INK;
     return kid_mix(pic, KID_WHITE, 214u);
 }

@@ -51,6 +51,7 @@ WORDS = {
     "FREEZE": "ЗАМРИ", "BUZZ": "ЖУЖЖАНИЕ", "CAVE": "ПЕЩЕРА", "UNDERWATER": "ПОД ВОДОЙ", "MAGIC": "ВОЛШЕБСТВО",
     "ROBOT": "РОБОТ", "RADIO": "РАДИО",
     # the knobs
+    "BIG": "БОЛЬШОЙ", "SMALL": "МАЛЕНЬКИЙ", "MEDIUM": "СРЕДНЕ",
     "BUDDY": "ДУЭТ", "SOLO": "СОЛО", "DAY": "ДЕНЬ", "SUNSET": "ЗАКАТ", "NIGHT": "НОЧЬ", "ECHO": "ЭХО",
     "WIGGLE": "КАЧКА", "SLOW": "МЕДЛЕННО", "WALK": "ШАГОМ", "FAST": "БЫСТРО",
     # the beats
@@ -75,7 +76,7 @@ WORDS = {
     # the drums' names
     "KICK": "БОЧКА", "SNARE": "РАБОЧИЙ", "CLAP": "ХЛОПОК", "HI-HAT": "ХАЙ-ХЭТ", "OPEN HAT": "ОТКРЫТЫЙ ХЭТ", "RIM": "ОБОД",
     "COWBELL": "КОВБЕЛЛ", "CYMBAL": "ТАРЕЛКА",
-    # the friends' families (OCT- / OCT+; MAGIC, among the tricks, is one too), and the packs'
+    # the friends' families (OCT held, PRESETS; MAGIC, among the tricks, is one too), and the packs'
     "DUCKS": "УТКИ", "PETS": "ПИТОМЦЫ", "FARM": "ФЕРМА", "ZOO": "ЗООПАРК", "BIRDS": "ПТИЦЫ", "POND": "ПРУД",
     "OCEAN": "МОРЕ", "DINOS": "ДИНОЗАВРЫ", "GARDEN": "САД", "FOOD": "ЕДА", "MONSTERS": "МОНСТРЫ", "HEROES": "ГЕРОИ",
     "SPACE": "КОСМОС", "THINGS THAT GO": "ТРАНСПОРТ", "THE BAND": "ГРУППА", "DANCE SQUAD": "ТАНЦЫ",

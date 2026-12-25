@@ -46,6 +46,7 @@ WORDS = {
     "HICCUP": "しゃっくり", "BACKWARDS": "さかさま", "SLEEPY": "ねむねむ", "SQUEAKY": "ちゅうちゅう",
     "GIANT": "きょじん", "FREEZE": "ストップ", "BUZZ": "ブンブン", "CAVE": "どうくつ", "UNDERWATER": "すいちゅう", "MAGIC": "まほう", "ROBOT": "ロボット", "RADIO": "ラジオ",
     # the knobs
+    "BIG": "おおきい", "SMALL": "ちいさい", "MEDIUM": "ふつう",
     "BUDDY": "いっしょに", "SOLO": "ひとり", "DAY": "ひる", "SUNSET": "ゆうがた", "NIGHT": "よる", "ECHO": "エコー",
     "WIGGLE": "ゆらゆら", "SLOW": "ゆっくり", "WALK": "てくてく", "FAST": "はやい",
     # the beats
@@ -67,7 +68,7 @@ WORDS = {
     # the drums' names
     "KICK": "キック", "SNARE": "こだいこ", "CLAP": "はくしゅ", "HI-HAT": "ハイハット", "OPEN HAT": "オープン",
     "RIM": "リム", "COWBELL": "かね", "CYMBAL": "シンバル",
-    # the friends' families (OCT- / OCT+; MAGIC, among the tricks, is one too), and the packs'
+    # the friends' families (OCT held, PRESETS; MAGIC, among the tricks, is one too), and the packs'
     "DUCKS": "あひる", "PETS": "ペット", "FARM": "ぼくじょう", "ZOO": "どうぶつえん", "BIRDS": "とり", "POND": "いけ", "OCEAN": "うみ",
     "DINOS": "きょうりゅう", "GARDEN": "にわ", "FOOD": "おやつ", "MONSTERS": "モンスター", "HEROES": "ヒーロー", "SPACE": "うちゅう",
     "THINGS THAT GO": "のりもの", "THE BAND": "バンド", "DANCE SQUAD": "ダンス", "CHRISTMAS": "クリスマス", "STORYBOOK": "えほん", "PRAIRIE": "プレーリー",
