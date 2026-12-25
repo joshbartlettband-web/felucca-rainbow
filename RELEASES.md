@@ -24,6 +24,7 @@ website, the installer and the browser version, and makes a GitHub release with 
 - The website has an Under the hood page. Tap any friend, the packs' too, to hear it and see what its sound is made of.
 - The expansion packs have a page of their own, with every pack's friends and how to add them. It works on any phone,
   though putting a pack on still takes Chrome or Edge on a computer or an Android phone.
+- A short video on that page shows how to add a pack. The installer links to it.
 
 ## 22 · Vacuum · December 25, 2026
 

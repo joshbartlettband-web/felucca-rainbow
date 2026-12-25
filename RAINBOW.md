@@ -491,6 +491,10 @@ installer and browser pages around them are still in English.
   line), then in OUT `python3 tools/video/mix_narration.py VOICE` and `python3 tools/video/compose_howto.py video DEVICE.png
   how-to-play.mp4`, where DEVICE.png is the browser version's FM-1 (`#device`, wide, switched on) screenshotted at 2x.
   Write the lines as they are said (F X, L F O, S E Q), with no direction in them: the voice reads it aloud.
+  `record_wide.mjs` makes the 16:9 ones the same way: `packs`, how to add an expansion pack (`landing/packs-video.mp4`, on
+  the packs' page), and `news`, what's new, for posts. Speak the lines with `narrate.py VOICE packs_narration.json`, then
+  `record_wide.mjs`, `capture_pages.js` (the scenes on the website, filmed on a served copy of the site, with a stand-in for
+  the FM-1), `mix_narration.py` and `compose_wide.py`, which also makes the credit reel. The top of each says how.
 - `landing/`: the site's front page (the one link to share): a demo video, screenshots, the friends and how to try it. The workflow
   copies it to the site's root and fills in the site's address.
   The installer's package is also at `firmware/rainbow-mode.fwsc` (and `LL/firmware/rainbow-mode.fwsc` for each language), a

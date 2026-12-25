@@ -414,9 +414,12 @@ jobs:
           for j in tools/packs/*.json; do                # (the expansion packs, for the installer and Try it: /packs/, /LL/packs/)
             python3 tools/make_pack.py "$(basename "$j" .json)" site/packs
           done
-          for l in "${languages[@]}"; do cp -r site/packs "site/$l/packs"; rm -f "site/$l/packs/index.html"; done   # (its page: once)
+          for l in "${languages[@]}"; do                                          # (its page: once, and the way there)
+            cp -r site/packs "site/$l/packs"
+            echo '<!doctype html><meta charset="utf-8"><title>Rainbow mode</title><meta http-equiv="refresh" content="0; url=../../packs/"><a href="../../packs/">Expansion packs</a>' > "site/$l/packs/index.html"
+          done
           repo="${{ github.repository }}"
-          sed -i -e "s|@SITE@|${{ steps.pages.outputs.base_url }}|g" -e "s|@REPO@|$repo|g" site/index.html
+          sed -i -e "s|@SITE@|${{ steps.pages.outputs.base_url }}|g" -e "s|@REPO@|$repo|g" site/index.html site/under-the-hood/index.html site/packs/index.html
           for l in "${languages[@]}"; do sed -i -e "s|@SITE@|${{ steps.pages.outputs.base_url }}|g" "site/$l/index.html"; done
           find site -name '*.html' -exec sed -i "s|@REPO@|$repo|g" {} +   # (the installers' credits)
           d=$(printf '%s' "$DONATE" | tr -d '[:space:]')   # (pasted on a phone: spaces, a line break, no https://)
