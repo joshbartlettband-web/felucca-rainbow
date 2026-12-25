@@ -38,6 +38,7 @@ WORDS = {
     "HICCUP": "HOQUET", "BACKWARDS": "À REBOURS", "SLEEPY": "DODO", "SQUEAKY": "SOURIS", "GIANT": "GÉANT",
     "FREEZE": "STOP", "BUZZ": "BZZZ", "CAVE": "GROTTE", "UNDERWATER": "SOUS-MARIN", "MAGIC": "MAGIE", "ROBOT": "ROBOT", "RADIO": "RADIO",
     # the knobs
+    "BIG": "GRAND", "SMALL": "PETIT", "MEDIUM": "MOYEN",
     "BUDDY": "DUO", "SOLO": "SOLO", "DAY": "JOUR", "SUNSET": "SOIR", "NIGHT": "NUIT", "ECHO": "ÉCHO",
     "WIGGLE": "TREMBLE", "SLOW": "LENT", "WALK": "MARCHE", "FAST": "VITE",
     # the beats
@@ -59,7 +60,7 @@ WORDS = {
     # the drums' names
     "KICK": "GROSSE CAISSE", "SNARE": "CAISSE CLAIRE", "CLAP": "CLAP", "HI-HAT": "HI-HAT",
     "OPEN HAT": "HI-HAT OUVERT", "RIM": "CERCLE", "COWBELL": "CLOCHE", "CYMBAL": "CYMBALE",
-    # the friends' families (OCT- / OCT+; MAGIC, among the tricks, is one too), and the packs'
+    # the friends' families (OCT held, PRESETS; MAGIC, among the tricks, is one too), and the packs'
     "DUCKS": "CANARDS", "PETS": "COMPAGNONS", "FARM": "FERME", "ZOO": "ZOO", "BIRDS": "OISEAUX", "POND": "MARE",
     "OCEAN": "OCÉAN", "DINOS": "DINOS", "GARDEN": "JARDIN", "FOOD": "À TABLE", "MONSTERS": "MONSTRES",
     "HEROES": "HÉROS", "SPACE": "ESPACE", "THINGS THAT GO": "VÉHICULES", "THE BAND": "LE GROUPE",

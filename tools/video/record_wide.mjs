@@ -19,7 +19,7 @@ const turned = {}, ev = [], scenes = [], cues = [], arrows = [], said = [];
 const at = (t, f) => ev.push([t, f]);
 const note = (t, k, len = 300) => { at(t, () => ex.web_keys(keysNow = 1 << k)); at(t + len, () => ex.web_keys(keysNow = 0)); };
 const tune = (t, keys, step) => keys.forEach((k, i) => k !== null && note(t + i * step, k, step - 70));
-const tap = (t, b) => { cues.push([t - 900, t + 500, "b", b, "PRESS"]); at(t, () => ex.web_buttons(btnNow |= 1 << b)); at(t + 200, () => ex.web_buttons(btnNow &= ~(1 << b))); };
+const hold = (t, t1, b) => { cues.push([t - 900, t1, "b", b, "HOLD"]); at(t, () => ex.web_buttons(btnNow |= 1 << b)); at(t1, () => ex.web_buttons(btnNow &= ~(1 << b))); };
 const turn = (t, r, n, gap = 220) => { arrows.push([t - 900, t + (Math.abs(n) - 1) * gap + 700, r, Math.sign(n)]);
   for (let i = 0; i < Math.abs(n); i++) at(t + i * gap, () => { turned[r] = nowMs; ex.web_enc(r, Math.sign(n)); }); };
 const friend = (t, i) => at(t, () => ex.web_kid_friend_set(i));
@@ -44,8 +44,9 @@ if (part === "news") {
   friend(s, FR.KITTY); at(s + 700, () => ex.web_enc(EN.PRESETS, 1)); arrows.push([s, s + 1300, EN.PRESETS, 1]);
   tune(s + 1900, [K.G3, K.C2, K.G3, K.E2, K.C, K.G, K.C2], 560);
   quiet(s + 6900, 63);
-  s = S("toy", "Friends live in families", "OCT+ jumps to the next family, OCT- to the one before", 8600);
-  friend(s, FR.DUCKY); for (const d of [1700, 3300, 4900, 6500]) { tap(s + d, B.OCTUP); tune(s + d + 700, [K.C, K.G], 330); }
+  s = S("toy", "Friends live in families", "Hold OCT+ and turn PRESETS to jump to the next one", 9400);
+  friend(s, FR.DUCKY); tune(s + 200, [K.C, K.E, K.G], 350); hold(s + 3000, s + 8300, B.OCTUP);
+  for (const d of [3300, 4600, 5900, 7200]) { turn(s + d, EN.PRESETS, 1); tune(s + d + 450, [K.C, K.G], 300); }
   s = S("toy", "KNOB 1 brings a buddy", "It sings a third, a fifth or an octave above", 10500);
   friend(s, FR.UNICORN); tune(s + 400, [K.C, K.E], 450); turn(s + 2000, EN.K1, 4, 160);
   tune(s + 3300, [K.C, K.C, K.G, K.G, K.A, K.A, K.G, null, K.F, K.F, K.E, K.E, K.D, K.D, K.C], 430);
@@ -63,8 +64,8 @@ if (part === "news") {
   show("prairie", [[0, [K.C, K.G, K.E]], [6, [K.C, K.E, K.D, K.C]], [2, [K.G, K.C2, K.E2, K.C2, K.D2, K.G]]], "Prairie", "Eight friends from Nebraska", 8400);
   s = S("page", "1. Plug it in, open the installer", "Chrome or Edge, on a computer or an Android phone", 0, { page: "install" });
   s = S("page", "2. Pick a pack and add it", "It goes over USB in a few seconds", 9000, { page: "add" });
-  s = S("toy", "3. Press OCT- from Ducky", "The new family is right there", 7600);
-  pack(s, "christmas"); friend(s, FR.DUCKY); tune(s + 300, [K.C, K.E], 400); tap(s + 2300, B.OCTDN);
+  s = S("toy", "3. Turn PRESETS left from Ducky", "The new friends are right there", 7600);
+  pack(s, "christmas"); friend(s, FR.DUCKY); tune(s + 300, [K.C, K.E], 400); turn(s + 2300, EN.PRESETS, -1);
   tune(s + 3300, [K.E, K.E, K.E, null, K.E, K.E, K.E, null, K.E, K.G, K.C, K.D, K.E], 300);
   s = S("page", "One pack at a time", "A new pack takes the old one's place. Remove takes it off", 0, { page: "swap" });
   s = S("end", "Find them here", "Look for Pixel, or scan this", 7000); friend(s, 0);

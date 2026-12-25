@@ -16,6 +16,14 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 23.1 · Whale · December 25, 2026
+
+- OCT- and OCT+ move the keys an octave down and up again, two each way, and the friend grows and shrinks with them. The
+  staff writes 8VA or 8VB. Since release 21 there had been no way to change octaves.
+- Families are on PRESETS now. Hold OCT- or OCT+ and turn PRESETS to go a family at a time. The octave stays where it was.
+- The friends in a pack are one step to the left of Ducky on PRESETS.
+- KNOB 1 is still the buddy, and it sings along in any octave.
+
 ## 23 · Whale · December 25, 2026
 
 - A new friend, Pixel: a QR code with a face, in the SPACE family after the Robot. Leave it alone for a few seconds and it

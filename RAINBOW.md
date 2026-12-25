@@ -12,8 +12,8 @@ at the next power-on.
 | Control | What happens |
 | --- | --- |
 | Keys | Play the friend's sound. The note's letter shows big in the band at the bottom, in its own color, and the friend hops. A music staff drops in at the top and writes the note (see below). |
-| PRESETS | Next or previous friend (103 of them, and a secret one; each with its own picture, sound, home sky and favorite beat), a family after another. |
-| OCT- / OCT+ | The family of friends before or after: its first friend slides in and the band says the family's name (DUCKS, PETS, FARM ..; the list is under The friends). An expansion pack is a family of its own, after the others. In HIGH OR LOW these are the answers, and in WRITE they move the cursor. |
+| PRESETS | Next or previous friend (103 of them, and a secret one; each with its own picture, sound, home sky and favorite beat), a family after another. Hold OCT- or OCT+ and turn PRESETS to go a family at a time: the first friend of the next one slides in, the band says the family's name (DUCKS, PETS, FARM ..; the list is under The friends) and the octave stays as it was. An expansion pack is a family of its own, after the others, so it's one step left of Ducky. |
+| OCT- / OCT+ | The keys an octave down or up, two at most each way. Low notes make a big friend, high notes a small one. In GUESS, FOLLOW and the modes after it only the friend's size changes, and so with a drum friend. In HIGH OR LOW these are the answers, and in WRITE they move the cursor. |
 | ALGORITHM | How the keys play, one step per turn (below): 1 FRIEND, 3 FRIENDS, STRUM, ACCORDION, GUESS, FOLLOW, CHORDS, COPY ME, ECHO BEAT, HIGH OR LOW. |
 | SELECT | The beat slower or faster (SLOW, WALK, FAST). |
 | KNOB 1 | BUDDY: a second, smaller friend sings along with every key, a third above, then a fifth, then an octave (two detents a step). The band's dots count the letters (3, 5, 8; SOLO, the friend alone, is 1) and the staff writes both notes. The third is always a white key's, so it fits the beat. In 1 FRIEND, ACCORDION (its white keys) and FOLLOW; in the other modes a turn shows the mode's name. |
@@ -98,7 +98,7 @@ FM-1's settings (the same as for the name and the hat). The SMK-37 counts stars 
 Scissors, Beat Bot, Toy Drum, Bongo and Monkey play drum kits: every key is a different drum (Felucca's GM drum map). For them the
 band shows the drum's name (KICK, SNARE, CLAP, HI-HAT, OPEN HAT, TOM, CONGA, RIM, CLAVE, COWBELL, CYMBAL) in its own color instead of
 a note letter, the staff stays quiet (drums are not notes on it), 3 FRIENDS plays one drum a key, and with KNOB 1 a BUDDY hops
-along but plays nothing: each key always plays the same drum. In WRITE their notes are written as the drums their keys play.
+along but plays nothing. OCT- and OCT+ only change the friend's size: each key always plays the same drum. In WRITE their notes are written as the drums their keys play.
 
 ## How loud everything is
 
@@ -113,7 +113,8 @@ singing (3 FRIENDS) play 2.5 dB softer and the ACCORDION's chords softer too, so
 
 When the child plays, a treble clef and five lines drop in at the top of the screen and write the notes as colored heads (the color of the
 letter in the band), left to right, up to 8 of them; the oldest drops off. Keys played together, or a key with ALGORITHM on (three friends), stack as a chord. A
-black key gets a sharp sign, notes below the staff get their ledger lines, and with a BUDDY (KNOB 1)
+black key gets a sharp sign, notes below the staff get their ledger lines, and **8VA / 8VB** (or 15MA / 15MB) shows over or under
+the staff when OCT- or OCT+ has moved the keys an octave or two. With a BUDDY (KNOB 1)
 its note is written over the key's (left out where it would go off the top of the panel). Each note also shows how long it was held, against the beat: a quick tap is a sixteenth (a stem and two flags), then an eighth, a
 quarter (about one beat), a half (an open head, about two beats) and a whole (an open head with no stem). The note grows through them
 while the key is held, so a long sound can be seen to become a long note (suggested by u/theskyisfalling1 on r/MVaveFM1). The staff is
@@ -219,7 +220,7 @@ E yellow, F green, G teal, A purple, B pink. Sharps get the color in between.
 
 ## The friends
 
-They come in seventeen families, in this order on PRESETS (OCT- and OCT+ go from one to the next): Ducks (6), Pets
+They come in seventeen families, in this order on PRESETS (with OCT- or OCT+ held, it goes from one to the next): Ducks (6), Pets
 (7), Farm (5), Zoo (9), Birds (4), Pond (6), Ocean (8), Dinos (4), Garden (10), Food (7), Monsters (8), Magic (4),
 Heroes (4), Space (4), Things That Go (6), The Band (7), Dance Squad (5), then an expansion pack's. The lists are
 `FAMILIES` in `gen_kid_art.py`, and the build stops if a friend is in none or in two. Gold Ducky, the secret one, is
@@ -381,8 +382,8 @@ level set so they all play at about the same loudness. Each also has a home sky 
 plays the drum kit: every key is a different drum.
 
 The pictures are drawn on a roomy canvas, then trimmed, centred and stood on the bottom of a 48 x 48 grid;
-a picture that would not fit stops the build, so none is ever cut off. On the screen they are drawn at 2x (a BUDDY
-at 1.5x, 1.25x or 1x), up to 16 % bigger on a low key and smaller on a high one, and kept inside the screen, hopping and wiggling.
+a picture that would not fit stops the build, so none is ever cut off. On the screen they are drawn at 1x,
+1.5x, 2x, 2.5x or 3x by the octave (a BUDDY at 3/4, 5/8 or 1/2 of that), up to 16 % bigger on a low key and smaller on a high one, and kept inside the screen, hopping and wiggling.
 They are stored a row at a time as runs of one colour (`KID_RLE`: 54 KB for all 112 pictures, friends and stand-ins, from 129 KB), and
 `kid_row` in `kid.c` decodes a row as the screen is drawn, keeping the last 16 rows (about 800 B of RAM).
 
