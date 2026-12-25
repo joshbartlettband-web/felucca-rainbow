@@ -1,6 +1,7 @@
-// Rainbow Island: The Christmas Sack. The island on a snowy night under the rainbow: Santa slides down it, the Christmas
-// pack's friends sneak into his sack, he leaves an FM-1 by each sleeping friend, and the Christmas friends spin out of
-// the empty sack and sing. Then a short credit reel. renderAt(t) draws the frame at time t from holiday.mjs alone.
+// Rainbow Island: The Christmas Sack. Two sets, one at a time: the North Pole (Santa's workshop, his sack, the Christmas
+// pack's friends sneaking into it), then, up the rainbow and down it, the island on a snowy night, where he leaves an FM-1
+// by each sleeping friend and the Christmas friends spin out of the empty sack and sing. Then a short credit reel.
+// renderAt(t) draws the frame at time t from holiday.mjs alone.
 import * as THREE from "three";
 import * as S from "./holiday.mjs";
 import { PICS } from "./pics.js";
@@ -91,23 +92,23 @@ friends.SANTA.body.scale.setScalar(1.25);
 friends.SANTA.height *= 1.25;
 
 // ------------------------------------------------------------------ the island, under snow
-const island = new THREE.Group();
-scene.add(island);
+const island = new THREE.Group(), pole = new THREE.Group();     // (the two sets: renderAt shows one)
+scene.add(island, pole);
 const HILL = (x, z) => 1.6 * Math.exp(-((x) ** 2 / 30 + (z + 9.6) ** 2 / 8));
-{
-  const R = rng(11), CELL = 0.8, RAD = 17, m = new Map();
+for (const set of [island, pole]) {
+  const ice = set === pole, R = rng(ice ? 12 : 11), CELL = 0.8, RAD = 17, m = new Map();
   const n = Math.ceil(RAD / CELL);
   for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
     const x = i * CELL, z = j * CELL, r = Math.hypot(x, z * 1.08);
     if (r > RAD) continue;
     const wob = Math.sin(x * 0.7) * Math.cos(z * 0.6) * 0.5 + R() * 0.25;
     let top = 0;
-    if (z < -6.5) top = Math.round((HILL(x, z) + (r > 11 ? wob * 0.8 : 0)) / 0.4);
+    if (z < -6.5 && !ice) top = Math.round((HILL(x, z) + (r > 11 ? wob * 0.8 : 0)) / 0.4);
     if (r > 14) top = Math.max(top, Math.round(wob));
     const bottom = -Math.round(3 + 9 * Math.pow(1 - r / RAD, 1.4) + R() * 2);
     for (let y = bottom; y <= top; y++) {
       const snow = y === top, dirt = y >= top - 2;
-      const c = snow ? ["#f4f8ff", "#eaf1ff", "#ffffff", "#e2ebfb"][(i * 7 + j * 3 + y) & 3] : dirt ? ((i + j + y) & 1 ? "#8a6a4a" : "#7a5c40") : ((i + y) & 1 ? "#8d7fa0" : "#7d708f");
+      const c = snow ? ["#f4f8ff", "#eaf1ff", "#ffffff", "#e2ebfb"][(i * 7 + j * 3 + y) & 3] : ice ? ["#9fd4f2", "#86c2ea", "#b6e2f8"][(i + j * 2 + y * 3 + 90) % 3] : dirt ? ((i + j + y) & 1 ? "#8a6a4a" : "#7a5c40") : ((i + y) & 1 ? "#8d7fa0" : "#7d708f");
       m.set(`${i},${y},${j}`, colorOf(c));
     }
   }
@@ -117,13 +118,13 @@ const HILL = (x, z) => 1.6 * Math.exp(-((x) ** 2 / 30 + (z + 9.6) ** 2 / 8));
   const mesh = new THREE.Mesh(g, matVox);
   mesh.receiveShadow = true;
   mesh.castShadow = true;
-  island.add(mesh);
+  set.add(mesh);
 }
 // pine trees in snow, with coloured lights; and snowy bushes
-const bulbs = [];
+const bulbs = [], poleBulbs = [];
 {
-  const pine = (x, z, hgt, seed) => {
-    const Rp = rng(seed), m = new Map(), s = 0.3, top = Math.round(hgt / s);
+  const pine = (x, z, hgt, seed, set = island) => {
+    const Rp = rng(seed), m = new Map(), s = 0.3, top = Math.round(hgt / s), gy = set === pole ? 0 : groundY(x, z);
     for (let y = 0; y < 4; y++) for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) if (Math.abs(i) + Math.abs(k) < 2) m.set(`${i},${y},${k}`, colorOf("#6a4428"));
     for (let y = 3; y <= top; y++) {
       const u = (y - 3) / (top - 3), tier = (u * 4) % 1, r = (1 - u) * (hgt * 0.42) * (0.6 + 0.4 * (1 - tier));
@@ -133,17 +134,19 @@ const bulbs = [];
         if (d > rr + 0.3) continue;
         const edge = d > rr - 1.2, snowy = edge && tier > 0.75;
         m.set(`${i},${y},${k}`, colorOf(snowy ? "#f2f6ff" : (i + k + y) & 1 ? "#24804a" : "#2c9456"));
-        if (edge && !snowy && Rp() < 0.07) bulbs.push([x + i * s, groundY(x, z) + y * s, z + k * s, Math.floor(Rp() * 7), Rp() * 6]);
+        if (edge && !snowy && Rp() < 0.07) (set === pole ? poleBulbs : bulbs).push([x + i * s, gy + y * s, z + k * s, Math.floor(Rp() * 7), Rp() * 6]);
       }
     }
     m.set(`0,${top + 1},0`, colorOf("#ffd84a"));
     const t = new THREE.Mesh(voxGeometry(m, s, 0, 0, 0), matVox);
-    t.position.set(x, groundY(x, z), z);
+    t.position.set(x, gy, z);
     t.castShadow = t.receiveShadow = true;
-    island.add(t);
+    set.add(t);
   };
   [[-12.5, -6, 6, 1], [-14.5, -1, 4.6, 2], [12.5, -5.5, 6.4, 3], [14.6, 0, 4.4, 4], [4.6, -11.8, 5.4, 5], [-4.4, -11.5, 5.8, 6],
     [9.5, -9.5, 4.8, 7], [-9.6, -10, 4.4, 8], [0.4, -13.5, 4.2, 9]].forEach(([x, z, h, s]) => pine(x, z, h, s));
+  [[-11.5, -3.5, 5.6, 21], [-13.5, 1.5, 4.2, 22], [12.6, -4.5, 6.2, 23], [13.6, 1.0, 4.4, 24], [-0.2, -9.6, 5.2, 25], [10.6, -10.2, 5.0, 26]]
+    .forEach(([x, z, h, s]) => pine(x, z, h, s, pole));
   const bush = (x, z, r, seed) => {
     const Rb = rng(seed), bm = new Map(), s = 0.3;
     for (let i = -r; i <= r; i++) for (let j = 0; j <= r * 1.4; j++) for (let k = -r; k <= r; k++) {
@@ -160,12 +163,85 @@ const bulbs = [];
   bush(-12.4, 4.6, 3, 4);
 }
 function groundY(x, z) { return z < -6.5 ? Math.round(HILL(x, z) / 0.4) * 0.4 : 0; }
-const bulbMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), new THREE.MeshBasicMaterial(), bulbs.length);
+
+// ------------------------------------------------------------------ the North Pole: the workshop, and the striped pole with its sign
+const board = (text, w, h, fill) => {              // a plank with the toy's letters on it
+  const cv = document.createElement("canvas");
+  cv.width = 768; cv.height = Math.round(768 * h / w);
+  const g = cv.getContext("2d");
+  g.fillStyle = OUTLINE; g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = "#a8683c"; g.fillRect(12, 12, cv.width - 24, cv.height - 24);
+  g.fillStyle = "#bc7a48"; g.fillRect(12, 12, cv.width - 24, (cv.height - 24) * 0.45);
+  const s = Math.floor(Math.min(cv.width * 0.88 / (text.length * 6), cv.height * 0.62 / 7));
+  drawLetters(g, text, (cv.width - (text.length * 6 - 1) * s) / 2, (cv.height - 7 * s) / 2, s, fill);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const wood = new THREE.MeshLambertMaterial({ color: "#7a4a2a" }), face = new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, emissive: "#ffffff", emissiveIntensity: 0.35 });
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.2), [wood, wood, wood, wood, face, wood]);
+  m.castShadow = true;
+  return m;
+};
+const SHOP = { x: S.POLE.door[0], z: S.POLE.door[2] - 1.0 };   // (its front wall)
+const smoke = [];
 {
-  const m = new THREE.Matrix4();
-  bulbs.forEach(([x, y, z], i) => { m.makeTranslation(x, y, z); bulbMesh.setMatrixAt(i, m); bulbMesh.setColorAt(i, colorOf(RAINBOW[0])); });
-  scene.add(bulbMesh);
+  const s = 0.3, m = new Map(), glow = new Map(), HW = 12, D = 14, WH = 12, gable = (i) => WH + Math.round((HW - Math.abs(i)) * 0.8);
+  const door = (i, y) => Math.abs(i) <= 3 && y < 8, win = (i, y) => Math.abs(Math.abs(i) - 8) <= 2 && y >= 4 && y <= 8;
+  for (let i = -HW; i <= HW; i++) for (let y = 0; y <= gable(i); y++) for (let k = 0; k <= D; k++) {
+    if (k > 1 && k < D && Math.abs(i) < HW - 1) continue;      // (hollow)
+    if (y > WH && k > 1 && k < D) continue;
+    if (k <= 1 && (door(i, y) || win(i, y))) {
+      const bar = !door(i, y) && (Math.abs(i) === 8 || y === 6);
+      if (k === 1) glow.set(`${i},${y},${-k}`, colorOf(door(i, y) ? "#ffb84e" : "#ffdc78"));
+      else if (bar) m.set(`${i},${y},${-k}`, colorOf("#f4ecdc"));
+      continue;
+    }
+    const frame = k === 0 && ((Math.abs(i) === 4 && y < 9) || (y === 8 && Math.abs(i) <= 4));
+    m.set(`${i},${y},${-k}`, colorOf(frame ? "#d83a40" : y % 3 === 0 ? "#7c4a2c" : (i + k) & 1 ? "#a2643a" : "#96592f"));
+  }
+  for (let i = -HW - 2; i <= HW + 2; i++) for (let k = -2; k <= D + 2; k++) {   // the roof, deep in snow, with a red edge
+    const y = WH + Math.round((HW - Math.abs(i)) * 0.8) + 1;
+    m.set(`${i},${y},${-k}`, colorOf("#c8323a"));
+    for (let u = 1; u <= 2; u++) m.set(`${i},${y + u},${-k}`, colorOf((i + k + u) & 1 ? "#f4f8ff" : "#e6eefc"));
+    if (k === -2 && (i * 5 + 40) % 3 === 0) m.set(`${i},${y - 1},${-k}`, colorOf("#dff0ff"));
+  }
+  for (let i = 5; i <= 8; i++) for (let k = 6; k <= 9; k++) for (let y = WH + 3; y <= WH + 14; y++) m.set(`${i},${y},${-k}`, colorOf(y > WH + 12 ? "#f4f8ff" : (y + i) & 1 ? "#b04a40" : "#9a3c36"));
+  const house = new THREE.Mesh(voxGeometry(m, s, SHOP.x, 0, SHOP.z), matVox);
+  house.castShadow = house.receiveShadow = true;
+  pole.add(house, new THREE.Mesh(voxGeometry(glow, s, SHOP.x, 0, SHOP.z), new THREE.MeshBasicMaterial({ vertexColors: true })));
+  for (let i = -HW - 2; i <= HW + 2; i += 2) poleBulbs.push([SHOP.x + i * s, (gable(i) + 0.4) * s, SHOP.z + 0.95, ((i + 14) / 2) % 7, i]);
+  const sign = board("SANTA'S WORKSHOP", 4.9, 0.8, "#ffd84a");
+  sign.position.set(SHOP.x, 3.35, SHOP.z + 0.35);
+  pole.add(sign);
+  const lamp = new THREE.PointLight("#ffb050", 30, 12, 1.6);   // the light from the open door
+  lamp.position.set(SHOP.x, 1.8, SHOP.z + 1.6);
+  pole.add(lamp);
+  for (let i = 0; i < 6; i++) {
+    const puff = new THREE.Mesh(cloudVox(2, 60 + i, 0.16), matVox);
+    pole.add(puff); smoke.push(puff);
+  }
+  // the North Pole itself: red and white stripes, a gold ball, and its sign
+  const pm = new Map(), ps = 0.2;
+  for (let y = 0; y < 26; y++) for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) if (Math.hypot(i, k) < 2.4) {
+    const a = Math.atan2(k, i) / (Math.PI * 2);
+    pm.set(`${i},${y},${k}`, colorOf(((y / 8 + a) % 1 + 1) % 1 < 0.5 ? "#e2343c" : "#ffffff"));
+  }
+  for (let y = 26; y < 33; y++) for (let i = -3; i <= 3; i++) for (let k = -3; k <= 3; k++) if (Math.hypot(i, y - 29, k) < 3.4) pm.set(`${i},${y},${k}`, colorOf("#ffd84a"));
+  const stick = new THREE.Mesh(voxGeometry(pm, ps), matVox);
+  stick.position.set(-7.0, 0, -2.4);
+  stick.castShadow = true;
+  const ns = board("NORTH POLE", 3.9, 0.95, "#ffffff");
+  ns.position.set(-7.0, 3.5, -1.8);
+  ns.rotation.z = 0.05;
+  pole.add(stick, ns);
 }
+const lightsOn = (list, set) => {
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), new THREE.MeshBasicMaterial(), list.length), m = new THREE.Matrix4();
+  list.forEach(([x, y, z], i) => { m.makeTranslation(x, y, z); mesh.setMatrixAt(i, m); mesh.setColorAt(i, colorOf(RAINBOW[0])); });
+  set.add(mesh);
+  return { list, mesh };
+};
+const twinkling = [lightsOn(bulbs, island), lightsOn(poleBulbs, pole)];
 
 // ------------------------------------------------------------------ the rainbow arch, a band a colour (Santa's slide)
 const bands = [];
@@ -180,19 +256,40 @@ for (let b = 0; b < 7; b++) {
   if (b === 0) for (let x = -24; x <= 24; x++) for (let y = 0; y <= 24; y++) { const r = Math.hypot(x, y); if (r >= 23 && r < 23.6 && (x * 7 + y) % 3) m.set(`${x},${y + 0},${0}`, colorOf("#ffffff")); }
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: new THREE.Color(RAINBOW[b]), emissiveIntensity: 0.35 });
   const mesh = new THREE.Mesh(voxGeometry(m, 1, -0.5, ARCH.cy, ARCH.z - 1), mat);
-  scene.add(mesh);
+  island.add(mesh);
   bands.push(mat);
 }
-const archAt = (th) => new THREE.Vector3(ARCH.cx + Math.cos(th) * (ARCH.r + 0.6), ARCH.cy + Math.sin(th) * (ARCH.r + 0.6), ARCH.z);
+// .. and the end of it that comes down at the North Pole (he rides up this one, to the left, and down the island's)
+const poleBands = [], PARCH = { cx: S.POLE.foot[0] - 22.9, cy: -3, z: S.POLE.foot[2] };
+for (let b = 0; b < 7; b++) {
+  const m = new Map(), r0 = 23 - b;
+  for (let x = -8; x <= 24; x++) for (let y = 3; y <= 24; y++) { const r = Math.hypot(x, y); if (r >= r0 - 1 && r < r0) for (let z = 0; z < 2; z++) m.set(`${x},${y},${z}`, colorOf(RAINBOW[b])); }
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: new THREE.Color(RAINBOW[b]), emissiveIntensity: 0.35, transparent: true, opacity: 0 });
+  pole.add(new THREE.Mesh(voxGeometry(m, 1, PARCH.cx - 0.5, PARCH.cy, PARCH.z - 1), mat));
+  poleBands.push(mat);
+}
+const archAt = (th, a = ARCH) => new THREE.Vector3(a.cx + Math.cos(th) * (ARCH.r + 0.6), a.cy + Math.sin(th) * (ARCH.r + 0.6), a.z);
 
 // ------------------------------------------------------------------ the night sky, the moon, stars, clouds, falling snow
+const skyU = { uT: { value: 0 }, uA: { value: 0 } };           // (uA: the northern lights, at the Pole)
 const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.ShaderMaterial({
+  uniforms: skyU,
   side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
   fragmentShader: `varying vec3 vP;
+    uniform float uT, uA;
+    vec3 curtain(float a, float y, float base, float ph, vec3 lo, vec3 hi){
+      float d = y - base - 0.05 * sin(a * 3.0 + ph + uT * 0.25) - 0.025 * sin(a * 8.0 - ph - uT * 0.4);
+      float ray = 0.6 + 0.4 * sin(a * 46.0 + 3.0 * sin(a * 7.0 + uT * 0.5) + ph);
+      return mix(lo, hi, clamp(d * 4.5, 0.0, 1.0)) * smoothstep(-0.015, 0.02, d) * exp(-max(d, 0.0) * 7.0) * ray;
+    }
     void main(){
       float h = clamp(vP.y * 1.6 + 0.15, 0.0, 1.0);
       vec3 c = mix(vec3(0.16,0.2,0.46), vec3(0.03,0.05,0.18), pow(h, 0.7));
+      if (uA > 0.0) {
+        float a = atan(vP.x, -vP.z);
+        c += uA * (curtain(a, vP.y, 0.16, 0.0, vec3(0.2,0.85,0.55), vec3(0.5,0.25,0.8)) * 1.3 + curtain(a, vP.y, 0.30, 2.4, vec3(0.15,0.7,0.7), vec3(0.6,0.25,0.7)) * 0.9);
+      }
       gl_FragColor = vec4(pow(c, vec3(2.2)), 1.0);
     }`,
 }));
@@ -262,24 +359,36 @@ const sack = new THREE.Group();
   scene.add(sack);
 }
 
-// ------------------------------------------------------------------ the list Santa reads (it unrolls to the snow)
+// ------------------------------------------------------------------ the list Santa reads: the writing is on his side, and we see
+// the plain back of it, with a red edge. It hangs to the snow, and the rest rolls out along it
+const LIST_W = 1.0;
 const list = new THREE.Group();
 {
-  const cv = document.createElement("canvas");
-  cv.width = 64; cv.height = 512;
-  const g = cv.getContext("2d");
-  g.fillStyle = "#fff8e6"; g.fillRect(0, 0, 64, 512);
-  g.fillStyle = "#9a8ab0";
-  for (let y = 16; y < 512; y += 14) g.fillRect(8, y, 20 + ((y * 37) % 28), 4);
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1), new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide }));
-  paper.geometry.translate(0, -0.5, 0);
-  list.add(paper);
-  const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.0, 10), new THREE.MeshLambertMaterial({ color: "#efe2c4" }));
-  roll.rotation.z = Math.PI / 2;
-  list.add(roll);
-  list.userData = { paper, roll, tex };
+  const paint = (writing) => {
+    const cv = document.createElement("canvas");
+    cv.width = 64; cv.height = 256;
+    const g = cv.getContext("2d");
+    g.fillStyle = "#fff8e6"; g.fillRect(0, 0, 64, 256);
+    g.fillStyle = "#d8434a"; g.fillRect(0, 0, 4, 256); g.fillRect(60, 0, 4, 256);
+    g.fillStyle = "#6a5a86";
+    if (writing) for (let y = 14; y < 256; y += 14) g.fillRect(10, y, 20 + ((y * 37) % 26), 4);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, emissive: "#ffffff", emissiveIntensity: 0.12 });
+  };
+  const back = paint(false), front = paint(true);
+  const strip = () => {                            // hangs down from its top edge; +z (ours) is plain, -z (Santa's) has the writing
+    const g = new THREE.Group(), ours = new THREE.Mesh(new THREE.PlaneGeometry(LIST_W, 1).translate(0, -0.5, 0), back);
+    const his = new THREE.Mesh(new THREE.PlaneGeometry(LIST_W, 1).rotateY(Math.PI).translate(0, -0.5, -0.004), front);
+    ours.castShadow = true;
+    g.add(ours, his);
+    return g;
+  };
+  const roll = () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, LIST_W + 0.12, 12), new THREE.MeshLambertMaterial({ color: "#efe2c4" })); m.rotation.z = Math.PI / 2; m.castShadow = true; return m; };
+  const hang = strip(), floor = strip(), top = roll(), end = roll();
+  floor.rotation.x = -Math.PI / 2;                 // (its -y runs out toward us, along the snow)
+  list.add(hang, floor, top, end);
+  list.userData = { hang, floor, end };
   scene.add(list);
 }
 
@@ -402,7 +511,17 @@ const SANTA_SONG = V3([0, 0, -1.6]);
 function santaPos(t) {
   const home = V3(S.CAST.SANTA.pos);
   let rotY = 0, rotZ = 0, walk = 0;
-  if (t < S.SLIDE.t0) return { vis: false };
+  if (t < S.CUT) {                                  // the North Pole
+    const at = V3(S.POLE.santa), foot = archAt(0.14, PARCH);
+    if (t < S.RIDE.t0) return { vis: true, pos: at, rotY: -0.35 * ease(S.LIST.t0, S.LIST.t0 + 0.5, t) * (1 - ease(S.LIFT - 0.3, S.LIFT, t)), rotZ: 0, walk: 0 };
+    if (t < S.RIDE.up) {                            // to the rainbow's foot, and a hop onto it
+      const u = (t - S.RIDE.t0) / (S.RIDE.up - S.RIDE.t0), pos = new THREE.Vector3().lerpVectors(at, foot, smooth(u));
+      pos.y = foot.y * smooth((u - 0.75) / 0.25) + bump(u - 0.75, 0.25) * 1.0;
+      return { vis: true, pos, rotY: -0.3, rotZ: 0, walk: u < 0.75 ? 1 : 0 };
+    }
+    const u = (t - S.RIDE.up) / (S.CUT - S.RIDE.up), th = lerp(0.14, 1.2, u * u * (1.6 - 0.6 * u));   // up it, faster and faster
+    return { vis: true, pos: archAt(th, PARCH), rotY: -0.3, rotZ: -(Math.PI / 2 - th) * 0.35, walk: 0, slide: true };
+  }
   const sl = S.SLIDE.t0, a0 = Math.PI / 2 + 0.02, a1 = 0.55;
   const end = archAt(Math.PI - a1);
   if (t < sl + 2.0) {                               // down the left of the rainbow, faster and faster
@@ -416,7 +535,6 @@ function santaPos(t) {
   }
   let pos = home.clone();
   if (t < S.DELIVER.t0) {
-    if (t > S.LIST.t0 && t < S.LIFT) rotY = -0.35 * ease(S.LIST.t0, S.LIST.t0 + 0.5, t);
     return { vis: true, pos, rotY, rotZ, walk, land: S.SLIDE.t1 };
   }
   // the deliveries: to each sleeper in turn
@@ -442,27 +560,28 @@ function santaPos(t) {
   return { vis: true, pos, rotY, rotZ, walk };
 }
 
+const packAt = (i) => S.PACKING.t0 + i * S.PACKING.step, PACK_FLY = 0.75;
 // how many are in the sack: friends and FM-1s
 function sackState(t, sp) {
   let friendsIn = 0;
   S.HOLIDAY.forEach((k, i) => { if (t > S.sneakAt(i) + 1.85 && t < S.SPIN + i * 0.16) friendsIn++; });
   let out = 0;
   S.SLEEPERS.forEach((k, i) => { if (t > S.deliverAt(i) + 1.05) out++; });
-  const full = (0.85 + 0.03 * friendsIn + 0.05 * (S.SLEEPERS.length - out) * (t < S.SPIN + 1.2 ? 1 : 0)) * (t > S.SPIN + 0.4 ? 0.8 : 1);
-  // where: on his back as he arrives, down by him, on his shoulder for the deliveries, then down again
-  const back = sp.vis ? sp.pos.clone().add(new THREE.Vector3(1.0, 1.4, -0.9)) : null;
+  const packed = S.SLEEPERS.filter((k, i) => t > packAt(i) + PACK_FLY).length;   // (the FM-1s in it so far)
+  const full = (0.85 + 0.03 * friendsIn + 0.05 * (packed - out) * (t < S.SPIN + 1.2 ? 1 : 0)) * (t > S.SPIN + 0.4 ? 0.8 : 1);
+  // where: down by him at the Pole, on his shoulder for the ride and the deliveries, then down again
+  const back = sp.pos.clone().add(new THREE.Vector3(1.0, 1.4, -0.9)), down1 = V3(S.POLE.sack);
   let pos;
-  const down1 = V3(S.SACK0);
-  if (t < S.HOHO + 0.9) pos = back || down1;
-  else if (t < S.LIFT) pos = back ? new THREE.Vector3().lerpVectors(back, down1, smooth((t - S.HOHO - 0.9) / 0.4)) : down1;
+  if (t < S.LIFT) pos = down1;
   else if (t < S.EMPTY) pos = new THREE.Vector3().lerpVectors(down1, back, smooth((t - S.LIFT - 0.4) / 0.7));
   else pos = new THREE.Vector3().lerpVectors(back, SACK_DOWN2, smooth((t - S.EMPTY) / 0.4));
   if (t >= S.SPIN + 0.9) pos = SACK_DOWN2.clone();
   let wig = 0;
   S.HOLIDAY.forEach((k, i) => { wig += bump(t - S.sneakAt(i) - 1.85, 0.5) * 0.18; });
   wig += (t > S.EMPTY + 0.8 && t < S.SPIN + 1.2 ? Math.sin(t * 30) * 0.12 : 0);
+  S.SLEEPERS.forEach((k, i) => { wig += bump(t - packAt(i) - PACK_FLY, 0.3) * 0.1; });
   if (t > S.LIFT && t < S.LIFT + 1.4) wig += Math.sin(t * 18) * 0.06 * (1 - (t - S.LIFT) / 1.4);   // (heavy!)
-  return { pos, full, wig, open: t > S.LIST.t0 - 0.3 && t < S.LIFT + 0.2 || t > S.EMPTY + 0.2 };
+  return { pos, full, wig, open: t < S.LIFT + 0.2 || t > S.EMPTY + 0.2 };
 }
 
 function pose(key, t) {
@@ -479,6 +598,7 @@ function pose(key, t) {
     rotZ += Math.sin(t * 7) * 0.08 * (bump(t - S.SONG_END - 0.6, 1.6));
   } else if (S.SLEEPERS.includes(key)) {
     const i = S.SLEEPERS.indexOf(key), wake = S.deliverAt(i) + 1.8;
+    if (t < S.CUT) return { vis: false };           // (on the island)
     asleep = t < wake;
     if (asleep) { sy *= 1 + Math.sin(t * 1.6 + ph) * 0.03; rotZ = 0.12 * Math.sin(ph); }
     else {
@@ -487,7 +607,7 @@ function pose(key, t) {
     }
   } else {                                           // the Christmas friends
     const i = S.HOLIDAY.indexOf(key), t0 = S.sneakAt(i), age = t - t0;
-    const sk = V3(S.SACK0), start = sk.clone().add(V3([4.8, 0, -1.0])), edge = sk.clone().add(V3([1.3, 0, 0.5]));
+    const sk = V3(S.POLE.sack), start = V3(S.POLE.door), edge = sk.clone().add(V3([1.4, 0, 0.5]));   // (from the workshop's door)
     const outT = S.SPIN + i * 0.16;
     if (age < 0) return { vis: false };
     if (t < outT && age > 1.85) return { vis: false };
@@ -495,7 +615,7 @@ function pose(key, t) {
       if (age < 1.3) {                               // tiptoe, little hops
         const u = clamp(age / 1.2, 0, 1);
         pos.lerpVectors(start, edge, smooth(u));
-        pos.y = groundY(pos.x, pos.z) + Math.abs(Math.sin(age * Math.PI * 3)) * 0.25 * (u < 1 ? 1 : 0);
+        pos.y = Math.abs(Math.sin(age * Math.PI * 3)) * 0.25 * (u < 1 ? 1 : 0);
         if (key === "XMAS_SNOWY_OWL") pos.y += 0.8 * Math.sin(u * Math.PI) + 0.3;
       } else {                                       // .. and in
         const u = clamp((age - 1.3) / 0.55, 0, 1), top = sk.clone().add(V3([0, 1.8, 0]));
@@ -559,6 +679,19 @@ window.renderAt = (t) => {
   camera.position.copy(c.p); camera.lookAt(c.l); camera.updateMatrixWorld();
   for (const cl of clouds) { const a = cl.a + t * 0.006; cl.m.position.set(Math.cos(a) * cl.r, cl.y, Math.sin(a) * cl.r - 20); }
   glowU.uT.value = t;
+  const north = t < S.CUT;                          // which set
+  pole.visible = north; island.visible = !north;
+  skyU.uT.value = t; skyU.uA.value = north ? 1 : 0;
+  poleBands.forEach((m, i) => {                     // the rainbow comes down as he lifts the sack, a colour at a time
+    m.opacity = ease(S.RIDE.t0 - 0.5 + i * 0.1, S.RIDE.t0 + 0.2 + i * 0.1, t);
+    m.visible = m.opacity > 0.01;
+    m.emissiveIntensity = 0.35 + 0.6 * bump(t - S.RIDE.t0 + 0.4 - i * 0.1, 1.2) + 0.4 * bump(t - S.RIDE.up, 2.2);
+  });
+  smoke.forEach((m, i) => {
+    const a = (t * 0.22 + i / smoke.length) % 1;
+    m.position.set(SHOP.x + 1.9 + a * a * 1.6 + Math.sin(a * 5 + i) * 0.2, 8.2 + a * 4.0, SHOP.z - 2.2);
+    m.scale.setScalar(Math.sin(Math.min(1, a * 1.15) * Math.PI) * (0.6 + a) + 0.001);
+  });
   bands.forEach((m, i) => { m.emissiveIntensity = 0.35 + 0.5 * bump(t - S.SLIDE.t0 - (6 - i) * 0.06, 2.2) + 0.9 * bump(t - S.SONG_END + 4 * S.SONG.q, 2); });
   // the falling snow
   {
@@ -570,12 +703,13 @@ window.renderAt = (t) => {
     flakes.attributes.position.needsUpdate = true;
   }
   // the pines' lights twinkle
-  bulbs.forEach(([, , , ci, ph], i) => {
-    const k = 0.55 + 0.45 * Math.sin(t * 2.4 + ph);
-    tmpC.copy(colorOf(RAINBOW[ci])).multiplyScalar(0.5 + 0.7 * k);
-    bulbMesh.setColorAt(i, tmpC);
-  });
-  bulbMesh.instanceColor.needsUpdate = true;
+  for (const { list: ls, mesh } of twinkling) {
+    ls.forEach(([, , , ci, ph], i) => {
+      const k = 0.55 + 0.45 * Math.sin(t * 2.4 + ph);
+      mesh.setColorAt(i, tmpC.copy(colorOf(RAINBOW[ci])).multiplyScalar(0.5 + 0.7 * k));
+    });
+    mesh.instanceColor.needsUpdate = true;
+  }
   // titles
   title.forEach((m, i) => {
     if (!m) return;
@@ -611,7 +745,6 @@ window.renderAt = (t) => {
     f.mouths[0].visible = sing && !wide;
     f.mouths[1].visible = sing && wide;
   }
-  sack.visible = !!(sp.vis || t > S.HOHO);
   sack.position.copy(ss.pos);
   sack.scale.set(ss.full * (1 + ss.wig), ss.full * (1 - ss.wig * 0.6), ss.full * (1 + ss.wig));
   sack.rotation.set(0, 0, Math.sin(t * 23) * ss.wig * 0.6 + (t > S.LIFT + 0.4 && t < S.EMPTY ? 0.35 : 0));
@@ -620,21 +753,30 @@ window.renderAt = (t) => {
     const on = ease(S.LIST.t0, S.LIST.t0 + 0.4, t) * (1 - ease(S.LIFT - 0.5, S.LIFT, t)), f = friends.SANTA;
     list.visible = on > 0.01 && f.root.visible;
     if (list.visible) {
-      const hp = f.root.position.clone().add(new THREE.Vector3(0.1, f.height * 0.72, 0.8).applyAxisAngle(new THREE.Vector3(0, 1, 0), f.root.rotation.y));
-      list.position.copy(hp);
-      list.rotation.set(-0.25, f.root.rotation.y, 0);
-      const len = on * (0.9 + 2.2 * ease(S.LIST.t0 + 0.4, S.LIST.t0 + 2.6, t));
-      list.userData.paper.scale.set(1, len, 1);
-      list.userData.paper.position.z = 0;
-      list.userData.tex.repeat.set(1, len / 3.1);
+      const ry = f.root.rotation.y, up = f.height * 0.5;
+      list.position.copy(f.root.position).add(new THREE.Vector3(-0.1, up, 1.0).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry));
+      list.rotation.set(0, ry, 0);
+      const { hang, floor, end } = list.userData, len = on * (0.7 + 3.4 * ease(S.LIST.t0 + 0.4, S.LIST.t0 + 3.0, t)), h = Math.min(len, up - 0.06), rest = len - h;
+      hang.scale.set(1, h, 1);
+      floor.visible = rest > 0.01;
+      floor.position.set(0, -h, 0); floor.scale.set(1, Math.max(rest, 0.01), 1);
+      end.position.set(0, -h + (rest > 0 ? 0.08 : 0), rest);
       list.scale.setScalar(on);
     }
   }
   // the FM-1s: out of the sack in an arc, down in front of each sleeper
   fm1s.forEach((m, i) => {
     const t0 = S.deliverAt(i) + 1.05, age = t - t0;
-    m.visible = age > 0;
+    const pu = (t - packAt(i)) / PACK_FLY;           // .. and into it, at the Pole, from the workshop's door
+    m.visible = age > 0 || (pu > 0 && pu < 1);
     if (!m.visible) return;
+    if (age <= 0) {
+      m.position.lerpVectors(V3(S.POLE.door).add(V3([0, 1.0, 0])), V3(S.POLE.sack).add(V3([0, 1.7, 0])), pu);
+      m.position.y += Math.sin(pu * Math.PI) * 2.0;
+      m.rotation.set(0.95 + Math.sin(pu * 9) * 0.15, 0, 0.35 - pu * 0.7);   // (their screens toward us)
+      m.scale.setScalar(Math.min(1, pu * 4) * (1 - 0.6 * smooth((pu - 0.6) / 0.4)));
+      return;
+    }
     const to = V3(S.CAST[S.SLEEPERS[i]].pos).add(V3([0, 0.12, 1.5])), from = ss.pos.clone().add(V3([0, 1.6, 0]));
     const u = clamp(age / 0.75, 0, 1);
     if (u < 1) {
@@ -649,14 +791,15 @@ window.renderAt = (t) => {
   });
   // Zs over the sleepers
   zs.forEach((pair, i) => {
-    const f = friends[S.SLEEPERS[i]], awake = t > S.deliverAt(i) + 1.8;
+    const f = friends[S.SLEEPERS[i]], here = ease(S.deliverAt(i) - 0.3, S.deliverAt(i), t), awake = here >= 1;   // (they stop as Santa comes)
     pair.forEach((m, j) => {
       const a = ((t * 0.5 + j * 0.5 + i * 0.13) % 1);
       m.visible = !awake && f.root.visible;
       if (!m.visible) return;
-      m.position.set(f.root.position.x + 0.5 + a * 0.7, f.height + 0.3 + a * 1.4, f.root.position.z);
-      m.scale.setScalar(Math.sin(a * Math.PI) * (1 + a));
-      m.rotation.set(0, 0, -0.2);
+      m.position.set(f.root.position.x + Math.sin(a * 5) * 0.2,   // (straight up: Santa stands between two sleepers)
+         f.height + 0.3 + a * 1.4, f.root.position.z);
+      m.scale.setScalar(Math.sin(a * Math.PI) * (1 + a) * (1 - here) + 0.001);
+      m.rotation.set(0, 0, 0.2);
     });
   });
   // notes floating up from whoever sings or plays

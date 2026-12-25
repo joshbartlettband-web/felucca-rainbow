@@ -1,7 +1,8 @@
-// Rainbow Island: The Christmas Sack. Santa slides down the rainbow onto the snowy island with his sack of FM-1s. While
-// he reads his list, the Christmas pack's friends sneak into the sack one by one. He delivers an FM-1 to each sleeping
-// friend, who wakes and plays it; when the sack has no FM-1s left, the Christmas friends spin out and sing the start of
-// Jingle Bells (James Lord Pierpont, 1857). Then the pack, where to get it, and a short credit reel.
+// Rainbow Island: The Christmas Sack. At the North Pole, Santa packs FM-1s into his sack outside the workshop. While he
+// reads his list, the Christmas pack's friends sneak out of the workshop and into the sack, one by one. A rainbow comes
+// down, he rides it to the snowy island, and leaves an FM-1 by each sleeping friend, who wakes and plays it; when the sack
+// has no FM-1s left, the Christmas friends spin out and sing the start of Jingle Bells (James Lord Pierpont, 1857). Then
+// the pack, where to get it, and a short credit reel.
 // One timeline for the sound (audio.mjs) and the picture (holiday.js). Times in seconds.
 import { PACK_FRIENDS } from "./pics.js";      // (gen_pics.py: the pack's friends, so a friend added to the pack comes too)
 export const FPS = 30;
@@ -36,17 +37,22 @@ const NAMES = Object.fromEntries(PACK_FRIENDS[PACK].map((f) => [f.key, f.name]))
 const NH = HOLIDAY.length;
 HOLIDAY.forEach((k, i) => { CAST[k] = { pk: i, pos: [(i - (NH - 1) / 2) * 2.1, 0, 8.2 - Math.abs(i - (NH - 1) / 2) * 0.35], name: NAMES[k] }; });
 
-export const SACK0 = [-6.4, 0, -6.6];             // where Santa puts the sack down
+// ---- the North Pole: where Santa stands, his sack, the workshop's door, and the foot of the rainbow
+export const POLE = { santa: [-3.0, 0, 1.6], sack: [-0.2, 0, -0.4], door: [5.2, 0, -3.2], foot: [-4.8, 0, -8.0] };
 
 // ---- the story's times
 export const TITLE = { t0: 0.6, step: 0.15, text: "CHRISTMAS PACK", out: 3.4 };
-export const SLIDE = { t0: 3.6, t1: 6.6 };        // Santa slides down the rainbow and lands by the sack's place
-export const HOHO = 7.0;
-export const LIST = { t0: 8.4, t1: 9.6 + NH * 2.2 + 0.2 };   // his back turned, reading his long list
-export const SNEAK = { t0: 9.6, step: 2.2 };      // each friend: tiptoes in, a quiet line, and a hop into the sack
+export const HOHO = 4.0;
+export const PACKING = { t0: 5.5, step: 0.32 };   // the FM-1s hop out of the workshop and into the sack
+export const LIST = { t0: 8.8, t1: 10.0 + NH * 2.2 + 0.2 };  // his back turned, reading his long list
+export const SNEAK = { t0: 10.0, step: 2.2 };     // each friend: tiptoes out, a quiet line, and a hop into the sack
 export const sneakAt = (i) => SNEAK.t0 + i * SNEAK.step;
 export const LIFT = LIST.t1 + 0.4;                // he turns round and lifts the sack (heavier than it was)
-export const DELIVER = { t0: LIFT + 1.8, step: 3.4 };
+export const RIDE = { t0: LIFT + 1.8 };           // the rainbow comes down: he walks to its foot, and up he goes
+RIDE.up = RIDE.t0 + 1.3;
+export const CUT = RIDE.up + 2.1;                 // from the North Pole to the island
+export const SLIDE = { t0: CUT, t1: CUT + 3.0 };  // down the other side, and he lands in the snow
+export const DELIVER = { t0: SLIDE.t1 + 1.2, step: 3.4 };
 export const deliverAt = (i) => DELIVER.t0 + i * DELIVER.step;
 export const EMPTY = deliverAt(SLEEPERS.length) + 0.3;       // no FM-1s left: he looks in, the sack wiggles
 export const SPIN = EMPTY + 1.6;                  // the Christmas friends spin out
@@ -70,9 +76,9 @@ const tune = (list, spb) => {
 // ---- 0. CHRISTMAS PACK, a letter at a time, on the Sleigh's bells
 line(TITLE.t0, "XMAS_SLEIGH", [..."CHRISTMAS PACK"].map((ch, i) => ch !== " " && [i * TITLE.step, ["C5", "E5", "G5", "C5", "E5", "G5", "E5", "G5", "C5", null, "D5", "G5", "E5", "C5"][i], 0.3]).filter(Boolean), { bubble: false, tag: "title" });
 
-// ---- 1. Santa slides down the rainbow: a glissando, then HO HO HO
-line(SLIDE.t0 + 0.2, "SANTA", even(["G5", "F5", "E5", "D5", "C5", "B4", "A4", "G4", "F4"], 0.24, 0.2), { bubble: false, tag: "enter" });
+// ---- 1. The North Pole: HO HO HO, and the FM-1s hop into the sack, up a scale
 line(HOHO, "SANTA", [[0, "G4", 0.3], [0.45, "E4", 0.3], [0.9, "C4", 0.6]], { tag: "hoho" });
+SLEEPERS.forEach((k, i) => line(PACKING.t0 + i * PACKING.step + 0.6, "SANTA", [[0, ["C4", "D4", "E4", "F4", "G4", "A4", "B4"][i % 7], 0.1]], { tag: "pop", bubble: false }));
 
 // ---- 2. The Christmas friends sneak in, each with a quiet line of its own, and hop into the sack
 const SNEAKS = [
@@ -86,6 +92,11 @@ HOLIDAY.forEach((k, i) => {
 
 // ---- 3. Santa lifts the sack, a little puzzled by how heavy it is
 line(LIFT + 0.5, "SANTA", [[0, "C4", 0.3], [0.4, "G4", 0.5]], { tag: "hmm" });
+
+// .. the rainbow comes down (the Sleigh's bells), he rides up it, and slides down the other side onto the island
+line(RIDE.t0 - 0.3, "XMAS_SLEIGH", even(["C5", "D5", "E5", "G5", "C5", "E5", "G5"], 0.14, 0.13), { bubble: false, tag: "title" });
+line(RIDE.up + 0.1, "SANTA", even(["C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5"], 0.24, 0.2), { bubble: false, tag: "enter" });
+line(SLIDE.t0 + 0.2, "SANTA", even(["G5", "F5", "E5", "D5", "C5", "B4", "A4", "G4", "F4"], 0.24, 0.2), { bubble: false, tag: "enter" });
 
 // ---- 4. An FM-1 for each sleeping friend: it wakes and plays a little tune on its own sound
 const TUNES = [
@@ -113,9 +124,11 @@ export const PARTY = null;                       // (no beat in this one)
 // the words in the toy's band
 const G = ["#60c85a", "#389c42"], R = ["#e2414c", "#b02a36"], P = ["#966ee6", "#7854c8"];
 export const BANDS = [
-  [HOHO - 0.3, 1.9, "SANTA", R],
+  [1.0, 2.4, "THE NORTH POLE", R],
+  [PACKING.t0 - 0.2, 3.0, "SANTA PACKS THE FM-1S", R],
   ...HOLIDAY.map((k, i) => [sneakAt(i) + 0.1, SNEAK.step - 0.1, NAMES[k], G]),
   [LIFT, 1.7, "A HEAVY SACK", R],
+  [SLIDE.t0 + 1.0, 3.0, "RAINBOW ISLAND", P],
   ...SLEEPERS.map((k, i) => [deliverAt(i) + 1.8, DELIVER.step - 1.9, `AN FM-1 FOR ${CAST[k].name}`, P]),
   [SPIN - 0.1, 2.5, "THE CHRISTMAS PACK", G],
   [MERRY.t0 + 1.8, 3.2, "ADD IT FROM THE INSTALLER PAGE", G],
@@ -138,15 +151,21 @@ export const CREDIT_LINES = [
 
 // the camera: [time, position, where it looks]; the deliveries follow Santa (holiday.js)
 export const CAM = [
-  [0, [0, 12, 30], [0, 8, 0]],
-  [3.2, [0, 11, 28], [0, 7, -2]],
-  [4.4, [-2, 9, 12], [-8, 14, -16]],
-  [5.6, [-4, 6, 6], [-14, 6, -12]],
-  [6.6, [-3.0, 4.6, 2.0], [-8.0, 2.3, -4.6]],
-  [8.0, [-3.0, 4.6, 2.0], [-8.0, 2.3, -4.6]],
-  [9.2, [-1.4, 4.4, 1.2], [-6.6, 1.9, -5.6]],
-  [LIST.t1, [-1.4, 4.4, 1.2], [-6.6, 1.9, -5.6]],
-  [LIFT + 1.0, [-3.0, 4.8, 2.0], [-8.0, 2.2, -4.6]],
+  // the North Pole
+  [0, [0, 9.5, 29], [0, 6.6, 0]],
+  [3.0, [0, 9, 27], [0, 6.2, -1]],
+  [HOHO + 0.2, [-0.4, 4.6, 13.4], [-0.4, 2.3, -0.6]],
+  [LIST.t0, [-0.4, 4.5, 13.2], [-0.4, 2.0, -0.6]],
+  [LIST.t0 + 1.2, [-0.6, 4.6, 12.6], [-0.5, 1.6, -0.6]],
+  [LIST.t1, [-0.3, 4.6, 12.2], [-0.4, 1.6, -0.6]],
+  [RIDE.t0, [0.2, 4.8, 13.5], [-1.4, 2.8, -1.2]],
+  [RIDE.up, [-0.6, 5.0, 13.0], [-3.6, 3.6, -5.0]],
+  [CUT - 0.001, [-6, 8, 13], [-14, 15.5, -8]],
+  // the island
+  [CUT, [-1, 10, 14], [-3, 17, -16]],
+  [SLIDE.t0 + 0.9, [-2, 9, 12], [-8, 14, -16]],
+  [SLIDE.t0 + 2.0, [-4, 6, 6], [-14, 6, -12]],
+  [SLIDE.t1, [-3.0, 4.8, 2.4], [-8.0, 2.3, -4.6]],
   // (the deliveries: holiday.js follows Santa along the row)
   [EMPTY, [6.0, 4.6, 10.5], [7.0, 1.6, -0.4]],
   [SPIN + 0.4, [3.0, 6.0, 15.5], [1.0, 2.0, 2.0]],
