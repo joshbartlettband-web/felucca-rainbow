@@ -16,6 +16,15 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 22 · Vacuum · December 25, 2026
+
+- A third expansion pack, Prairie, with eight friends from Nebraska: a sandhill crane, a bison, a meadowlark (the state
+  bird, on a fence post), a prairie dog at the door of its burrow, a prairie chicken with its orange cheeks puffed out,
+  a pronghorn, a badger and a purple coneflower. The meadowlark plays a flute to a hoedown, the prairie dog yips and the
+  badger growls.
+- An FM-1 still holds one pack at a time, so adding Prairie takes Christmas or Storybook off. It's in the browser version
+  too.
+
 ## 21 · Unicorn · December 24, 2026
 
 - KNOB 1 brings in a buddy. Turn it up and a second, smaller friend stands beside yours and sings along with every key:
