@@ -16,6 +16,16 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 23 · Whale · December 25, 2026
+
+- A new friend, Pixel: a QR code with a face, in the SPACE family after the Robot. Leave it alone for a few seconds and it
+  holds up a real QR code that a phone can scan. It opens the new page about the expansion packs. Any key brings Pixel
+  back.
+- The website has an Under the hood page. Tap any friend, the packs' too, to hear it and see what its sound is made of.
+- The expansion packs have a page of their own, with every pack's friends and how to add them. It works on any phone,
+  though putting a pack on still takes Chrome or Edge on a computer or an Android phone.
+- A short video on that page shows how to add a pack. The installer links to it.
+
 ## 22 · Vacuum · December 25, 2026
 
 - A third expansion pack, Prairie, with eight friends from Nebraska: a sandhill crane, a bison, a meadowlark (the state

@@ -155,6 +155,8 @@ static const int16_t TW_NOODLE[] = {P_E0, 120, P_E1, 4, P_E2, 96, P_E3, -6, P_E4
                                     P_ATK, 10, P_DEC, 94, P_SUS, 63, P_REL, 60, P_ED_PIT, -64,
                                     P_M1SRC, MS_ENV, P_M1DST, MD_PITCH, P_M1AMT, -64, P_M2SRC, MS_EXPR, P_M2DST, MD_PITCH, P_M2AMT, 63,
                                     P_M3SRC, MS_ENV, P_M3DST, MD_DIST, P_M3AMT, 16, P_M4SRC, MS_ENV, P_M4DST, MD_E1 + 5, P_M4AMT, -30, -1};
+/* PIXEL: a shop scanner's beep: LOFI's pulse, high and short */
+static const int16_t TW_PIXEL[] = {P_ATK, 0, P_DEC, 48, P_SUS, 30, P_REL, 20, -1};
 /* MANGO: an eager puppy's yip on every note: ANALOG's PLUCK, the pitch jumping up at the start and dropping onto the
  * key (ENV PIT), short and bouncy */
 static const int16_t TW_MANGO[] = {P_ED_PIT, 10, P_DEC, 46, P_SUS, 40, -1};
@@ -272,6 +274,7 @@ static const kid_sound_t KID_SOUND[KID_N] = {
     {5, "VOX LEAD", 89, KS_CONFETTI, KB_POLKA},       /* HOT DOG (a request from Norway): a kazoo-ish voice, and a polka */
     {5, "VOX LEAD", 95, KS_CLOUDS, KB_SHUFFLE, 0, 0, 30, 0, TW_NOODLE},   /* NOODLE: a giant dog yawning */
     {0, "PLUCK", 119, KS_FLOWERS, KB_SKA, 0, 0, 0, 0, TW_MANGO},   /* MANGO: an eager puppy's yip, and a bouncy SKA */
+    {3, "PULSE LD", 105, KS_STARS, KB_LOFI, 0, 0, 0, 0, TW_PIXEL},   /* PIXEL: a scanner's beep, and a slow beat to nod to */
     {7, "ROCK DRIVE", 93, KS_AURORA, KB_ROCK},     /* GOLD DUCKY (the secret friend): a rock star's organ */
 };
 
@@ -617,6 +620,7 @@ static struct {
     uint8_t name_on, name_cur;          /* the grown-ups' NAME is open; the letter being changed */
     char name_ed[11];                   /* .. the name as it is being written: 10 letters or spaces */
     uint32_t name_sig;                  /* .. what its screen last showed */
+    uint8_t code_on;                    /* PIXEL's QR code fills the screen (kid_code_px) */
     /* (the times stored as fm1_ms | 1 are compared from now | 1: never "in the future") */
     uint32_t band_sig, pic_sig;         /* what the band and the picture last showed */
     int16_t bx0, by0, bx1, by1;         /* the area the friends covered last frame */
@@ -5346,6 +5350,44 @@ static uint16_t kid_name_px(int32_t x, int32_t y)
     return BG;
 }
 
+/* PIXEL's QR code, to the packs' page (gen_kid_art.py CODE): left alone for a few seconds in 1 FRIEND, it holds up the
+ * real thing, the whole screen, still, so a phone can read it; a key, a button or a knob and PIXEL is back. The code has
+ * enough spare in it that PIXEL's face can sit in the middle */
+#define KID_CODE_MS 4000u
+#define KID_CODE_PX 4                   /* a square of the code */
+#define KID_CODE_FACE 13                /* .. and the face's plate, in squares */
+static int kid_code_on(uint32_t now)
+{
+    uint32_t i;
+    if (kid_art(kid.fr) != KID_PIC_PIXEL || kid.mode != KM_ONE || kw.on || kid.vol_open || kid.bud || song.playing ||
+        now - kid.act_ms < KID_CODE_MS)
+        return 0;
+    for (i = 0; i < NVOICE; i++)
+        if (trk[0].v[i].gate)
+            return 0;
+    return 1;
+}
+static uint16_t kid_code_px(int32_t x, int32_t y)
+{
+    const int32_t O = (240 - KID_CODE_N * KID_CODE_PX) / 2, F = (KID_CODE_N - KID_CODE_FACE) / 2 * KID_CODE_PX;
+    const uint32_t art = KID_PIC_PIXEL, *e = KID_EYES[art];
+    int32_t cx = x - O, cy = y - O, r;
+    if (cx < -4 * KID_CODE_PX || cy < -4 * KID_CODE_PX || cx >= (KID_CODE_N + 4) * KID_CODE_PX || cy >= (KID_CODE_N + 4) * KID_CODE_PX)
+        return RGB(150, 206, 255);                                /* (past the white border every code needs) */
+    if (cx < 0 || cy < 0 || cx >= KID_CODE_N * KID_CODE_PX || cy >= KID_CODE_N * KID_CODE_PX)
+        return KID_WHITE;
+    if (cx >= F && cy >= F && cx < F + KID_CODE_FACE * KID_CODE_PX && cy < F + KID_CODE_FACE * KID_CODE_PX) {
+        r = (cy - F) / 2 - 9;                                     /* the picture's face at 2x, from its eyes to its smile */
+        if (r < -5 || r > 10)
+            return KID_WHITE;
+        return kid_pal(art)[kid_row(art, (uint32_t)((int32_t)((e[0] >> 6) & 63u) + r))
+                            [((e[0] & 63u) + (e[1] & 63u)) / 2u - 13u + (uint32_t)(cx - F) / 2u]];
+    }
+    cx /= KID_CODE_PX;
+    cy /= KID_CODE_PX;
+    return (KID_CODE[cy][cx >> 3] >> (7 - (cx & 7))) & 1u ? RGB(28, 20, 36) : KID_WHITE;
+}
+
 static uint32_t kid_name_sig(uint32_t now)
 {
     uint32_t i, h = kid.name_cur * 31u + ((now / 400u) & 1u);
@@ -5384,6 +5426,7 @@ static void kid_paint(int32_t x0, int32_t y0, int32_t x1, int32_t y1)
             }
             for (x = x0; x < x1; x++)
                 *p++ = swap16(kid.name_on ? kid_name_px(x, yy)
+                              : kid.code_on ? kid_code_px(x, yy)
                               : yy < (int32_t)KID_BAND_Y ? (kw.on ? kw_px(x, yy) : kid_view_px(x, yy)) : kid_band_px(x, yy));
         }
         lcd_blit((uint32_t)x0, (uint32_t)y, w, (uint32_t)n, px);
@@ -5471,6 +5514,18 @@ static void kid_draw(void)
             return;
         }
         kid_frame_setup(now);
+    }
+    if (kid_code_on(now)) {                                       /* PIXEL's code: once, then it keeps still */
+        if (!kid.code_on || kid.full) {
+            kid.code_on = 1;
+            kid.full = 0;
+            kid_paint(0, 0, 240, 240);
+        }
+        return;
+    }
+    if (kid.code_on) {
+        kid.code_on = 0;
+        kid.full = 1;
     }
     if (kw.on) {
         kw_draw(now, band);

@@ -1,0 +1,205 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     Rainbow mode's Under the hood page: web/make_friends_pages.py fills it in from the toy itself. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Under the hood: Rainbow mode</title>
+<meta name="description" content="What every friend's sound is made of, and a button to hear it.">
+<meta property="og:title" content="Under the hood: Rainbow mode">
+<meta property="og:description" content="What every friend's sound is made of, and a button to hear it.">
+<meta property="og:image" content="@SITE@/card.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23241830'/%3E%3Crect x='3' y='3' width='10' height='2' fill='%23ec3440'/%3E%3Crect x='3' y='6' width='10' height='2' fill='%23ffd82e'/%3E%3Crect x='3' y='9' width='10' height='2' fill='%2350c85a'/%3E%3Crect x='3' y='12' width='10' height='1' fill='%233880f4'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #241830; --panel: #2f2040; --panel-2: #3a2850; --ink: #fff; --soft: #d6c4ec; --dim: #b09ccb;
+    --red: #ec3440; --orange: #ff8c1e; --yellow: #ffd82e; --green: #50c85a; --blue: #3880f4; --purple: #9658e2;
+    --font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: var(--bg); scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.55 var(--font); }
+  a { color: var(--yellow); }
+  .stripe { height: 10px; background: linear-gradient(90deg, var(--red) 0 16.66%, var(--orange) 0 33.33%, var(--yellow) 0 50%,
+            var(--green) 0 66.66%, var(--blue) 0 83.33%, var(--purple) 0); }
+  main, footer { max-width: 920px; margin: 0 auto; padding-inline: 16px; }
+  h1 { font-size: clamp(2.1rem, 8vw, 3.4rem); line-height: 1.05; margin: 28px 0 12px; letter-spacing: -.02em; text-wrap: balance; }
+  h2 { font-size: 1.5rem; line-height: 1.15; margin: 44px 0 6px; }
+  .lede { font-size: 1.15rem; color: var(--soft); max-width: 36em; margin: 0 0 20px; }
+  .back { display: inline-block; margin-top: 18px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 24px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 22px; border: 0; border-radius: 14px; font: 700 1rem var(--font);
+         text-decoration: none; color: var(--bg); background: var(--yellow); cursor: pointer; }
+  .btn.alt { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--purple); }
+  .btn:hover { filter: brightness(1.08); }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .friends { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; margin: 14px 0 8px; }
+  .friend { display: block; padding: 8px 4px; border-radius: 14px; background: var(--panel); color: var(--ink); text-align: center; text-decoration: none; }
+  .friend:hover { background: var(--panel-2); }
+  .friend i { display: block; width: 72px; aspect-ratio: 1; margin: 0 auto; background-image: url(../friends-sheet.png); @SHEETCSS@; image-rendering: pixelated; }
+  .friend b { display: block; margin-top: 4px; font-size: .82rem; line-height: 1.2; font-weight: 600; }
+  footer { margin-top: 56px; padding-block: 24px 44px; color: var(--dim); font-size: .95rem; border-top: 1px solid var(--panel-2); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  .switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--panel); }
+  .switch button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 11px; background: none; color: var(--soft); font: 700 1rem var(--font); cursor: pointer; }
+  .switch button[aria-pressed="true"] { background: var(--yellow); color: var(--bg); }
+  .group p { margin: 0; color: var(--soft); max-width: 40em; }
+  .group h2 small { color: var(--dim); font-size: .95rem; font-weight: 600; }
+  dialog { width: min(560px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); padding: 20px; border: 0; border-radius: 22px; background: var(--panel); color: var(--ink);
+           box-shadow: 0 20px 80px rgba(0, 0, 0, .6); overflow-y: auto; }
+  dialog::backdrop { background: rgba(18, 10, 26, .75); }
+  .top { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; }
+  .top i { display: block; width: 112px; aspect-ratio: 1; background-image: url(../friends-sheet.png); @SHEETCSS@; image-rendering: pixelated; }
+  .top h2 { margin: 0; font-size: 1.7rem; }
+  .top p { margin: 2px 0 0; color: var(--dim); }
+  #d-words { font-size: 1.1rem; margin: 14px 0; }
+  .play { display: flex; gap: 12px; align-items: center; margin: 0 0 14px; }
+  .play canvas { flex: 1; min-width: 0; width: 100%; height: 64px; border-radius: 12px; background: var(--bg); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; }
+  dt { color: var(--dim); } dd { margin: 0; } dd small { display: block; color: var(--soft); font-size: .92rem; line-height: 1.45; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips span { padding: 2px 10px; border-radius: 999px; background: var(--panel-2); font-size: .9rem; }
+  .nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; }
+  .nav .btn { min-width: 50px; padding: 0 16px; }
+  @media (max-width: 420px) { .top { grid-template-columns: 84px 1fr; } .top i { width: 84px; } dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 10px; } }
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<main>
+  <a class="back" href="../">Rainbow mode</a>
+  <h1>Under the hood</h1>
+  <p class="lede">A four-year-old turns a knob and gets a duck. The duck is also an FM electric piano. This page is for whoever wants to know that. Tap a friend to hear it and see what its sound is made of.</p>
+  <div class="switch" role="group" aria-label="Sort the friends">
+    <button type="button" data-by="family" aria-pressed="true">By family</button>
+    <button type="button" data-by="eng" aria-pressed="false">By sound</button>
+  </div>
+  <div id="groups"></div>
+  <p class="lede" style="margin-top:36px">There's one more friend, and it isn't on this page. Kids find it when they've earned 50 stars.</p>
+</main>
+<footer>
+  <p>Rainbow mode is free and open: <a href="https://github.com/@REPO@">github.com/@REPO@</a>. The sounds are <a href="https://github.com/hugelton/Felucca">Felucca</a>'s, by Leo Kuroshita and Hügelton Instruments.</p>
+</footer>
+<dialog id="d" aria-labelledby="d-name">
+  <div class="top"><i id="d-pic"></i><div><h2 id="d-name"></h2><p id="d-family"></p></div></div>
+  <p id="d-words"></p>
+  <div class="play"><button class="btn" type="button" id="d-play">Play</button><canvas id="d-scope" width="600" height="128" role="img" aria-label="The shape of the sound"></canvas></div>
+  <dl id="d-facts"></dl>
+  <div class="nav"><button class="btn alt" type="button" id="d-prev" aria-label="The friend before">&larr;</button><button class="btn alt" type="button" id="d-close">Close</button><button class="btn alt" type="button" id="d-next" aria-label="The next friend">&rarr;</button></div>
+</dialog>
+<script type="application/json" id="data">@DATA@</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent), $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const spot = (e, f) => { e.style.backgroundPosition = `${(f.n % D.cols) / (D.cols - 1) * 100}% ${Math.floor(f.n / D.cols) / Math.max(1, D.rows - 1) * 100}%`; return e; };
+const words = (s) => { const t = s.replace(/^K[SB]_/, "").toLowerCase(); return t[0].toUpperCase() + t.slice(1); };
+const BEATS = { KB_HIPHOP: "Hip hop", KB_LOFI: "Lo-fi" };
+const title = (s) => s.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+
+let by = "family", order = [];
+function groups() {
+  const box = $("groups"), sets = new Map();
+  for (const f of D.friends) { const k = String(f[by]); if (!sets.has(k)) sets.set(k, []); sets.get(k).push(f); }
+  const keys = [...sets.keys()];
+  if (by === "eng") keys.sort((a, b) => sets.get(b).length - sets.get(a).length);
+  box.replaceChildren(); order = [];
+  for (const k of keys) {
+    const e = D.engines[k], s = el("section", "group"), h = el("h2", "", by === "eng" ? e.title + " " : k === k.toUpperCase() ? title(k) : k);
+    if (by === "eng") { h.append(el("small", "", e.code)); s.append(h, el("p", "", e.words)); } else s.append(h);
+    const g = el("div", "friends");
+    for (const f of sets.get(k)) {
+      const a = el("a", "friend"); a.href = "#" + f.id; a.append(spot(el("i"), f), el("b", "", f.show)); g.append(a); order.push(f);
+    }
+    s.append(g); box.append(s);
+  }
+}
+for (const b of document.querySelectorAll("[data-by]")) b.addEventListener("click", () => {
+  by = b.dataset.by; for (const o of document.querySelectorAll("[data-by]")) o.setAttribute("aria-pressed", String(o === b)); groups();
+});
+
+// the sound: the browser version itself (webapp/try/felucca.wasm), playing four notes on the friend
+let toy = null, ac = null, src = null, cur = null;
+async function load() {
+  const r = await fetch("../webapp/try/felucca.wasm"); if (!r.ok) throw new Error("felucca.wasm: " + r.status);
+  const { instance } = await WebAssembly.instantiate(await r.arrayBuffer(), {}), ex = instance.exports;
+  ex._initialize(); ex.web_nor_erase(); ex.web_master(1023); ex.web_boot();
+  return { ex, own: 0, pack: null, packs: {}, first: true };
+}
+function run(t, ms, out) {
+  const n = Math.round(ms * 44.1 / 128);
+  for (let k = 0; k < n; k++) { t.ex.web_render(128); if (out) out.push(new Float32Array(t.ex.memory.buffer, t.ex.web_out_l(), 128).slice()); }
+}
+async function record(f) {
+  toy = toy || load().catch((e) => { toy = null; throw e; });
+  const t = await toy, ex = t.ex;
+  if (t.first) { run(t, 200); t.own = ex.web_kid_nf(); t.first = false; }
+  if (f.pack && t.pack !== f.pack) {
+    t.packs[f.pack] = t.packs[f.pack] || await fetch(`../packs/${f.pack}.rbpk`).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+    const nor = new Uint8Array(ex.memory.buffer, ex.web_nor(), ex.web_nor_size()), at = ex.web_kid_pack_at(2);
+    nor.fill(0xFF, at, at + 0x14000); nor.set(new Uint8Array(t.packs[f.pack]).subarray(0, 0x14000), at);
+    ex.web_kid_pack_scan(); t.pack = f.pack;
+  }
+  ex.web_kid_friend_set(f.pack ? t.own + f.at : f.at); run(t, 60);
+  const out = [];
+  for (const key of [7, 11, 14, 19]) { ex.web_keys(1 << key); run(t, key === 19 ? 800 : 300, out); ex.web_keys(0); run(t, 40, out); }
+  run(t, 900, out);
+  ex.web_keys(0); run(t, 400);
+  const a = new Float32Array(out.length * 128); out.forEach((b, i) => a.set(b, i * 128));
+  const peak = a.reduce((m, v) => Math.max(m, Math.abs(v)), 1e-4), g = Math.min(12, 0.6 / peak);
+  for (let i = 0; i < a.length; i++) a[i] *= g;
+  return a;
+}
+function scope(a) {
+  const c = $("d-scope"), x = c.getContext("2d"), W = c.width, H = c.height, N = 1300;
+  x.clearRect(0, 0, W, H); if (!a) return;
+  let at = 0, top = 0;                               // (from its loudest moment, at a zero)
+  for (let i = 0; i < a.length - 4000; i += 7) if (Math.abs(a[i]) > top) { top = Math.abs(a[i]); at = i; }
+  for (let i = at; i < at + 2000; i++) if (a[i - 1] < 0 && a[i] >= 0) { at = i; break; }
+  let m = 1e-4; for (let i = 0; i < N; i++) m = Math.max(m, Math.abs(a[at + i]));
+  x.lineWidth = 4; x.lineJoin = "round"; x.strokeStyle = "#ffd82e"; x.beginPath();
+  for (let i = 0; i < N; i++) x.lineTo(i / N * W, H / 2 - a[at + i] / m * H * 0.42);
+  x.stroke();
+}
+async function play() {
+  const f = cur, b = $("d-play");
+  ac = ac || new AudioContext(); ac.resume();
+  if (src) { src.onended = null; try { src.stop(); } catch (e) { /* over already */ } }
+  b.textContent = f.tape ? "Play" : "One moment";
+  try {
+    f.tape = f.tape || await record(f);
+    if (cur !== f) return;
+    const buf = ac.createBuffer(1, f.tape.length, 44100); buf.copyToChannel(f.tape, 0);
+    src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination); src.start();
+    scope(f.tape); b.textContent = "Play again";
+  } catch (e) { b.textContent = "No sound here, sorry"; }
+}
+$("d-play").addEventListener("click", play);
+
+function open(f) {
+  cur = f; if (src) { try { src.stop(); } catch (e) { /* over already */ } }
+  spot($("d-pic"), f); $("d-name").textContent = f.show; $("d-family").textContent = f.family === f.family.toUpperCase() ? title(f.family) : f.family;
+  $("d-words").textContent = f.words; $("d-play").textContent = "Play"; scope(f.tape);
+  const e = D.engines[f.eng], dl = $("d-facts"); dl.replaceChildren();
+  const row = (k, ...v) => { const dd = el("dd"); dd.append(...v); dl.append(el("dt", "", k), dd); };
+  row("Made with", e.title, el("small", "", e.words));
+  row("On the FM-1", `${e.code}, ${f.preset}`, el("small", "", "Its engine and preset in the full Felucca, if you want to take it further."));
+  const chips = el("div", "chips"); for (const [k, v] of f.set) chips.append(el("span", "", `${k} ${v}`));
+  row("Then changed", f.set.length ? chips : "Nothing. It was right the first time.");
+  row("Favorite beat", BEATS[f.beat] || words(f.beat)); row("Home sky", words(f.sky));
+  if (f.move) row("Only this one", f.move);
+  if (!$("d").open) $("d").showModal(); $("d").scrollTop = 0;
+}
+const go = (n) => { location.hash = order[(order.indexOf(cur) + n + order.length) % order.length].id; };
+const fromHash = () => { const f = D.friends.find((q) => "#" + q.id === location.hash); if (f) open(f); else if ($("d").open) $("d").close(); };
+$("d-prev").addEventListener("click", () => go(-1)); $("d-next").addEventListener("click", () => go(1));
+$("d-close").addEventListener("click", () => $("d").close());
+$("d").addEventListener("click", (e) => { if (e.target === $("d")) $("d").close(); });
+$("d").addEventListener("close", () => { if (src) { try { src.stop(); } catch (e) { /* over already */ } } history.replaceState(null, "", location.pathname + location.search); });
+addEventListener("hashchange", fromHash);
+groups(); fromHash();
+</script>
+</body>
+</html>

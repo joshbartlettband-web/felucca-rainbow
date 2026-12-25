@@ -499,6 +499,7 @@ EXPORT uint32_t web_kid_guess(void) { return kid.g_target; }
 EXPORT uint32_t web_kid_copy_len(void) { return kid.m_len; }                      /* (kid_test.mjs: COPY ME's pattern) */
 EXPORT uint32_t web_kid_copy_key(uint32_t i) { return kid.m_seq[i & 7u]; }
 EXPORT uint32_t web_kid_copy_state(void) { return kid.m_state; }                  /* 0 pause, 1 the friend plays, 2 your turn */
+EXPORT uint32_t web_kid_code(void) { return kid.code_on; }                         /* (kid_test.mjs: PIXEL's QR code is up) */
 EXPORT uint32_t web_kid_singing(void) { return kf.mouth | (uint32_t)kf.nt_n << 8; }   /* (kid_test.mjs: the mouth open, or the notes rising) */
 EXPORT uint32_t web_kid_talk(void) {                   /* (kid_test.mjs: ROBOT's word playing, talk on, the word, a translated build) */
 #if KID_LANG

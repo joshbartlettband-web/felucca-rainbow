@@ -1,0 +1,16 @@
+{
+  "voice": "Aoede",
+  "model": "gemini-3.8-flash-tts",
+  "note": "A line a scene of tools/video/record_wide.mjs, in order. Spelled as said (F M one). narrate.py speaks them.",
+  "lines": [
+    "Rainbow mode has expansion packs. They're extra friends for your F M one, and they're free.",
+    "The Christmas pack has a reindeer, a snowy owl, and a Christmas tree that sings.",
+    "Storybook has friends from old rhymes and fairy tales, like Humpty Dumpty, and the cat with the fiddle.",
+    "And Prairie comes from Nebraska. Here's the sandhill crane, and the badger.",
+    "To add a pack, turn on the F M one and plug it in with a USB cable. Then open the installer in Chrome or Edge, on a computer or an Android phone.",
+    "Scroll down to the packs, pick one, and press the add button. It takes a few seconds.",
+    "Now go to Ducky, and press the octave down button. There they are!",
+    "There's room for one pack at a time. Add another, and it takes the first one's place. Or press remove, to take it off.",
+    "That's it! Look for Pixel on your F M one, or scan this code. Have fun!"
+  ]
+}

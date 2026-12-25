@@ -106,7 +106,7 @@ NAMES = {   # the friends (and the look-alikes' stand-ins): one line of 13, or t
     "DONUT": "ПОНЧИК", "BANANA": "БАНАН", "TRAIN": "ПОЕЗД", "FIRE TRUCK": "ПОЖАРНАЯ МАШИНА", "SCHOOL BUS": "АВТОБУС",
     "HELICOPTER": "ВЕРТОЛЁТ", "GOLD DUCKY": "ЗОЛОТОЙ УТЁНОК", "PEACOCK": "ПАВЛИН",
     "WOBBLE": "ЖЕЛЕЙКА", "QUEEN BUTTERFLY": "КОРОЛЕВА БАБОЧЕК", "BOOMBOX": "МАГНИТОФОН", "POM-POM": "ПОМПОН",
-    "STRETCH": "ПРУЖИНКА", "HOT DOG": "ХОТ-ДОГ", "NOODLE": "НУДЛ", "MANGO": "МАНГО",
+    "STRETCH": "ПРУЖИНКА", "HOT DOG": "ХОТ-ДОГ", "NOODLE": "НУДЛ", "MANGO": "МАНГО", "PIXEL": "ПИКСЕЛЬ",
     "SPOTTY PUP": "ПЯТНИСТЫЙ ЩЕНОК", "FOX": "ЛИСА", "FUZZY": "ПУШИСТИК", "BIG BLUE": "БОЛЬШОЙ СИНИЙ", "SPIDER": "ПАУК",
     "PUMPKIN": "ТЫКВА", "CHICK": "ЦЫПЛЁНОК", "BAT": "ЛЕТУЧАЯ МЫШЬ", "HORSE": "ЛОШАДЬ", "CACTUS": "КАКТУС",
     "ALIEN": "ИНОПЛАНЕТЯНИН", "RAINBOW MOM": "МАМА-РАДУГА", "GREEN GRANNY": "ЗЕЛЁНАЯ БАБУЛЯ", "PIXIE": "ФЕЯ",

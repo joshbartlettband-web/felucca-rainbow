@@ -8,10 +8,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rainbow mode for the FM-1</title>
-<meta name="description" content="A music toy for little hands on the M-VAVE FM-1. 103 friends, 21 beats and a color for every note. It's free, and you can try it in your browser.">
+<meta name="description" content="A music toy for little hands on the M-VAVE FM-1. @NFRIENDS@ friends, 21 beats and a color for every note. It's free, and you can try it in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Rainbow mode for the FM-1">
-<meta property="og:description" content="A music toy for little hands on the M-VAVE FM-1. 103 friends, 21 beats and a color for every note. It's free, and you can try it in your browser.">
+<meta property="og:description" content="A music toy for little hands on the M-VAVE FM-1. @NFRIENDS@ friends, 21 beats and a color for every note. It's free, and you can try it in your browser.">
 <meta property="og:image" content="@SITE@/card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23241830'/%3E%3Crect x='3' y='3' width='10' height='2' fill='%23ec3440'/%3E%3Crect x='3' y='6' width='10' height='2' fill='%23ffd82e'/%3E%3Crect x='3' y='9' width='10' height='2' fill='%2350c85a'/%3E%3Crect x='3' y='12' width='10' height='1' fill='%233880f4'/%3E%3C/svg%3E">
@@ -56,6 +56,10 @@
   .facts li:nth-child(1) { --c: var(--red); } .facts li:nth-child(2) { --c: var(--orange); } .facts li:nth-child(3) { --c: var(--yellow); }
   .facts li:nth-child(4) { --c: var(--green); } .facts li:nth-child(5) { --c: var(--blue); } .facts li:nth-child(6) { --c: var(--purple); }
   .poster { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; border-radius: 18px; image-rendering: auto; }
+  .friends { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; }
+  .friend { display: block; padding: 4px; border-radius: 12px; background: var(--panel); }
+  .friend:hover { background: var(--panel-2); }
+  .friend i { display: block; aspect-ratio: 1; background-image: url(friends-sheet.png); @SHEETCSS@; image-rendering: pixelated; }
   .cards { display: grid; gap: 16px; }
   .howto p { color: var(--soft); max-width: 46rem; }
   .howto video { margin: 0 auto 10px; }
@@ -73,6 +77,7 @@
   @media (min-width: 640px) {
     body { font-size: 19px; }
     .screens { grid-template-columns: repeat(3, 1fr); }
+    .friends { grid-template-columns: repeat(13, 1fr); }
     .cards { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
     .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 36px; align-items: center; }
     .hero > div { margin-bottom: 0; }
@@ -164,7 +169,7 @@
   <h2>What it feels like</h2>
   <ul class="facts">
     <li>Every key shows its note, big and in its own color, like the bells in a music class. C is red, D is orange, E yellow, F green, G teal, A purple and B pink.</li>
-    <li>There are 103 friends, and each one has its own picture, sound, sky and favorite beat. Ducks, a unicorn, a T-Rex, a fire truck with a siren, a piano that plays a real piano recording. Twelve of them came straight from a kid's imagination, like Spider Mom and Dragon Duck, and a 9-year-old drew Noodle, her family's dog. The newest five are a dance squad: Wobble jiggles, Pom-Pom bounces, Boombox thumps, Stretch springs out of its box for the high notes, and the Queen Butterfly waves a magic wand.</li>
+    <li>There are @NFRIENDS@ friends, and each one has its own picture, sound, sky and favorite beat. Ducks, a unicorn, a T-Rex, a fire truck with a siren, a piano that plays a real piano recording. Twelve of them came straight from a kid's imagination, like Spider Mom and Dragon Duck, and a 9-year-old drew Noodle, her family's dog. The newest five are a dance squad: Wobble jiggles, Pom-Pom bounces, Boombox thumps, Stretch springs out of its box for the high notes, and the Queen Butterfly waves a magic wand.</li>
     <li>The friends live in 17 families, like Farm, Ocean, Dinos and Things That Go. OCT- and OCT+ jump from one family to the next, so a kid who only wants the fire truck can get to it.</li>
     <li>21 beats, from Disco and Reggae to Lofi, Acid and a real drum break. The bass line always fits whatever keys get pressed.</li>
     <li>The knobs bring in a buddy who sings along in harmony, turn day into night, add an echo and make everything wiggle. The top buttons are sound tricks like hiccup, backwards and freeze.</li>
@@ -181,7 +186,7 @@
   <ul class="screens">
     <li><img src="screen-1.png" width="480" height="480" alt="A rainbow, a rubber duck and a big HI!"><p><b>Hello</b>A greeting every time it starts</p></li>
     <li><img src="screen-2.png" width="480" height="480" alt="A rubber duck among bubbles, with a big letter G at the bottom"><p><b>A color for every note</b>Press a key, see its letter</p></li>
-    <li><img src="screen-3.png" width="480" height="480" alt="A unicorn under a rainbow, named at the bottom"><p><b>103 friends</b>Turn PRESETS to meet them, or press OCT+ for the next family</p></li>
+    <li><img src="screen-3.png" width="480" height="480" alt="A unicorn under a rainbow, named at the bottom"><p><b>@NFRIENDS@ friends</b>Turn PRESETS to meet them, or press OCT+ for the next family</p></li>
     <li><img src="screen-4.png" width="480" height="480" alt="A ghost in a starry sky, with SPOOKY at the bottom"><p><b>21 beats</b>Press PLAY, and the friend dances</p></li>
     <li><img src="screen-5.png" width="480" height="480" alt="A very big ghost, with GIANT at the bottom"><p><b>Sound tricks</b>Tap a top button: GIANT</p></li>
     <li><img src="screen-6.png" width="480" height="480" alt="A night sky with a moon and three ghosts"><p><b>Day to night</b>A knob changes the sky and the sound</p></li>
@@ -191,10 +196,12 @@
   </ul>
 
   <h2>Meet the friends</h2>
-  <img class="poster" src="friends.png" width="1080" height="1462" alt="All 103 friends with their names">
+  <p>All @NFRIENDS@ of them. Tap one to hear it, and to see what its sound is made of.</p>
+  <!--FRIENDS-->
+  <p class="buttons" style="margin-top:18px"><a class="btn alt" href="under-the-hood/">Under the hood</a></p>
 
   <h2>Expansion packs</h2>
-  <p>Extra friends for the families who want them, added to an FM-1 over USB in a few seconds and taken off again just as easily. An FM-1 holds one pack at a time for now.</p>
+  <p>Extra friends for the families who want them, added to an FM-1 over USB in a few seconds and taken off again just as easily. An FM-1 holds one pack at a time for now. <a href="packs/">How they work</a>.</p>
   <p>Christmas has a reindeer, a gingerbread friend, a snowy owl, a peppermint, a stocking, a sleigh, a Christmas tree and a rainbow tree, with snowy skies and their own sounds.</p>
   <img class="poster" src="packs/christmas.png" width="1152" height="170" alt="The Christmas pack's eight friends with their names">
   <p><a class="btn" href="webapp/try/?pack=christmas">Try them in your browser</a> <a class="btn alt" href="webapp/installer/#packs">Add them to an FM-1</a></p>
