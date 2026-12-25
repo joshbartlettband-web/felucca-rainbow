@@ -414,7 +414,7 @@ jobs:
           for j in tools/packs/*.json; do                # (the expansion packs, for the installer and Try it: /packs/, /LL/packs/)
             python3 tools/make_pack.py "$(basename "$j" .json)" site/packs
           done
-          for l in "${languages[@]}"; do cp -r site/packs "site/$l/packs"; done
+          for l in "${languages[@]}"; do cp -r site/packs "site/$l/packs"; rm -f "site/$l/packs/index.html"; done   # (its page: once)
           repo="${{ github.repository }}"
           sed -i -e "s|@SITE@|${{ steps.pages.outputs.base_url }}|g" -e "s|@REPO@|$repo|g" site/index.html
           for l in "${languages[@]}"; do sed -i -e "s|@SITE@|${{ steps.pages.outputs.base_url }}|g" "site/$l/index.html"; done

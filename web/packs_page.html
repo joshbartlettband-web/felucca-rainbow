@@ -1,0 +1,100 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     Rainbow mode's packs page, where PIXEL's QR code leads: web/make_friends_pages.py fills it in from tools/packs. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rainbow mode's expansion packs</title>
+<meta name="description" content="More friends for your FM-1 or SMK-37: Christmas, Storybook and Prairie. Free, and added over USB in a few seconds.">
+<meta property="og:title" content="Rainbow mode's expansion packs">
+<meta property="og:description" content="More friends for your FM-1 or SMK-37: Christmas, Storybook and Prairie. Free, and added over USB in a few seconds.">
+<meta property="og:image" content="@SITE@/card.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23241830'/%3E%3Crect x='3' y='3' width='10' height='2' fill='%23ec3440'/%3E%3Crect x='3' y='6' width='10' height='2' fill='%23ffd82e'/%3E%3Crect x='3' y='9' width='10' height='2' fill='%2350c85a'/%3E%3Crect x='3' y='12' width='10' height='1' fill='%233880f4'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #241830; --panel: #2f2040; --panel-2: #3a2850; --ink: #fff; --soft: #d6c4ec; --dim: #b09ccb;
+    --red: #ec3440; --orange: #ff8c1e; --yellow: #ffd82e; --green: #50c85a; --blue: #3880f4; --purple: #9658e2;
+    --font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: var(--bg); scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.55 var(--font); }
+  a { color: var(--yellow); }
+  .stripe { height: 10px; background: linear-gradient(90deg, var(--red) 0 16.66%, var(--orange) 0 33.33%, var(--yellow) 0 50%,
+            var(--green) 0 66.66%, var(--blue) 0 83.33%, var(--purple) 0); }
+  main, footer { max-width: 920px; margin: 0 auto; padding-inline: 16px; }
+  h1 { font-size: clamp(2.1rem, 8vw, 3.4rem); line-height: 1.05; margin: 28px 0 12px; letter-spacing: -.02em; text-wrap: balance; }
+  h2 { font-size: 1.5rem; line-height: 1.15; margin: 44px 0 6px; }
+  .lede { font-size: 1.15rem; color: var(--soft); max-width: 36em; margin: 0 0 20px; }
+  .back { display: inline-block; margin-top: 18px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 24px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 22px; border: 0; border-radius: 14px; font: 700 1rem var(--font);
+         text-decoration: none; color: var(--bg); background: var(--yellow); cursor: pointer; }
+  .btn.alt { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--purple); }
+  .btn:hover { filter: brightness(1.08); }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .friends { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; margin: 14px 0 8px; }
+  .friend { display: block; padding: 8px 4px; border-radius: 14px; background: var(--panel); color: var(--ink); text-align: center; text-decoration: none; }
+  .friend:hover { background: var(--panel-2); }
+  .friend i { display: block; width: 72px; aspect-ratio: 1; margin: 0 auto; background-image: url(../friends-sheet.png); @SHEETCSS@; image-rendering: pixelated; }
+  .friend b { display: block; margin-top: 4px; font-size: .82rem; line-height: 1.2; font-weight: 600; }
+  footer { margin-top: 56px; padding-block: 24px 44px; color: var(--dim); font-size: .95rem; border-top: 1px solid var(--panel-2); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  .steps { display: grid; gap: 14px; margin: 16px 0 0; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { counter-increment: s; position: relative; padding: 14px 16px 14px 62px; border-radius: 16px; background: var(--panel); }
+  .steps li::before { content: counter(s); position: absolute; left: 14px; top: 14px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+                      background: var(--yellow); color: var(--bg); font-weight: 800; }
+  .here { margin: 0 0 24px; padding: 18px; border-radius: 18px; background: var(--panel); box-shadow: inset 0 0 0 2px var(--yellow); }
+  .here p { margin: 0 0 14px; } .here .buttons { margin: 0; }
+  .pack p { color: var(--soft); margin: 0; max-width: 40em; }
+  .pack .buttons { margin-top: 14px; }
+  video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 14px 0; border-radius: 18px; background: var(--panel); }
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<main>
+  <a class="back" href="../">Rainbow mode</a>
+  <h1>More friends for your FM-1</h1>
+  <p class="lede">Expansion packs are extra friends for Rainbow mode. They're free, they go on over USB in a few seconds, and they come off again just as easily. They work on the SMK-37 too.</p>
+  <div class="here" id="here">
+    <p id="here-text">To add a pack, open the installer in Chrome or Edge, on a computer or an Android phone.</p>
+    <div class="buttons"><a class="btn" id="install" href="../webapp/installer/#packs">Open the installer</a><button class="btn alt" type="button" id="send" hidden>Send myself this page</button></div>
+  </div>
+  <!--VIDEO--><video controls playsinline preload="none" poster="../packs-video.jpg" src="../packs-video.mp4"></video><!--/VIDEO-->
+
+  <h2>How to add one</h2>
+  <ol class="steps">
+    <li>Turn the FM-1 on and plug it in with a USB cable. It needs a recent Rainbow mode, and the installer can put the newest one on first.</li>
+    <li>Open the installer in Chrome or Edge, and connect.</li>
+    <li>Scroll to the packs, pick one and press "Add to my FM-1".</li>
+    <li>On the FM-1, press OCT- from the ducks. The new family is right there. Or keep turning PRESETS to the end.</li>
+  </ol>
+  <p class="lede" style="margin-top:16px;font-size:1rem">There's room for one pack at a time, so a new one takes the old one's place. A song written with a pack friend keeps its notes, and Ducky plays them until the friend is back. If you keep your own sample in slot USR3 for the full Felucca, a pack goes over it.</p>
+
+@PACKS@
+</main>
+<footer>
+  <p>Rainbow mode is free and open: <a href="https://github.com/@REPO@">github.com/@REPO@</a>. The sounds are <a href="https://github.com/hugelton/Felucca">Felucca</a>'s, by Leo Kuroshita and Hügelton Instruments.</p>
+</footer>
+<script>
+"use strict";
+// iPhones and iPads (an iPad says it's a Mac) and Safari and Firefox can't talk to the FM-1 over USB
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+if (!navigator.requestMIDIAccess || ios) {
+  document.getElementById("here-text").textContent = ios
+    ? "iPhones and iPads can't talk to an FM-1 over USB. Open this page on a computer, or an Android phone, in Chrome or Edge."
+    : "This browser can't talk to an FM-1 over USB. Open this page in Chrome or Edge.";
+  document.getElementById("install").hidden = true;
+  const b = document.getElementById("send"), url = location.origin + location.pathname;
+  b.hidden = false; b.className = "btn";
+  if (!navigator.share) b.textContent = "Copy the link";
+  b.addEventListener("click", async () => {
+    try { if (navigator.share) await navigator.share({ title: document.title, url }); else { await navigator.clipboard.writeText(url); b.textContent = "Copied"; } } catch (e) { /* they changed their mind */ }
+  });
+}
+</script>
+</body>
+</html>

@@ -41,7 +41,7 @@ const shot = (name) => {
   fs.writeFileSync(`${outDir}/kid_${name}.ppm`, Buffer.concat([Buffer.from("P6 240 240 255\n"), b]));
 };
 const WHITE = 0xFFFF;
-const NF = 104;                                                              // the friends (kid_art.h KID_N), the secret one last
+const NF = 105;                                                              // the friends (kid_art.h KID_N), the secret one last
 const NFP = NF - 1;                                                          // (the ones PRESETS shows before the 50 stars)
 const BUD_TURN = 2;                                                           // (KNOB 1: the detents of a step of BUDDY)
 const KID_Y = (step) => 54 - 3 * step;
@@ -214,6 +214,23 @@ const famName = () => cstr(ex.web_kid_fam_name), bandTxt = () => cstr(ex.web_kid
   check("..the secret friend is left out before the 50 stars", !wl.includes(NF - 1) && new Set(wl).size === NF - 1);
   ex.web_kid_stars_set(50);
   ex.web_kid_friend_set(0); render(2500);
+}
+// PIXEL: left alone in 1 FRIEND its QR code fills the screen and keeps still; a key and it's back, singing
+{
+  const nm = () => { let t = ""; for (let i = 0; i < 24; i++) { const c = ex.web_kid_name(i); if (!c) break; t += String.fromCharCode(c); } return t; };
+  const PIXEL = NF - 2, all = () => new Uint16Array(mem.buffer, ex.web_screen(), 240 * 240).join(",");
+  ex.web_kid_friend_set(PIXEL); ex.web_keys(1 << 12); render(200); ex.web_keys(0); render(1500);
+  check(`PIXEL (${nm()}): just played, no code yet`, ex.web_kid_code() === 0);
+  render(4500);
+  const a = all(), dark = (x, y) => px(x, y) !== WHITE;                         // (45 squares of 4 px from 30, 30: a corner square, its ring)
+  shot("pixel_code");
+  check("..left alone, its QR code fills the screen", ex.web_kid_code() === 1 && dark(32, 32) && !dark(36, 36) && dark(44, 44) && !dark(24, 24) && dark(206, 32));
+  render(2000);
+  check("..and keeps still", all() === a);
+  ex.web_keys(1 << 12); render(150);
+  check("..a key: PIXEL is back, singing", ex.web_kid_code() === 0 && ex.web_kid_singing() !== 0 && all() !== a);
+  ex.web_keys(0); ex.web_kid_friend_set(0); render(6000);
+  check("..and nobody else has one", ex.web_kid_code() === 0);
 }
 // EXPANSION PACKS: each pack (tools/make_pack.py, build/packs) copied into a user slot is more friends after the
 // built-in ones: PRESETS reaches them, each shows its picture and its name, sings, and they go when the pack is taken away
@@ -421,7 +438,11 @@ check("MASTER all the way up stays at about half (no friend peaks over 0.3)", pm
   // ..whatever the friend's name: a long one (ELEPHANT; LUCCIOLA in Italian) moves over or goes a size smaller
   ex.web_batt(540);
   const hidden = [];
-  for (let f = 0; f < NF; f++) { ex.web_kid_friend_set(f); render(60); if (px(219, 192) !== RED) hidden.push(f); }
+  for (let f = 0; f < NF; f++) {
+    ex.web_kid_friend_set(f); render(60);
+    if (ex.web_kid_code()) { ex.web_keys(1 << 12); render(60); ex.web_keys(0); render(60); }   // (PIXEL, left alone: its code, no band)
+    if (px(219, 192) !== RED) hidden.push(f);
+  }
   ex.web_batt(620); ex.web_kid_friend_set(0); render(400);
   check(`..with every friend's name in the band (hidden by ${hidden.length ? hidden.join(", ") : "none"})`, hidden.length === 0);
 }

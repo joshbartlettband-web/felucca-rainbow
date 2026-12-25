@@ -2269,6 +2269,24 @@ def noodle():                    # a dopey black pup, sitting, its tongue out (f
     return p.done()
 
 
+def pixel():                     # PIXEL: a QR code with a face, arms and legs (left alone, it shows a real one: kid.c kid_code_px)
+    p = Pic()
+    for x in (17, 31):
+        p.line([(x, 38), (x, 44)], "black", 3); p.rect(x - 3, 43, x + 3, 45, "red")   # legs, red shoes
+    p.line([(6, 27), (2, 32)], "black", 3); p.line([(42, 27), (45, 20)], "black", 3)     # arms, one waving
+    p.rect(6, 3, 41, 38, "dwhite"); p.rect(6, 3, 40, 37, "white")   # the card
+    for x, y in ((8, 5), (31, 5), (8, 28)):                      # a code's three corner squares
+        p.rect(x, y, x + 7, y + 7, "black"); p.rect(x + 1, y + 1, x + 6, y + 6, "white"); p.rect(x + 2, y + 2, x + 5, y + 5, "black")
+    for x, y in ((18, 5), (22, 5), (27, 5), (20, 7), (24, 7), (18, 9), (28, 9), (22, 9), (8, 15), (8, 21), (37, 16),
+                 (37, 22), (18, 34), (22, 32), (26, 34), (28, 32), (32, 32), (34, 30), (36, 34), (37, 28), (32, 35)):
+        p.rect(x, y, x + 1, y + 1, "black")
+    p.rect(11, 14, 36, 28, "cream"); p.rect(12, 13, 35, 29, "cream")   # its face (cream: an eyelid's colour can't be white)
+    p.eye(18, 19, 4); p.eye(30, 19, 4)
+    p.smile(24, 25, 3)
+    p.cheek(14, 25); p.cheek(34, 25)
+    return p.done()
+
+
 def mango():                     # MANGO: an eager puppy, sitting up with its ball, a coat the colours of a ripe mango
     p = Pic()                    # (its tail is drawn by the toy, kid.c kid_tail_px: it wags as Mango sings)
     p.ball(39, 42, 4, 4, "blue", "dblue")                        # its ball, ready to go
@@ -2450,6 +2468,7 @@ FRIENDS = [
     ("HOT DOG", hotdog),                                          # (a request from Norway, for Pølser her)
     ("NOODLE", noodle),                                           # (drawn by zreese's daughter: their dog)
     ("MANGO", mango),                                             # (an original puppy, after Josh's wish)
+    ("PIXEL", pixel),                                             # (Josh's idea: a QR code friend, kid.c kid_code_px)
     ("GOLD DUCKY", ducky("gold", "dyellow", goldcrown)),       # the secret friend (50 stars): always the last
 ]
 SECRET_FRIEND = "GOLD DUCKY"
@@ -2472,7 +2491,7 @@ FAMILIES = {
     "MONSTERS": ["RED MONSTER", "BLUE MONSTER", "GROUCH", "GOO", "GOOBERT", "SLIMY", "GHOST", "SKELETON"],
     "MAGIC": ["UNICORN", "RAINBOW", "FAIRY MONSTER", "SNOWMAN"],
     "HEROES": ["WEB HERO", "SPIDER MOM", "SPIDER GRANDMA", "SCIENTIST"],
-    "SPACE": ["ROCKET", "SPACE HERO", "ROBOT", "STAR"],
+    "SPACE": ["ROCKET", "SPACE HERO", "ROBOT", "PIXEL", "STAR"],
     "THINGS THAT GO": ["RACE CAR", "FIRE TRUCK", "SCHOOL BUS", "TRAIN", "HELICOPTER", "VACUUM"],
     "THE BAND": ["PIANO PAL", "FLUTE BIRD", "SAX CAT", "TOY DRUM", "BONGO", "BEAT BOT", "SCISSORS"],
     "DANCE SQUAD": ["WOBBLE", "QUEEN BUTTERFLY", "BOOMBOX", "POM-POM", "STRETCH"],
@@ -2499,7 +2518,7 @@ SAVE_ID = {
     "FIREFLY": 85, "TRICERATOPS": 86, "STEGOSAURUS": 87, "PIZZA": 88, "DONUT": 89, "BANANA": 90,
     "TRAIN": 91, "FIRE TRUCK": 92, "SCHOOL BUS": 93, "HELICOPTER": 94, "PEACOCK": 95, "WOBBLE": 96,
     "QUEEN BUTTERFLY": 97, "BOOMBOX": 98, "POM-POM": 99, "STRETCH": 100, "HOT DOG": 101, "NOODLE": 102,
-    "GOLD DUCKY": 103, "MANGO": 104,
+    "GOLD DUCKY": 103, "MANGO": 104, "PIXEL": 105,
 }
 
 
@@ -2552,6 +2571,58 @@ CLEF = [
     "....####...##...",
     "....###...##....",
     "......#####.....",
+]
+
+
+# the code PIXEL shows (kid.c kid_code_px): https://joshbartlettband-web.github.io/felucca-rainbow/packs/, a version 7 QR
+# code (45 x 45) with the most error correction (H), so a face fits in the middle. Made with Python's segno:
+# segno.make(URL, error="H", version=7, boost_error=False). Kept as rows here so the build needs no library
+CODE = [
+    "#######.##.#.###..##..####.######...#.#######",
+    "#.....#.##.#..##.#.#..#....##......#..#.....#",
+    "#.###.#.#..####.###..###.##..##..#.#..#.###.#",
+    "#.###.#..###.#.......#.#.##...#....##.#.###.#",
+    "#.###.#....#...#....########..#...###.#.###.#",
+    "#.....#.######.#..###...#.###....#....#.....#",
+    "#######.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#.#######",
+    "........#..##......##...#.###...#.#.#........",
+    "..###.#.#.#.#.#...#.#####....###..#..###..###",
+    "...##....###...##.#..#..##..####.#.###..#.#.#",
+    "....#.#####..######....#.###.....###.##.#..#.",
+    "#.#..#.#.###..###.#.#..#..#.....#...#...#####",
+    "...#..#..#.##.#.##.##..###.#####.#.........##",
+    "##.##...#.....###..###.##.##.##.#..###.#....#",
+    "###...###..####....#.#####.#...####.###.#.##.",
+    ".#..#....#....####.##..###..##..#############",
+    "#.##..##.##.###..##..#...#..#..#.#.#.....#.#.",
+    "###.##.#..##.#.###.#.#.##..###..#..###.##.#.#",
+    "...##.###..#.##....####..###..###.#.#.#.####.",
+    ".###.#...##.#.....#...###.#...####.###.####.#",
+    ".##########.#.#.#..#######..####....######...",
+    "...##...#.##..#..####...##.##.####.##...###.#",
+    "#####.#.#..###.#...##.#.#..#.######.#.#.####.",
+    "#..##...###.#.....###...#.###....##.#...####.",
+    "...######.#.##..#...#####...#.#...#.#####..##",
+    "###.##.####.##..#.####.....#.####..####..##.#",
+    "###.###...#...#.....#.....#.#####.####.#...#.",
+    ".#.##..........#...##.#.#####.#.#.##..#..##.#",
+    "..#.#.###......#...#..#...######..#..#..#..##",
+    "#..###..#...###.#.......#.#..#..#...##...#..#",
+    ".#.##.######.####.#..#.#.#..###..##.##.#.#...",
+    "..###..#.###.###.#.####....#....##.#..#..####",
+    ".###..#.#....##..##..#.####.###..##....###.##",
+    ".###.#..##..##.##.##...##..####.#..##..#.####",
+    "....#.##.#####.....#.###..##.##..##..#..#.##.",
+    ".####...#.##..###.#..#.#..###.#.#..#..#..###.",
+    "#..##.##.##.#..#.##.######.#.###....######.##",
+    "........##.##.##....#...##.#.#.#...##...#.#.#",
+    "#######..###..#...#.#.#.#..#.#...##.#.#.#..#.",
+    "#.....#...##.###..###...#...##..#.#.#...###..",
+    "#.###.#.#.#.####..#.######..##.#...#######..#",
+    "#.###.#.##.#..#.#####..###......#..#...##.###",
+    "#.###.#.#####.####.#......###...#.#####......",
+    "#.....#...#...#.##.#####...#.##.##.##.....#..",
+    "#######..#...#.##.#..###.....#....#####....#.",
 ]
 
 
@@ -3092,6 +3163,14 @@ def main(out, png=None):
     lines.append(f"#define KID_CLEF_H {len(CLEF)}")
     lines.append(f"static const uint16_t KID_CLEF[{len(CLEF)}] = {{    /* bit 15 the left column */")
     lines.append("    " + ", ".join(f"0x{sum(1 << (15 - x) for x, c in enumerate(r) if c == '#'):04X}" for r in CLEF))
+    lines.append("};")
+    if any(len(r) != len(CODE) for r in CODE):
+        raise SystemExit("gen_kid_art: CODE is not square")
+    lines.append(f"#define KID_CODE_N {len(CODE)}")
+    lines.append(f"static const uint8_t KID_CODE[{len(CODE)}][{(len(CODE) + 7) // 8}] = {{    /* PIXEL's QR code, bit 7 the left */")
+    for r in CODE:
+        r = r.ljust((len(r) + 7) // 8 * 8, ".")
+        lines.append("    {" + ", ".join(f"0x{sum(128 >> k for k in range(8) if r[i + k] == '#'):02X}" for i in range(0, len(r), 8)) + "},")
     lines.append("};")
     open(out, "w").write("\n".join(lines) + "\n")
     print(f"kid art: {len(FRIENDS)} friends and {len(STAND_INS)} stand-ins, {rle_bytes} B of runs (from {len(data) * N * N // 2})")

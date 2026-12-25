@@ -328,6 +328,15 @@ ball at its feet, ready to go. Every note is a yip (ANALOG's PLUCK, the pitch ju
 `TW_MANGO`), under flowers, with a bouncy SKA. Its tail isn't in the picture: the toy draws it behind the body
 (`kid_tail_px`), up at rest, and while Mango sings it wags from side to side (`kf.wag`).
 
+Pixel (release 23, Josh's idea) is a QR code with a face, and a shop scanner's beep. In 1 FRIEND, with nothing playing and
+nothing touched for 4 s, it shows a real QR code over the whole screen (`kid_code_px`), and nothing moves until a key, a
+button or a knob. The code is `CODE` in `tools/gen_kid_art.py`: the packs' page, version 7 with the most error correction
+(H), so Pixel's face fits in the middle. If the page ever moves, make the code again (the call is in the comment there).
+
+The site's pages about the friends are made from the toy itself when the site is published (`web/make_friends_pages.py`): the
+front page's grid, `/under-the-hood/` and `/packs/`. The sounds there are the browser version playing the friend. The one
+thing written by hand is a sentence for each friend, in `tools/hood_words.py`; a new friend needs one.
+
 And the little moves everyone else has (`kid_moves`, `kid_face_px`), with no pictures of their own:
 
 - **Blinks.** Every few seconds a friend closes its eyes for a moment (and now and then blinks twice). The build records where

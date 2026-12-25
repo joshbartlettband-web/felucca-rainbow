@@ -7,6 +7,7 @@ import shutil
 from collections.abc import Sequence
 from pathlib import Path
 
+from make_friends_pages import main as make_friends_pages
 from make_lang_page import ROOT, main as make_lang_page
 
 
@@ -20,6 +21,7 @@ def main(site: Path, languages: Sequence[str], pin: str) -> None:
     for lang in languages:
         if not (landing / lang / "index.html").is_file():
             make_lang_page(lang, site / lang / "index.html")
+    make_friends_pages(site)                                     # (the grid of friends, /under-the-hood/ and /packs/)
 
     for root in (site, *(site / lang for lang in languages)):
         webapp = root / "webapp"
