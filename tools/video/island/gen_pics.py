@@ -27,11 +27,13 @@ CAST = {"STAR": "STAR", "DUCKY": "DUCKY", "KITTY": "KITTY", "BUNNY": "BUNNY", "E
         "WOBBLE": "WOBBLE", "QUEEN_BUTTERFLY": "QUEEN BUTTERFLY", "BOOMBOX": "BOOMBOX", "POM_POM": "POM-POM", "STRETCH": "STRETCH",
         "PIANO_PAL": "PIANO PAL", "PANDA": "PANDA",
         # The Christmas Sack (holiday.mjs): Santa (santa()), the Snowman, and the Christmas pack's friends (PACK_CAST)
-        "SANTA": "SANTA", "SNOWMAN": "SNOWMAN"}
+        "SANTA": "SANTA", "SNOWMAN": "SNOWMAN",
+        # The Seven-Note Bridge and Home on the Range (storybook.mjs, prairie.mjs): the ones who welcome the packs' friends
+        "CHICK": "CHICK", "TURTLE": "TURTLE", "COW": "COW", "FLUTE_BIRD": "FLUTE BIRD", "UNICORN": "UNICORN"}
 
 # the expansion packs' friends in the films: the key, the pack (tools/packs/NAME.json, NAME.py) and the friend's key there.
 # Every friend of the pack comes, the ones added later too, as XMAS_ and its key in capitals ("christmas tree": XMAS_CHRISTMAS_TREE)
-PACKS = {"XMAS": "christmas"}
+PACKS = {"XMAS": "christmas", "BOOK": "storybook", "PRAIRIE": "prairie"}
 
 
 def kid():
