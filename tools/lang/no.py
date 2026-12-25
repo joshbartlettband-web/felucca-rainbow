@@ -66,7 +66,7 @@ WORDS = {
     "DUCKS": "ENDER", "PETS": "KJÆLEDYR", "FARM": "BONDEGÅRD", "ZOO": "DYREPARK", "BIRDS": "FUGLER",
     "POND": "DAMMEN", "OCEAN": "HAVET", "DINOS": "DINOSAURER", "GARDEN": "HAGEN", "FOOD": "MAT",
     "MONSTERS": "MONSTRE", "HEROES": "HELTER", "SPACE": "ROMMET", "THINGS THAT GO": "KJØRETØY",
-    "THE BAND": "BANDET", "DANCE SQUAD": "DANSEGJENG", "CHRISTMAS": "JUL", "STORYBOOK": "EVENTYR",
+    "THE BAND": "BANDET", "DANCE SQUAD": "DANSEGJENG", "CHRISTMAS": "JUL", "STORYBOOK": "EVENTYR", "PRAIRIE": "PRÆRIEN",
 }
 
 NAMES = {   # the friends (and the look-alikes' stand-ins): one line of 13, or two words of 13 and 15 in all

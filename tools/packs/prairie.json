@@ -1,0 +1,68 @@
+{
+  "id": "prairie",
+  "name": "PRAIRIE",
+  "title": "Prairie",
+  "blurb": "Eight friends from the Nebraska prairie: a sandhill crane, a bison, a meadowlark, a prairie dog, a prairie chicken, a pronghorn, a badger and a purple coneflower.",
+  "ja_title": "プレーリー",
+  "ja_blurb": "ネブラスカの大草原のともだち 8 人：つる、バイソン、まきばどり、プレーリードッグ、そうげんらいちょう、アンテロープ、あなぐま、エキナセア。",
+  "friends": [
+    {
+      "key": "sandhill crane", "save_id": 143,
+      "names": {"en": "SANDHILL CRANE", "pt": "GROU CANADENSE", "de": "KANADAKRANICH", "fr": "GRUE DU CANADA", "es": "GRULLA CANADIENSE",
+                "it": "GRU CANADESE", "nl": "CANADESE KRAANVOGEL", "sv": "PRÄRIETRANA", "no": "PRÆRIETRANE", "da": "PRÆRIETRANE",
+                "ja": "つる", "ru": "КАНАДСКИЙ ЖУРАВЛЬ"},
+      "sound": {"eng": 2, "preset": "BRASS", "level": 85, "sky": "KS_CLOUDS", "beat": "KB_SAMBA", "vib": 3, "tw": [["P_ATK", 12], ["P_REL", 50]]},
+      "sing": [3, 14, 2, 0]
+    },
+    {
+      "key": "bison", "save_id": 144,
+      "names": {"en": "BISON", "pt": "BISÃO", "de": "BISON", "fr": "BISON", "es": "BISONTE", "it": "BISONTE",
+                "nl": "BIZON", "sv": "BISON", "no": "BISON", "da": "BISON", "ja": "バイソン", "ru": "БИЗОН"},
+      "sound": {"eng": 6, "preset": "FAT BASS", "level": 110, "sky": "KS_RAIN", "beat": "KB_TRAP"}
+    },
+    {
+      "key": "meadowlark", "save_id": 145,
+      "names": {"en": "MEADOWLARK", "pt": "COTOVIA DO PRADO", "de": "LERCHENSTÄRLING", "fr": "STURNELLE", "es": "PRADERO",
+                "it": "STURNELLA", "nl": "WEIDESPREEUW", "sv": "ÄNGSTRUPIAL", "no": "ENGTRUPIAL", "da": "ENGTRUPIAL",
+                "ja": "まきばどり", "ru": "ЛУГОВОЙ ТРУПИАЛ"},
+      "sound": {"eng": 4, "preset": "FLUTE", "level": 107, "sky": "KS_FLOWERS", "beat": "KB_HOEDOWN", "vib": 2,
+                "tw": [["P_ED_PIT", 30], ["P_M1SRC", "MS_EXPR"], ["P_M1DST", "MD_PITCH"], ["P_M1AMT", -16], ["P_DEC", 62], ["P_SUS", 64], ["P_REV", 60]]},
+      "sing": [24, 17, 2, 0]
+    },
+    {
+      "key": "prairie dog", "save_id": 146,
+      "names": {"en": "PRAIRIE DOG", "pt": "CÃO DA PRADARIA", "de": "PRÄRIEHUND", "fr": "CHIEN DE PRAIRIE", "es": "PERRITO DE PRADERA",
+                "it": "CANE DELLA PRATERIA", "nl": "PRAIRIEHOND", "sv": "PRÄRIEHUND", "no": "PRÆRIEHUND", "da": "PRÆRIEHUND",
+                "ja": "プレーリードッグ", "ru": "ЛУГОВАЯ СОБАЧКА"},
+      "sound": {"eng": 3, "preset": "PULSE LD", "level": 101, "sky": "KS_FLOWERS", "beat": "KB_SKA",
+                "tw": [["P_ED_PIT", 40], ["P_M1SRC", "MS_EXPR"], ["P_M1DST", "MD_PITCH"], ["P_M1AMT", -21], ["P_DEC", 62], ["P_SUS", 64], ["P_REL", 30]]}
+    },
+    {
+      "key": "prairie chicken", "save_id": 147,
+      "names": {"en": "PRAIRIE CHICKEN", "pt": "GALINHA DA PRADARIA", "de": "PRÄRIEHUHN", "fr": "POULE DES PRAIRIES", "es": "GALLO DE PRADERA",
+                "it": "TETRAONE DI PRATERIA", "nl": "PRAIRIEHOEN", "sv": "PRÄRIEHÖNA", "no": "PRÆRIEHØNE", "da": "PRÆRIEHØNE",
+                "ja": "そうげんらいちょう", "ru": "ЛУГОВОЙ ТЕТЕРЕВ"},
+      "sound": {"eng": 0, "preset": "SINE KEY", "level": 99, "sky": "KS_CONFETTI", "beat": "KB_BREAK", "vib": 2,
+                "tw": [["P_ED_PIT", -40], ["P_M1SRC", "MS_EXPR"], ["P_M1DST", "MD_PITCH"], ["P_M1AMT", 21], ["P_ATK", 0], ["P_DEC", 74], ["P_SUS", 64], ["P_REL", 45]]},
+      "sing": [24, 21, 2, 0]
+    },
+    {
+      "key": "pronghorn", "save_id": 148,
+      "names": {"en": "PRONGHORN", "pt": "ANTILOCAPRA", "de": "GABELBOCK", "fr": "ANTILOCAPRE", "es": "BERRENDO", "it": "ANTILOCAPRA",
+                "nl": "GAFFELBOK", "sv": "GAFFELANTILOP", "no": "GAFFELANTILOPE", "da": "GAFFELBUK", "ja": "アンテロープ", "ru": "ВИЛОРОГ"},
+      "sound": {"eng": 9, "preset": "MARIMBA", "level": 127, "sky": "KS_CLOUDS", "beat": "KB_TRAIN"}
+    },
+    {
+      "key": "badger", "save_id": 149,
+      "names": {"en": "BADGER", "pt": "TEXUGO", "de": "DACHS", "fr": "BLAIREAU", "es": "TEJÓN", "it": "TASSO",
+                "nl": "DAS", "sv": "GRÄVLING", "no": "GREVLING", "da": "GRÆVLING", "ja": "あなぐま", "ru": "БАРСУК"},
+      "sound": {"eng": 5, "preset": "WOW BASS", "level": 94, "sky": "KS_LEAVES", "beat": "KB_POLKA", "dist": 30}
+    },
+    {
+      "key": "coneflower", "save_id": 150,
+      "names": {"en": "CONEFLOWER", "pt": "EQUINÁCEA", "de": "SONNENHUT", "fr": "ÉCHINACÉE", "es": "EQUINÁCEA", "it": "ECHINACEA",
+                "nl": "ZONNEHOED", "sv": "SOLHATT", "no": "SOLHATT", "da": "SOLHAT", "ja": "エキナセア", "ru": "ЭХИНАЦЕЯ"},
+      "sound": {"eng": 12, "preset": "PLUCK", "level": 118, "sky": "KS_STARS", "beat": "KB_LULLABY"}
+    }
+  ]
+}
