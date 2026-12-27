@@ -12,7 +12,7 @@ at the next power-on.
 | Control | What happens |
 | --- | --- |
 | Keys | Play the friend's sound. The note's letter shows big in the band at the bottom, in its own color, and the friend hops. A music staff drops in at the top and writes the note (see below). |
-| PRESETS | Next or previous friend (103 of them, and a secret one; each with its own picture, sound, home sky and favorite beat), a family after another. Hold OCT- or OCT+ and turn PRESETS to go a family at a time: the first friend of the next one slides in, the band says the family's name (DUCKS, PETS, FARM ..; the list is under The friends) and the octave stays as it was. An expansion pack is a family of its own, after the others, so it's one step left of Ducky. |
+| PRESETS | Next or previous friend (104 of them, and a secret one; each with its own picture, sound, home sky and favorite beat), a family after another. Hold OCT- or OCT+ and turn PRESETS to go a family at a time: the first friend of the next one slides in, the band says the family's name (DUCKS, PETS, FARM ..; the list is under The friends) and the octave stays as it was. An expansion pack is a family of its own, after the others, so it's one step left of Ducky. |
 | OCT- / OCT+ | The keys an octave down or up, two at most each way. Low notes make a big friend, high notes a small one. In GUESS, FOLLOW and the modes after it only the friend's size changes, and so with a drum friend. In HIGH OR LOW these are the answers, and in WRITE they move the cursor. |
 | ALGORITHM | How the keys play, one step per turn (below): 1 FRIEND, 3 FRIENDS, STRUM, ACCORDION, GUESS, FOLLOW, CHORDS, COPY ME, ECHO BEAT, HIGH OR LOW. |
 | SELECT | The beat slower or faster (SLOW, WALK, FAST). |
@@ -221,7 +221,7 @@ E yellow, F green, G teal, A purple, B pink. Sharps get the color in between.
 ## The friends
 
 They come in seventeen families, in this order on PRESETS (with OCT- or OCT+ held, it goes from one to the next): Ducks (6), Pets
-(7), Farm (5), Zoo (9), Birds (4), Pond (6), Ocean (8), Dinos (4), Garden (10), Food (7), Monsters (8), Magic (4),
+(7), Farm (5), Zoo (9), Birds (5), Pond (6), Ocean (8), Dinos (4), Garden (10), Food (7), Monsters (8), Magic (4),
 Heroes (4), Space (4), Things That Go (6), The Band (7), Dance Squad (5), then an expansion pack's. The lists are
 `FAMILIES` in `gen_kid_art.py`, and the build stops if a friend is in none or in two. Gold Ducky, the secret one, is
 with the Ducks. A family is only an order: a friend's number and save ID stay the same. With LOOK-ALIKES off, a
@@ -333,6 +333,12 @@ Pixel (release 23, Josh's idea) is a QR code with a face, and a shop scanner's b
 nothing touched for 4 s, it shows a real QR code over the whole screen (`kid_code_px`), and nothing moves until a key, a
 button or a knob. The code is `CODE` in `tools/gen_kid_art.py`: the packs' page, version 7 with the most error correction
 (H), so Pixel's face fits in the middle. If the page ever moves, make the code again (the call is in the comment there).
+
+Bird Whistle (release 23.2) is Josh's kid's own whistle, drawn from a photo and added at her request: an orange plastic bird
+with a green beak, a painted garland of flowers and a tail to blow in. It plays ANALOG's SINE KEY an octave above the key
+with a little breath in it, chirping up onto each note and warbling about 15 times a second (`TW_WHISTLE`), under flowers,
+with a SAMBA. It has no sub octave (`kid_sub_level`), as a steady low note under a warble is a drone, and it quivers while
+it sings.
 
 The site's pages about the friends are made from the toy itself when the site is published (`web/make_friends_pages.py`): the
 front page's grid, `/under-the-hood/` and `/packs/`. The sounds there are the browser version playing the friend. The one

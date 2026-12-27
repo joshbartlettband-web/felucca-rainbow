@@ -131,6 +131,7 @@ FRIENDS = {
     "NOODLE": "A giant dog's yawn: a low, breathy groan that slides up into a whine. zreese's daughter drew her dog, and this is what it sounds like.",
     "MANGO": "A yip. The pitch starts too high and drops onto the key.",
     "PIXEL": "The beep of a shop's scanner.",
+    "BIRD WHISTLE": "A plastic bird whistle, warbling about 15 times a second. It's drawn from a real one, and its owner asked for it.",
     # the packs
     "REINDEER": "A small FM bell. The jingling comes free.",
     "GINGERBREAD": "A marimba, crisp as a cookie.",
@@ -172,5 +173,6 @@ MOVES = {
     "BOOMBOX": "Thumps along with the beat.",
     "JELLYFISH": "Swells and shrinks as it floats.",
     "WOBBLE": "Jiggles on every note.",
+    "BIRD WHISTLE": "Quivers while it warbles.",
     "PIXEL": "Leave it alone for a few seconds and it shows a real QR code, for the expansion packs.",
 }

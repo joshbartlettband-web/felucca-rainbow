@@ -41,7 +41,7 @@ const shot = (name) => {
   fs.writeFileSync(`${outDir}/kid_${name}.ppm`, Buffer.concat([Buffer.from("P6 240 240 255\n"), b]));
 };
 const WHITE = 0xFFFF;
-const NF = 105;                                                              // the friends (kid_art.h KID_N), the secret one last
+const NF = 106;                                                              // the friends (kid_art.h KID_N), the secret one last
 const NFP = NF - 1;                                                          // (the ones PRESETS shows before the 50 stars)
 const BUD_TURN = 2;                                                           // (KNOB 1: the detents of a step of BUDDY)
 const KID_Y = (step) => 54 - 3 * step;
@@ -250,7 +250,7 @@ const famName = () => cstr(ex.web_kid_fam_name), bandTxt = () => cstr(ex.web_kid
 // PIXEL: left alone in 1 FRIEND its QR code fills the screen and keeps still; a key and it's back, singing
 {
   const nm = () => { let t = ""; for (let i = 0; i < 24; i++) { const c = ex.web_kid_name(i); if (!c) break; t += String.fromCharCode(c); } return t; };
-  const PIXEL = NF - 2, all = () => new Uint16Array(mem.buffer, ex.web_screen(), 240 * 240).join(",");
+  const PIXEL = NF - 3, all = () => new Uint16Array(mem.buffer, ex.web_screen(), 240 * 240).join(",");
   ex.web_kid_friend_set(PIXEL); ex.web_keys(1 << 12); render(200); ex.web_keys(0); render(1500);
   check(`PIXEL (${nm()}): just played, no code yet`, ex.web_kid_code() === 0);
   render(4500);

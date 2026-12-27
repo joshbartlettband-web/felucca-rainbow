@@ -2287,6 +2287,33 @@ def pixel():                     # PIXEL: a QR code with a face, arms and legs (
     return p.done()
 
 
+def birdwhistle():               # BIRD WHISTLE: a painted plastic bird whistle, side on (drawn from a photo): you blow in its tail
+    p = Pic()
+    p.poly([(27, 25), (40, 7), (44, 11), (37, 34)], "dorange")   # the tail, straight up and back: the end you blow in
+    p.poly([(27, 24), (40, 7), (42, 9), (33, 31)], "orange")
+    p.line([(40, 7), (43, 10)], "dbrown", 2)
+    p.line([(25, 17), (25, 20)], "silver", 1); p.line([(28, 17), (28, 20)], "silver", 1)   # the ring its cord goes through
+    p.line([(26, 16), (27, 16)], "silver", 1)
+    p.ball(21, 32, 17, 11, "orange", "dorange")                  # the body, long and low
+    p.ball(12, 17, 9, 9, "orange", "dorange")                    # the head
+    p.poly([(4, 17), (20, 15), (30, 23), (24, 34), (5, 31)], "orange")   # the neck, smooth into the back
+    p.poly([(7, 10), (12, 5), (19, 5), (22, 6), (23, 8), (21, 9), (22, 10), (16, 12)], "orange")   # the crest, swept back
+    p.line([(17, 10), (21, 10)], "dorange", 1); p.px(20, 7, "dorange")
+    p.poly([(4, 15), (4, 21), (0, 19)], "green"); p.line([(1, 20), (4, 21)], "dgreen", 1)   # a green beak
+    p.poly([(9, 13), (15, 12), (19, 14), (16, 18), (12, 20)], "blue")    # painted feathers round the eye
+    p.line([(10, 21), (14, 21)], "red", 1); p.line([(15, 20), (18, 18)], "red", 1); p.px(20, 17, "yellow"); p.px(17, 21, "yellow")
+    p.line([(15, 23), (16, 24)], "blue", 1); p.line([(19, 20), (20, 21)], "red", 1)
+    p.eye(9, 16, 3)
+    p.line([(10, 33), (13, 38), (20, 40), (28, 39), (33, 34)], "dgreen", 1)   # the painted garland: a vine and its leaves
+    for x, y in ((10, 36), (16, 40), (25, 41), (32, 37), (9, 31), (34, 32)):
+        p.rect(x, y, x + 1, y, "green")
+    for x, y, c, m in ((13, 32, "white", "red"), (28, 28, "red", "yellow"), (28, 35, "blue", "yellow"), (22, 37, "lpink", "red"),
+                       (21, 26, "blue", "white")):
+        p.rect(x - 1, y - 2, x + 1, y + 2, c); p.rect(x - 2, y - 1, x + 2, y + 1, c); p.px(x, y, m)   # small flowers
+    p.ell(20, 32, 3, 3, "yellow"); p.ell(20, 32, 1, 1, "red")    # and the big yellow one
+    return p.done()
+
+
 def mango():                     # MANGO: an eager puppy, sitting up with its ball, a coat the colours of a ripe mango
     p = Pic()                    # (its tail is drawn by the toy, kid.c kid_tail_px: it wags as Mango sings)
     p.ball(39, 42, 4, 4, "blue", "dblue")                        # its ball, ready to go
@@ -2469,6 +2496,7 @@ FRIENDS = [
     ("NOODLE", noodle),                                           # (drawn by zreese's daughter: their dog)
     ("MANGO", mango),                                             # (an original puppy, after Josh's wish)
     ("PIXEL", pixel),                                             # (Josh's idea: a QR code friend, kid.c kid_code_px)
+    ("BIRD WHISTLE", birdwhistle),                                # (Josh's kid's idea: her own bird whistle)
     ("GOLD DUCKY", ducky("gold", "dyellow", goldcrown)),       # the secret friend (50 stars): always the last
 ]
 SECRET_FRIEND = "GOLD DUCKY"
@@ -2481,7 +2509,7 @@ FAMILIES = {
     "PETS": ["KITTY", "APRIL", "NOODLE", "MANGO", "BLUE PUP", "RED PUP", "BUNNY"],
     "FARM": ["COW", "PIG", "SHEEP", "RANCHER", "RODEO"],
     "ZOO": ["GIRAFFE", "ELEPHANT", "MONKEY", "PANDA", "BEAR", "TIGER CUB", "WOLF", "RACCOON", "CAMEL"],
-    "BIRDS": ["OWL", "PENGUIN", "YELLOW BIRD", "PEACOCK"],
+    "BIRDS": ["OWL", "PENGUIN", "YELLOW BIRD", "PEACOCK", "BIRD WHISTLE"],
     "POND": ["FROG", "TURTLE", "AXOLOTL", "KING AXOLOTL", "GREEN QUEEN", "NIGHT LIGHT"],
     "OCEAN": ["WHALE", "FISH", "OCTOPUS", "SHARK", "JELLYFISH", "SEAHORSE", "STARFISH", "CRAB"],
     "DINOS": ["DINO", "T-REX", "TRICERATOPS", "STEGOSAURUS"],
@@ -2518,7 +2546,7 @@ SAVE_ID = {
     "FIREFLY": 85, "TRICERATOPS": 86, "STEGOSAURUS": 87, "PIZZA": 88, "DONUT": 89, "BANANA": 90,
     "TRAIN": 91, "FIRE TRUCK": 92, "SCHOOL BUS": 93, "HELICOPTER": 94, "PEACOCK": 95, "WOBBLE": 96,
     "QUEEN BUTTERFLY": 97, "BOOMBOX": 98, "POM-POM": 99, "STRETCH": 100, "HOT DOG": 101, "NOODLE": 102,
-    "GOLD DUCKY": 103, "MANGO": 104, "PIXEL": 105,
+    "GOLD DUCKY": 103, "MANGO": 104, "PIXEL": 105, "BIRD WHISTLE": 106,
 }
 
 
@@ -2944,7 +2972,7 @@ SING = {
     "PENGUIN": (23, 22, 3, 0), "OWL": (23, 26, 2, 0), "SKELETON": (23, 25, 5, 0),
     "BEAT BOT": (23, 23, 3, 0), "MONKEY": (23, 27, 3, 1), "NIGHT LIGHT": (21, 25, 3, 0),
     "GREEN QUEEN": (22, 21, 3, 0), "KING AXOLOTL": (24, 24, 4, 0), "GROUCH": (24, 26, 4, 0),
-    "SHEEP": (23, 32, 3, 1), "SHARK": (9, 32, 3, 0), "SEAHORSE": (7, 13, 2, 0), 
+    "SHEEP": (23, 32, 3, 1), "SHARK": (9, 32, 3, 0), "SEAHORSE": (7, 13, 2, 0), "BIRD WHISTLE": (3, 22, 2, 0),
 }
 
 

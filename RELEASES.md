@@ -16,6 +16,11 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 23.2 · Whale · December 27, 2026
+
+- A new friend, the Bird Whistle: orange, with a green beak and flowers painted on its side, last in the BIRDS family. Every
+  key chirps and warbles. Josh's kid asked for hers to be in the toy, so it's drawn from the real one.
+
 ## 23.1 · Whale · December 25, 2026
 
 - OCT- and OCT+ move the keys an octave down and up again, two each way, and the friend grows and shrinks with them. The
