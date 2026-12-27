@@ -16,6 +16,14 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 23.2 · Whale · December 27, 2026
+
+- Santa is in the sleigh. He's up front, waving a green mitten, with the sack of presents behind him, and he blinks and
+  sings like the other friends. Songs written with the sleigh play as before.
+- The sleigh goes somewhere now. While you play, the snowy hills and pines slide by underneath, and when you stop it
+  glides to a halt. BACKWARDS sends it the other way.
+- Already have the Christmas pack? Update to 23.2, then add the pack again from the installer to pick Santa up.
+
 ## 23.1 · Whale · December 25, 2026
 
 - OCT- and OCT+ move the keys an octave down and up again, two each way, and the friend grows and shrinks with them. The
