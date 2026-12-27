@@ -158,6 +158,16 @@ static const int16_t TW_NOODLE[] = {P_E0, 120, P_E1, 4, P_E2, 96, P_E3, -6, P_E4
                                     P_M3SRC, MS_ENV, P_M3DST, MD_DIST, P_M3AMT, 16, P_M4SRC, MS_ENV, P_M4DST, MD_E1 + 5, P_M4AMT, -30, -1};
 /* PIXEL: a shop scanner's beep: LOFI's pulse, high and short */
 static const int16_t TW_PIXEL[] = {P_ATK, 0, P_DEC, 48, P_SUS, 30, P_REL, 20, -1};
+/* BIRD WHISTLE: a plastic bird whistle: ANALOG's SINE KEY an octave up, with a little breath in it. A note chirps up onto its
+ * pitch and droops as it's let go: slot 1 (EXPR, a constant) lifts it ten half steps, and ENV PIT the last two with the
+ * envelope (64 steps of 3/16 of a half step between them: an octave, in tune at SUS 127). Not P_TRANS: a preset doesn't
+ * reset it, so the next friend would be an octave up too. A fast warble: slot 2 speeds the LFO up from the toy's 2.5 Hz
+ * (kid_knobs) to about 15, for the vibrato (vib) and, by slot 3, the loudness */
+static const int16_t TW_WHISTLE[] = {P_E1, 0, P_E2, 0, P_E3, 10, P_E4, 112,
+                                     P_ATK, 48, P_DEC, 60, P_SUS, 127, P_REL, 44, P_ED_PIT, 10, P_CHOR, 0,
+                                     P_M1SRC, MS_EXPR, P_M1DST, MD_PITCH, P_M1AMT, 54,
+                                     P_M2SRC, MS_EXPR, P_M2DST, MD_RATE, P_M2AMT, 17,
+                                     P_M3SRC, MS_LFO, P_M3DST, MD_AMP, P_M3AMT, 26, -1};
 /* MANGO: an eager puppy's yip on every note: ANALOG's PLUCK, the pitch jumping up at the start and dropping onto the
  * key (ENV PIT), short and bouncy */
 static const int16_t TW_MANGO[] = {P_ED_PIT, 10, P_DEC, 46, P_SUS, 40, -1};
@@ -276,6 +286,7 @@ static const kid_sound_t KID_SOUND[KID_N] = {
     {5, "VOX LEAD", 95, KS_CLOUDS, KB_SHUFFLE, 0, 0, 30, 0, TW_NOODLE},   /* NOODLE: a giant dog yawning */
     {0, "PLUCK", 119, KS_FLOWERS, KB_SKA, 0, 0, 0, 0, TW_MANGO},   /* MANGO: an eager puppy's yip, and a bouncy SKA */
     {3, "PULSE LD", 105, KS_STARS, KB_LOFI, 0, 0, 0, 0, TW_PIXEL},   /* PIXEL: a scanner's beep, and a slow beat to nod to */
+    {0, "SINE KEY", 82, KS_FLOWERS, KB_SAMBA, 5, 0, 0, 0, TW_WHISTLE},   /* BIRD WHISTLE: a warbling whistle */
     {7, "ROCK DRIVE", 93, KS_AURORA, KB_ROCK},     /* GOLD DUCKY (the secret friend): a rock star's organ */
 };
 
@@ -898,6 +909,8 @@ static uint32_t kid_sub_level(uint32_t fr)
     const kid_sound_t *s = kid_snd(fr);
     const char *p = s->preset;
     if (s->eng == 10u || s->eng == 11u)           /* DRUM, NOISE */
+        return 0;
+    if (s->tw == TW_WHISTLE)                      /* (a whistle has no low end: under its warble the sub is a drone) */
         return 0;
     for (; *p; p++)
         if (p[0] == 'B' && p[1] == 'A' && p[2] == 'S' && p[3] == 'S')
@@ -3470,6 +3483,8 @@ static void kid_moves(uint32_t now, int32_t *s, int32_t *h)
     kf.glow = kid_glow(art) ? (uint8_t)((KID_SIN[(now / 50u) & 31u] + 127) * 150 / 254) : 0u;
     if (art == KID_PIC_WOBBLE && kid.key >= 0 && d < 900u)
         kf.xwig = (int8_t)(8u * (900u - d) / 900u);
+    if (art == KID_PIC_BIRD_WHISTLE && kf.mouth)                  /* (it quivers while it warbles) */
+        kf.xwig = 3;
     if (art == KID_PIC_POM_POM)
         kf.xhop = 80;
     if (art == KID_PIC_BOOMBOX) {
