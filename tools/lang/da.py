@@ -41,8 +41,9 @@ WORDS = {
     "HICCUP": "HIKKE", "BACKWARDS": "BAGLÆNS", "SLEEPY": "SØVNIG", "SQUEAKY": "PIBET", "GIANT": "KÆMPE",
     "FREEZE": "FRYS", "BUZZ": "SUMMEN", "CAVE": "HULE", "UNDERWATER": "UNDER VAND", "MAGIC": "MAGI", "ROBOT": "ROBOT", "RADIO": "RADIO",
     # the knobs
-    "BIG": "STOR", "SMALL": "LILLE", "DAY": "DAG", "SUNSET": "AFTEN", "NIGHT": "NAT", "ECHO": "EKKO",
-    "WIGGLE": "VRIKKE", "SLOW": "LANGSOM", "WALK": "GÅTUR", "FAST": "HURTIG", "MEDIUM": "MELLEM",
+    "BIG": "STOR", "SMALL": "LILLE", "MEDIUM": "MELLEM",
+    "BUDDY": "DUET", "SOLO": "SOLO", "DAY": "DAG", "SUNSET": "AFTEN", "NIGHT": "NAT", "ECHO": "EKKO",
+    "WIGGLE": "VRIKKE", "SLOW": "LANGSOM", "WALK": "GÅTUR", "FAST": "HURTIG",
     # the beats
     "DANCE": "DANS", "MARCH": "MARCH", "SPOOKY": "UHYGGE", "TRAIN": "TOG", "LULLABY": "VUGGEVISE",
     "HOEDOWN": "COUNTRY", "POLKA": "POLKA", "NO BEAT": "INGEN TAKT",
@@ -62,11 +63,11 @@ WORDS = {
     # the drums' names
     "KICK": "STORTROMME", "SNARE": "LILLETROMME", "CLAP": "KLAP", "HI-HAT": "HI-HAT", "OPEN HAT": "ÅBEN HI-HAT",
     "RIM": "KANT", "COWBELL": "KOKLOKKE", "CYMBAL": "BÆKKEN",
-    # the friends' families (OCT- / OCT+; MAGIC, among the tricks, is one too), and the packs'
+    # the friends' families (OCT held, PRESETS; MAGIC, among the tricks, is one too), and the packs'
     "DUCKS": "ÆNDER", "PETS": "KÆLEDYR", "FARM": "BONDEGÅRD", "ZOO": "ZOO", "BIRDS": "FUGLE", "POND": "DAMMEN",
     "OCEAN": "HAVET", "DINOS": "DINOSAURER", "GARDEN": "HAVEN", "FOOD": "MAD", "MONSTERS": "MONSTRE",
     "HEROES": "HELTE", "SPACE": "RUMMET", "THINGS THAT GO": "KØRETØJER", "THE BAND": "BANDET",
-    "DANCE SQUAD": "DANSEHOLD", "CHRISTMAS": "JUL", "STORYBOOK": "EVENTYR",
+    "DANCE SQUAD": "DANSEHOLD", "CHRISTMAS": "JUL", "STORYBOOK": "EVENTYR", "PRAIRIE": "PRÆRIEN",
 }
 
 NAMES = {   # the friends (and the look-alikes' stand-ins): one line of 13, or two words of 13 and 15 in all
@@ -91,7 +92,7 @@ NAMES = {   # the friends (and the look-alikes' stand-ins): one line of 13, or t
     "SEAHORSE": "SØHEST", "STARFISH": "SØSTJERNE", "SNAIL": "SNEGL", "CATERPILLAR": "LARVE",
     "FIREFLY": "ILDFLUE", "TRICERATOPS": "TRICERATOPS", "STEGOSAURUS": "STEGOSAURUS", "PIZZA": "PIZZA",
     "DONUT": "DONUT", "BANANA": "BANAN", "TRAIN": "TOG", "FIRE TRUCK": "BRANDBIL", "SCHOOL BUS": "SKOLEBUS",
-    "HELICOPTER": "HELIKOPTER", "GOLD DUCKY": "GULDÆLLING", "PEACOCK": "PÅFUGL", "WOBBLE": "GELÉ", "QUEEN BUTTERFLY": "SOMMERFUGLEDRONNING", "BOOMBOX": "RADIO", "POM-POM": "POMPON", "STRETCH": "FJEDER", "HOT DOG": "HOTDOG", "NOODLE": "NOODLE", "MANGO": "MANGO",
+    "HELICOPTER": "HELIKOPTER", "GOLD DUCKY": "GULDÆLLING", "PEACOCK": "PÅFUGL", "WOBBLE": "GELÉ", "QUEEN BUTTERFLY": "SOMMERFUGLEDRONNING", "BOOMBOX": "RADIO", "POM-POM": "POMPON", "STRETCH": "FJEDER", "HOT DOG": "HOTDOG", "NOODLE": "NOODLE", "MANGO": "MANGO", "PIXEL": "PIXEL",
     "SPOTTY PUP": "PLETTET HVALP", "FOX": "RÆV", "FUZZY": "LODNE", "BIG BLUE": "STORE BLÅ", "SPIDER": "EDDERKOP",
     "PUMPKIN": "GRÆSKAR", "CHICK": "KYLLING", "BAT": "FLAGERMUS", "HORSE": "HEST", "CACTUS": "KAKTUS",
     "ALIEN": "RUMVÆSEN", "RAINBOW MOM": "REGNBUEMOR", "GREEN GRANNY": "GRØN MORMOR", "PIXIE": "NISSE",

@@ -112,3 +112,64 @@ for k in 0 1 2 3; do PAGE=party.html node render.mjs $((k*435)) $(((k+1)*435)) f
 ffmpeg -framerate 30 -i frames_d/f%05d.jpg -i party.wav -c:v libx264 -crf 24 -preset slow -tune animation \
   -pix_fmt yuv420p -c:a aac -b:a 160k -shortest -movflags +faststart rainbow-island-dance-party.mp4
 ```
+
+## The Christmas Sack
+
+A fifth episode, about 1 minute 30, to meet the Christmas pack. It has two sets: the North Pole, then the island on a
+snowy night, with the first film's friends asleep in a row.
+
+1. CHRISTMAS PACK, a letter at a time, on the Sleigh's bells, over Santa's workshop at the North Pole.
+2. Santa says HO HO HO (on Sax Cat's saxophone, an octave down), and the FM-1s hop out of the workshop into his sack.
+   Then he reads his long list. The writing is on his side of it; we see the plain back.
+3. Behind his back, the pack's friends sneak out of the workshop one by one, each with a quiet line of its own, and hop
+   into the sack.
+4. The sack is heavier than he thought. A rainbow comes down, and he rides it up from the Pole and down onto the island.
+5. He leaves an FM-1 by each sleeping friend: the Bear, Ducky, Kitty, Frog, Bunny, the Elephant and April. Each one wakes
+   and plays a little tune on it, with its own picture on the FM-1's screen.
+6. No FM-1s left: he looks in, the sack wiggles, and the Christmas friends spin out and sing the start of Jingle Bells
+   (James Lord Pierpont, 1857). MERRY CHRISTMAS, where to get the pack, and a short credit reel.
+
+The pack's friends come from the pack itself: `gen_pics.py` draws them from `tools/packs/christmas.py` as
+`tools/make_pack.py` does, in the order of `christmas.json`, so a friend added to the pack is in the film too. Their
+sounds are the pack's, from the real thing: `audio.mjs` copies `build/packs/christmas.rbpk` into each toy, as the
+installer does. Santa is drawn for the films (`santa()` in `gen_pics.py`).
+
+```sh
+python3 tools/make_pack.py christmas                       # (from the top of the repository)
+node audio.mjs ../../../build/emu/felucca.wasm holiday.wav holiday.mjs
+for k in 0 1 2 3; do PAGE=holiday.html node render.mjs $((k*2707/4)) $(((k+1)*2707/4)) frames_x 1920 1080 & done; wait
+ffmpeg -framerate 30 -i frames_x/f%05d.jpg -i holiday.wav -c:v libx264 -crf 22 -preset slow -tune animation \
+  -pix_fmt yuv420p -c:a aac -b:a 160k -shortest -movflags +faststart rainbow-island-christmas-sack.mp4
+```
+
+## The bridge films: Storybook and Prairie
+
+Two episodes with one idea, from Josh: a rainbow joins the pack's home to Rainbow Island. The friends sing C D E F G A B,
+and each note lays one stripe of the bridge in that note's color on the toy.
+
+**The Seven-Note Bridge** (`storybook.mjs`, about 1 minute 35)
+
+1. A big book opens on a cloud, and the Storybook pack's seven friends pop up from its pages, each with its own tune.
+2. Ducky calls from Rainbow Island, a long way off. They sing the bridge, a note each. The Hare sleeps through it.
+3. They cross to London Bridge. Humpty Dumpty falls off the top, and the Swan catches them.
+4. The Hare wakes up and dashes over.
+5. Everyone meets a friend from the island: an egg and a chick, Little Red and the Wolf, two frogs with one crown. The Cow
+   jumps over the moon. They sing the end of London Bridge together.
+
+**Home on the Range** (`prairie.mjs`, about 1 minute 40)
+
+1. Morning on the Nebraska prairie. The Meadowlark sings from a fence post and the other seven turn up.
+2. It rains, and they huddle by the Bison. When the sun comes out they sing the bridge, and the Meadowlark adds the high C.
+3. They cross to Home on the Range (Brewster Higley and Daniel E. Kelley, 1870s), the Prairie Dog riding on the Bison.
+4. The Sandhill Crane teaches the island its dance: a bow, a leap and a spin. Then a hoedown to Skip to My Lou.
+
+`bridge.mjs` holds what the two stories share, `homes.js` the places (the book, the prairie, the island by day) and
+`bridge.js` draws both: `bridge.html?ep=storybook` or `?ep=prairie`.
+
+```sh
+python3 tools/make_pack.py storybook                       # (from the top of the repository; or prairie, all through)
+node audio.mjs ../../../build/emu/felucca.wasm storybook.wav storybook.mjs
+for k in 0 1 2 3; do PAGE=bridge.html Q="&ep=storybook" node render.mjs $((k*2810/4)) $(((k+1)*2810/4)) frames_b 1920 1080 & done; wait
+```
+
+(2996 frames for the prairie.) Then `ffmpeg` as for The Christmas Sack. The copies on the site are 720p.

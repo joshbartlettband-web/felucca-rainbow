@@ -6,7 +6,7 @@
  *                the band shows the note's letter
  *   pads         the 16 white keys F3..G5 (low row bottom), each in its note's colour: dim at rest, bright while held
  *                or while FOLLOW, GUESS or CHORDS light the key
- *   faders 1..4  BIG / SMALL, DAY / NIGHT, ECHO, WIGGLE (as KNOB 1..4); a fader takes over once it moves
+ *   faders 1..4  BUDDY, DAY / NIGHT, ECHO, WIGGLE (as KNOB 1..4); a fader takes over once it moves
  *   pitch wheel  a slide of +-2 semitones (seq.c smk_wheels_block: the channel's bend range)
  *   mod wheel    adds to WIGGLE
  *   KNOB BANK    a surprise friend (as HOME tapped); FADER BANK the next sky (as REC); < > the friend before / after
@@ -25,7 +25,7 @@ static int32_t kid_smk_lr;
 #define KID_PRESET_TURN() (panel_enc(EN_PRESET) + kid_smk_lr)
 
 static void kid_hint(uint32_t h);
-static void kid_size(int32_t d);
+static void kid_bud_set(int32_t b);
 static void kid_knobs(void);
 static void kid_friend(uint32_t f);
 static void kw_stamp(uint32_t fr);
@@ -80,9 +80,9 @@ static int kid_smk_input(uint32_t pressed)
             continue;
         last[i] = (uint8_t)v;
         any = 1;
-        if (i == 0u) {                            /* BIG / SMALL: low notes at the bottom, a big friend */
+        if (i == 0u) {                            /* BUDDY: alone at the bottom, then a third, a fifth, an octave */
             if (!kw.on) {
-                kid_size((int32_t)(v * 5u / 128u) - 2 - kid.oct);
+                kid_bud_set((int32_t)(v * 4u / 128u));
                 kid.acc = 0;
             }
         } else if (i == 1u) {                     /* DAY / NIGHT */

@@ -36,13 +36,16 @@ def enum_values(text, first):
     """name -> value of the C enum that starts with `first`"""
     m = re.search(r"enum\s*\{\s*" + first + r"\b(.*?)\}", text, re.S)
     names = [first] + re.findall(r"\b([A-Z][A-Z0-9_]*)\b", m.group(1))
-    return {n: i for i, n in enumerate(names)}
+    return {n: i for i, n in enumerate(dict.fromkeys(names))}    # (MD_N = MD_E1 + 8: MD_E1 stays where it first is)
+
+
+def source(name):
+    """a source file without its comments (a name in one would shift every number after it)"""
+    return re.sub(r"/\*.*?\*/|//[^\n]*", "", (ROOT / "firmware" / "src" / name).read_text(), flags=re.S)
 
 
 def tables():
-    core = (ROOT / "firmware" / "src" / "core.h").read_text()
-    kid = (ROOT / "firmware" / "src" / "kid.c").read_text()
-    mod = (ROOT / "firmware" / "src" / "mod.c").read_text()
+    core, kid, mod = source("core.h"), source("kid.c"), source("mod.c")
     t = {}
     t.update(enum_values(core, "P_LEVEL") if re.search(r"enum\s*\{\s*P_LEVEL", core) else {})
     m = re.search(r"enum\s*\{(.*?P_E0.*?)\}", core, re.S)            # the parameter ids (core.h)

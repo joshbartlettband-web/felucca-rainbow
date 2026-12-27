@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rainbow mode in another language: kid.c with the screen's words, the songs and the note names of tools/lang/LANG.py.
   gen_kid_lang.py LANG OUT.c        (build.py --lang LANG; then felucca.c includes OUT.c, kid_lang.c, for kid.c)
-kid.c stays the English source. Each word to translate is one of its string literals, exactly ("BIG", "YES!", a card
+kid.c stays the English source. Each word to translate is one of its string literals, exactly ("DAY", "YES!", a card
 with its \\n), and must be there, or this stops: a literal that changed in kid.c is a translation to look at again.
 The accented capitals become the bytes kid.c's font has (\\200 .. \\213, its KID_FONT after 4); gen_kid_art.py uses enc()
 for the friends' and the hats' names. FOLLOW's songs are replaced by the language's own, then every other version's

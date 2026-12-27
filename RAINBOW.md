@@ -12,11 +12,11 @@ at the next power-on.
 | Control | What happens |
 | --- | --- |
 | Keys | Play the friend's sound. The note's letter shows big in the band at the bottom, in its own color, and the friend hops. A music staff drops in at the top and writes the note (see below). |
-| PRESETS | Next or previous friend (103 of them, and a secret one; each with its own picture, sound, home sky and favorite beat), a family after another. |
-| OCT- / OCT+ | The family of friends before or after: its first friend slides in and the band says the family's name (DUCKS, PETS, FARM ..; the list is under The friends). An expansion pack is a family of its own, after the others. In HIGH OR LOW these are the answers, and in WRITE they move the cursor. |
+| PRESETS | Next or previous friend (103 of them, and a secret one; each with its own picture, sound, home sky and favorite beat), a family after another. Hold OCT- or OCT+ and turn PRESETS to go a family at a time: the first friend of the next one slides in, the band says the family's name (DUCKS, PETS, FARM ..; the list is under The friends) and the octave stays as it was. An expansion pack is a family of its own, after the others, so it's one step left of Ducky. |
+| OCT- / OCT+ | The keys an octave down or up, two at most each way. Low notes make a big friend, high notes a small one. In GUESS, FOLLOW and the modes after it only the friend's size changes, and so with a drum friend. In HIGH OR LOW these are the answers, and in WRITE they move the cursor. |
 | ALGORITHM | How the keys play, one step per turn (below): 1 FRIEND, 3 FRIENDS, STRUM, ACCORDION, GUESS, FOLLOW, CHORDS, COPY ME, ECHO BEAT, HIGH OR LOW. |
 | SELECT | The beat slower or faster (SLOW, WALK, FAST). |
-| KNOB 1 | Big and small. Low notes make a big friend, high notes a small one. |
+| KNOB 1 | BUDDY: a second, smaller friend sings along with every key, a third above, then a fifth, then an octave (two detents a step). The band's dots count the letters (3, 5, 8; SOLO, the friend alone, is 1) and the staff writes both notes. The third is always a white key's, so it fits the beat. In 1 FRIEND, ACCORDION (its white keys) and FOLLOW; in the other modes a turn shows the mode's name. |
 | KNOB 2 | Day to night. The sky darkens, the sun sets, the moon comes out, and the sound gets softer and darker. |
 | KNOB 3 | Echo. The sound repeats, and copies of the friend follow it around. |
 | KNOB 4 | Wiggle. The sound wobbles (vibrato) and so does the friend. |
@@ -39,7 +39,7 @@ at the next power-on.
 | HOME held 1 s, then KNOB 3 | The STARS (below): how far the next secret is. |
 | HOME held 1 s, then PRESETS | The grown-ups' LOOK-ALIKES: left swaps the friends drawn after TV and film characters for original stand-ins, right brings them back (below). |
 | HOME held 1 s, then KNOB 2 | The grown-ups' NOTE NAMES: the band says DO RE MI FA SOL LA SI instead of C D E F G A B, and back on the next turn (an idea from u/Competitive_Tank_150 in Brazil). Chords too (DO MI SOL, LA# MAJOR). Kept over power-off. KNOB 2 alone is still day and night. |
-| HOME held 1 s, then KNOB 1 | The grown-ups' STAFF: left hides the music staff over the friend (STAFF OFF), right brings it back (STAFF ON). Kept over power-off, in favorites.factory[13][31]. KNOB 1 alone still makes the friend big or small. The cards and WRITE's big staff still show. |
+| HOME held 1 s, then KNOB 1 | The grown-ups' STAFF: left hides the music staff over the friend (STAFF OFF), right brings it back (STAFF ON). Kept over power-off, in favorites.factory[13][31]. KNOB 1 alone is BUDDY. The cards and WRITE's big staff still show. |
 | HOME held 1 s, then SEQ / REC | FOLLOW's FAVORITES (u/recore_87's idea): SEQ goes through every song, and REC puts a heart on the one showing, or takes it off. Let go, and SEQ goes through only the hearted songs (all of them when none is). Up to 32, kept over power-off, each by its tune, so a heart stays on its song when a release adds more. |
 | HOME held 1 s, then SELECT | The grown-ups' KEY: each detent moves the whole toy a half step (KEY C, KEY C#, KEY D .. KEY B). The friend, the beat's bass line, the chords, the songs in FOLLOW and the cheers all move together, like a capo on a guitar, so the white keys still always fit. The letters, colours and staff stay with the keys: in KEY D the red C key plays a D. Good for matching a child's singing voice, or a grown-up's guitar. C# to F go up, F# to B go down, so nothing moves more than half an octave. Drum friends stay as they are. Kept over power-off, in favorites.factory[13][14]. The full Felucca always plays in its own key. SELECT alone still sets the beat's speed. (On the SMK-37: not yet.) An idea from Josh. |
 | MASTER | Volume, up to the VOLUME the grown-ups chose (about half, unless changed). |
@@ -97,8 +97,8 @@ FM-1's settings (the same as for the name and the hat). The SMK-37 counts stars 
 
 Scissors, Beat Bot, Toy Drum, Bongo and Monkey play drum kits: every key is a different drum (Felucca's GM drum map). For them the
 band shows the drum's name (KICK, SNARE, CLAP, HI-HAT, OPEN HAT, TOM, CONGA, RIM, CLAVE, COWBELL, CYMBAL) in its own color instead of
-a note letter, the staff stays quiet (drums are not notes on it), 3 FRIENDS plays one drum a key, and KNOB 1 only changes the
-friend's size: each key always plays the same drum. In WRITE their notes are written as the drums their keys play.
+a note letter, the staff stays quiet (drums are not notes on it), 3 FRIENDS plays one drum a key, and with KNOB 1 a BUDDY hops
+along but plays nothing. OCT- and OCT+ only change the friend's size: each key always plays the same drum. In WRITE their notes are written as the drums their keys play.
 
 ## How loud everything is
 
@@ -113,8 +113,9 @@ singing (3 FRIENDS) play 2.5 dB softer and the ACCORDION's chords softer too, so
 
 When the child plays, a treble clef and five lines drop in at the top of the screen and write the notes as colored heads (the color of the
 letter in the band), left to right, up to 8 of them; the oldest drops off. Keys played together, or a key with ALGORITHM on (three friends), stack as a chord. A
-black key gets a sharp sign, notes below the staff get their ledger lines, and **8VA / 8VB** (or 15MA / 15MB) shows over or under the
-staff when KNOB 1 has moved the keys an octave or two up or down. Each note also shows how long it was held, against the beat: a quick tap is a sixteenth (a stem and two flags), then an eighth, a
+black key gets a sharp sign, notes below the staff get their ledger lines, and **8VA / 8VB** (or 15MA / 15MB) shows over or under
+the staff when OCT- or OCT+ has moved the keys an octave or two. With a BUDDY (KNOB 1)
+its note is written over the key's (left out where it would go off the top of the panel). Each note also shows how long it was held, against the beat: a quick tap is a sixteenth (a stem and two flags), then an eighth, a
 quarter (about one beat), a half (an open head, about two beats) and a whole (an open head with no stem). The note grows through them
 while the key is held, so a long sound can be seen to become a long note (suggested by u/theskyisfalling1 on r/MVaveFM1). The staff is
 in 4/4 (shown after the clef) and draws a barline each time the written notes fill four beats; a note that runs past the bar gets the
@@ -219,7 +220,7 @@ E yellow, F green, G teal, A purple, B pink. Sharps get the color in between.
 
 ## The friends
 
-They come in seventeen families, in this order on PRESETS (OCT- and OCT+ go from one to the next): Ducks (6), Pets
+They come in seventeen families, in this order on PRESETS (with OCT- or OCT+ held, it goes from one to the next): Ducks (6), Pets
 (7), Farm (5), Zoo (9), Birds (4), Pond (6), Ocean (8), Dinos (4), Garden (10), Food (7), Monsters (8), Magic (4),
 Heroes (4), Space (4), Things That Go (6), The Band (7), Dance Squad (5), then an expansion pack's. The lists are
 `FAMILIES` in `gen_kid_art.py`, and the build stops if a friend is in none or in two. Gold Ducky, the secret one, is
@@ -328,6 +329,15 @@ ball at its feet, ready to go. Every note is a yip (ANALOG's PLUCK, the pitch ju
 `TW_MANGO`), under flowers, with a bouncy SKA. Its tail isn't in the picture: the toy draws it behind the body
 (`kid_tail_px`), up at rest, and while Mango sings it wags from side to side (`kf.wag`).
 
+Pixel (release 23, Josh's idea) is a QR code with a face, and a shop scanner's beep. In 1 FRIEND, with nothing playing and
+nothing touched for 4 s, it shows a real QR code over the whole screen (`kid_code_px`), and nothing moves until a key, a
+button or a knob. The code is `CODE` in `tools/gen_kid_art.py`: the packs' page, version 7 with the most error correction
+(H), so Pixel's face fits in the middle. If the page ever moves, make the code again (the call is in the comment there).
+
+The site's pages about the friends are made from the toy itself when the site is published (`web/make_friends_pages.py`): the
+front page's grid, `/under-the-hood/` and `/packs/`. The sounds there are the browser version playing the friend. The one
+thing written by hand is a sentence for each friend, in `tools/hood_words.py`; a new friend needs one.
+
 And the little moves everyone else has (`kid_moves`, `kid_face_px`), with no pictures of their own:
 
 - **Blinks.** Every few seconds a friend closes its eyes for a moment (and now and then blinks twice). The build records where
@@ -373,7 +383,7 @@ plays the drum kit: every key is a different drum.
 
 The pictures are drawn on a roomy canvas, then trimmed, centred and stood on the bottom of a 48 x 48 grid;
 a picture that would not fit stops the build, so none is ever cut off. On the screen they are drawn at 1x,
-1.5x, 2x, 2.5x or 3x (KNOB 1) and kept inside the screen even at their biggest, hopping and wiggling.
+1.5x, 2x, 2.5x or 3x by the octave (a BUDDY at 3/4, 5/8 or 1/2 of that), up to 16 % bigger on a low key and smaller on a high one, and kept inside the screen, hopping and wiggling.
 They are stored a row at a time as runs of one colour (`KID_RLE`: 54 KB for all 112 pictures, friends and stand-ins, from 129 KB), and
 `kid_row` in `kid.c` decodes a row as the screen is drawn, keeping the last 16 rows (about 800 B of RAM).
 
@@ -400,7 +410,7 @@ The first pack, Christmas, has seven: a reindeer with a red nose and a bell (FM6
 (MARIMBA, SKA), a snowy owl in a red scarf (WHEEL's SOFT FLUTE, LULLABY), a peppermint in its wrapper (PHYS's KALIMBA, DISCO; a candy cane
 until release 18), a
 stocking with a toy star peeking out (TINE EP, SHUFFLE), a sleigh full of presents (BELL, TRAIN; Santa has ridden in it,
-waving and singing, since release 20.1, and the ground slides by while its notes sound: `kid_ride` in `kid.c`, which knows
+waving and singing, since release 23.2, and the ground slides by while its notes sound: `kid_ride` in `kid.c`, which knows
 it by its save ID, 133) and
 a Christmas tree with a star and lights that glow (CHOIR AAH, LULLABY), under snowy, starry and confetti skies. Release 18
 added an eighth, a rainbow tree in six stripes with lights that glow (PHYS's BELL TREE, DANCE, under a rainbow), drawn
@@ -412,6 +422,13 @@ basket (SOFT FLUTE, MARCH, under autumn leaves), Goldilocks with her curls and t
 the race with a number 1 on its vest (TRIO's ARP LEAD, BREAK), the frog prince in a gold crown with the golden ball (FM6's
 BRASS, MARCH), the cat with the fiddle from Hey Diddle Diddle (ANALOG's STRINGS, HOEDOWN) and the ugly duckling, grown
 into a swan, which sings from its beak (PHASE's STRING, BOSSA, by the sea). Save IDs 135 to 141.
+
+The third, Prairie (release 22), has eight from the Nebraska prairie: a sandhill crane with a red cap and one wing up
+(PHASE's BRASS with a wide vibrato, SAMBA), a shaggy bison (TRIO's FAT BASS, TRAP), a western meadowlark on a fence post
+(the real flute, each note dropping onto its key, HOEDOWN), a prairie dog at its burrow (LOFI's PULSE LD, a yip, SKA), a
+prairie chicken puffing out its orange cheeks (ANALOG's SINE KEY, whooping up to the key, BREAK), a pronghorn (PHYS's
+MARIMBA, TRAIN), a badger with a striped face and long claws (VOICE's WOW BASS with a little grit, a growl, POLKA) and a
+purple coneflower (FM6's PLUCK, LULLABY). Save IDs 143 to 150.
 
 ## Other languages
 
@@ -477,6 +494,10 @@ installer and browser pages around them are still in English.
   line), then in OUT `python3 tools/video/mix_narration.py VOICE` and `python3 tools/video/compose_howto.py video DEVICE.png
   how-to-play.mp4`, where DEVICE.png is the browser version's FM-1 (`#device`, wide, switched on) screenshotted at 2x.
   Write the lines as they are said (F X, L F O, S E Q), with no direction in them: the voice reads it aloud.
+  `record_wide.mjs` makes the 16:9 ones the same way: `packs`, how to add an expansion pack (`landing/packs-video.mp4`, on
+  the packs' page), and `news`, what's new, for posts. Speak the lines with `narrate.py VOICE packs_narration.json`, then
+  `record_wide.mjs`, `capture_pages.js` (the scenes on the website, filmed on a served copy of the site, with a stand-in for
+  the FM-1), `mix_narration.py` and `compose_wide.py`, which also makes the credit reel. The top of each says how.
 - `landing/`: the site's front page (the one link to share): a demo video, screenshots, the friends and how to try it. The workflow
   copies it to the site's root and fills in the site's address.
   The installer's package is also at `firmware/rainbow-mode.fwsc` (and `LL/firmware/rainbow-mode.fwsc` for each language), a

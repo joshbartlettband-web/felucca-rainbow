@@ -46,8 +46,9 @@ WORDS = {
     "HICCUP": "しゃっくり", "BACKWARDS": "さかさま", "SLEEPY": "ねむねむ", "SQUEAKY": "ちゅうちゅう",
     "GIANT": "きょじん", "FREEZE": "ストップ", "BUZZ": "ブンブン", "CAVE": "どうくつ", "UNDERWATER": "すいちゅう", "MAGIC": "まほう", "ROBOT": "ロボット", "RADIO": "ラジオ",
     # the knobs
-    "BIG": "おおきい", "SMALL": "ちいさい", "DAY": "ひる", "SUNSET": "ゆうがた", "NIGHT": "よる", "ECHO": "エコー",
-    "WIGGLE": "ゆらゆら", "SLOW": "ゆっくり", "WALK": "てくてく", "FAST": "はやい", "MEDIUM": "ふつう",
+    "BIG": "おおきい", "SMALL": "ちいさい", "MEDIUM": "ふつう",
+    "BUDDY": "いっしょに", "SOLO": "ひとり", "DAY": "ひる", "SUNSET": "ゆうがた", "NIGHT": "よる", "ECHO": "エコー",
+    "WIGGLE": "ゆらゆら", "SLOW": "ゆっくり", "WALK": "てくてく", "FAST": "はやい",
     # the beats
     "DANCE": "ダンス", "MARCH": "こうしん", "SPOOKY": "おばけ", "TRAIN": "きしゃ", "LULLABY": "こもりうた",
     "HOEDOWN": "カントリー", "POLKA": "ポルカ", "NO BEAT": "リズムなし",
@@ -67,10 +68,10 @@ WORDS = {
     # the drums' names
     "KICK": "キック", "SNARE": "こだいこ", "CLAP": "はくしゅ", "HI-HAT": "ハイハット", "OPEN HAT": "オープン",
     "RIM": "リム", "COWBELL": "かね", "CYMBAL": "シンバル",
-    # the friends' families (OCT- / OCT+; MAGIC, among the tricks, is one too), and the packs'
+    # the friends' families (OCT held, PRESETS; MAGIC, among the tricks, is one too), and the packs'
     "DUCKS": "あひる", "PETS": "ペット", "FARM": "ぼくじょう", "ZOO": "どうぶつえん", "BIRDS": "とり", "POND": "いけ", "OCEAN": "うみ",
     "DINOS": "きょうりゅう", "GARDEN": "にわ", "FOOD": "おやつ", "MONSTERS": "モンスター", "HEROES": "ヒーロー", "SPACE": "うちゅう",
-    "THINGS THAT GO": "のりもの", "THE BAND": "バンド", "DANCE SQUAD": "ダンス", "CHRISTMAS": "クリスマス", "STORYBOOK": "えほん",
+    "THINGS THAT GO": "のりもの", "THE BAND": "バンド", "DANCE SQUAD": "ダンス", "CHRISTMAS": "クリスマス", "STORYBOOK": "えほん", "PRAIRIE": "プレーリー",
 }
 
 NAMES = {   # the friends (and the look-alikes' stand-ins): one line of 9, or two words of 9 and 15 in all
@@ -95,7 +96,7 @@ NAMES = {   # the friends (and the look-alikes' stand-ins): one line of 9, or tw
     "SEAHORSE": "たつのおとしご", "STARFISH": "ひとで", "SNAIL": "かたつむり", "CATERPILLAR": "いもむし",
     "FIREFLY": "ほたる", "TRICERATOPS": "トリケラ", "STEGOSAURUS": "ステゴ", "PIZZA": "ピザ", "DONUT": "ドーナツ",
     "BANANA": "バナナ", "TRAIN": "きしゃ", "FIRE TRUCK": "しょうぼうしゃ", "SCHOOL BUS": "バス", "HELICOPTER": "ヘリコプター",
-    "GOLD DUCKY": "きんの あひる", "PEACOCK": "くじゃく", "WOBBLE": "ぷるぷる", "QUEEN BUTTERFLY": "じょおうちょう", "BOOMBOX": "ラジカセ", "POM-POM": "ぽんぽん", "STRETCH": "のびのび", "HOT DOG": "ほっとどっぐ", "NOODLE": "ヌードル", "MANGO": "まんごー",
+    "GOLD DUCKY": "きんの あひる", "PEACOCK": "くじゃく", "WOBBLE": "ぷるぷる", "QUEEN BUTTERFLY": "じょおうちょう", "BOOMBOX": "ラジカセ", "POM-POM": "ぽんぽん", "STRETCH": "のびのび", "HOT DOG": "ほっとどっぐ", "NOODLE": "ヌードル", "MANGO": "まんごー", "PIXEL": "ピクセル",
     "SPOTTY PUP": "ぶちの こいぬ", "FOX": "きつね", "FUZZY": "もこもこ", "BIG BLUE": "おおきな あお", "SPIDER": "クモ",
     "PUMPKIN": "かぼちゃ", "CHICK": "ひよこ", "BAT": "こうもり", "HORSE": "うま", "CACTUS": "サボテン",
     "ALIEN": "うちゅうじん", "RAINBOW MOM": "にじの ママ", "GREEN GRANNY": "みどりの おばあちゃん", "PIXIE": "ようせい",

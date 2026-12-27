@@ -3,7 +3,7 @@
 (generativelanguage.googleapis.com; the key comes from the environment's proxy or GEMINI_API_KEY), then checked by
 having a Gemini model transcribe it back: a take whose words differ from the script (a slip, or the direction read
 aloud) is thrown away and spoken again, three times at most, and so is a take far longer than its words need.
-  python3 tools/video/narrate.py OUT_DIR        -> OUT_DIR/voice_NN.wav (24 kHz mono) and OUT_DIR/narration.json
+  python3 tools/video/narrate.py OUT_DIR [LINES.json]   (howto_narration.json if none)   -> OUT_DIR/voice_NN.wav (24 kHz mono) and OUT_DIR/narration.json
 narration.json holds each line's length in ms; record_howto.mjs stretches a scene that is shorter than its line.
 Takes already in OUT_DIR for the same text and voice are kept (a .txt beside each says what it says)."""
 import base64, json, os, re, subprocess, sys, wave
@@ -98,7 +98,7 @@ def one(cfg, i, text, out_dir):
 
 def main():
     out_dir = Path(sys.argv[1]); out_dir.mkdir(parents=True, exist_ok=True)
-    cfg = json.loads((HERE / "howto_narration.json").read_text())
+    cfg = json.loads((Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "howto_narration.json").read_text())
     lines = cfg["lines"]
     with ThreadPoolExecutor(4) as ex:
         res = list(ex.map(lambda a: one(cfg, a[0], a[1], out_dir), enumerate(lines)))

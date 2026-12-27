@@ -16,13 +16,52 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
-## 20.1 · Triceratops · December 24, 2026
+## 23.2 · Whale · December 27, 2026
 
 - Santa is in the sleigh. He's up front, waving a green mitten, with the sack of presents behind him, and he blinks and
   sings like the other friends. Songs written with the sleigh play as before.
 - The sleigh goes somewhere now. While you play, the snowy hills and pines slide by underneath, and when you stop it
   glides to a halt. BACKWARDS sends it the other way.
-- Already have the Christmas pack? Update to 20.1, then add the pack again from the installer to pick Santa up.
+- Already have the Christmas pack? Update to 23.2, then add the pack again from the installer to pick Santa up.
+
+## 23.1 · Whale · December 25, 2026
+
+- OCT- and OCT+ move the keys an octave down and up again, two each way, and the friend grows and shrinks with them. The
+  staff writes 8VA or 8VB. Since release 21 there had been no way to change octaves.
+- Families are on PRESETS now. Hold OCT- or OCT+ and turn PRESETS to go a family at a time. The octave stays where it was.
+- The friends in a pack are one step to the left of Ducky on PRESETS.
+- KNOB 1 is still the buddy, and it sings along in any octave.
+
+## 23 · Whale · December 25, 2026
+
+- A new friend, Pixel: a QR code with a face, in the SPACE family after the Robot. Leave it alone for a few seconds and it
+  holds up a real QR code that a phone can scan. It opens the new page about the expansion packs. Any key brings Pixel
+  back.
+- The website has an Under the hood page. Tap any friend, the packs' too, to hear it and see what its sound is made of.
+- The expansion packs have a page of their own, with every pack's friends and how to add them. It works on any phone,
+  though putting a pack on still takes Chrome or Edge on a computer or an Android phone.
+- A short video on that page shows how to add a pack. The installer links to it.
+
+## 22 · Vacuum · December 25, 2026
+
+- A third expansion pack, Prairie, with eight friends from Nebraska: a sandhill crane, a bison, a meadowlark (the state
+  bird, on a fence post), a prairie dog at the door of its burrow, a prairie chicken with its orange cheeks puffed out,
+  a pronghorn, a badger and a purple coneflower. The meadowlark plays a flute to a hoedown, the prairie dog yips and the
+  badger growls.
+- An FM-1 still holds one pack at a time, so adding Prairie takes Christmas or Storybook off. It's in the browser version
+  too.
+
+## 21 · Unicorn · December 24, 2026
+
+- KNOB 1 brings in a buddy. Turn it up and a second, smaller friend stands beside yours and sings along with every key:
+  a third above, then a fifth, then an octave. One key makes harmony, and the staff writes both notes. Turn it back down
+  and your friend sings alone.
+- It works in 1 FRIEND, in ACCORDION's tune and in FOLLOW, so the songs can be sung as duets. A drum friend's buddy just
+  hops along.
+- Every friend gets a little bigger on low keys and a little smaller on high ones.
+- KNOB 1 used to move the keys up and down an octave, which OCT- and OCT+ did too until release 20. The keys now always
+  play their own notes. SQUEAKY and GIANT still take the friend an octave up or down.
+- With a buddy, Robot uses his robot sound instead of saying the letters.
 
 ## 20 · Triceratops · December 24, 2026
 

@@ -51,8 +51,9 @@ WORDS = {
     "FREEZE": "ЗАМРИ", "BUZZ": "ЖУЖЖАНИЕ", "CAVE": "ПЕЩЕРА", "UNDERWATER": "ПОД ВОДОЙ", "MAGIC": "ВОЛШЕБСТВО",
     "ROBOT": "РОБОТ", "RADIO": "РАДИО",
     # the knobs
-    "BIG": "БОЛЬШОЙ", "SMALL": "МАЛЕНЬКИЙ", "DAY": "ДЕНЬ", "SUNSET": "ЗАКАТ", "NIGHT": "НОЧЬ", "ECHO": "ЭХО",
-    "WIGGLE": "КАЧКА", "SLOW": "МЕДЛЕННО", "WALK": "ШАГОМ", "FAST": "БЫСТРО", "MEDIUM": "СРЕДНЕ",
+    "BIG": "БОЛЬШОЙ", "SMALL": "МАЛЕНЬКИЙ", "MEDIUM": "СРЕДНЕ",
+    "BUDDY": "ДУЭТ", "SOLO": "СОЛО", "DAY": "ДЕНЬ", "SUNSET": "ЗАКАТ", "NIGHT": "НОЧЬ", "ECHO": "ЭХО",
+    "WIGGLE": "КАЧКА", "SLOW": "МЕДЛЕННО", "WALK": "ШАГОМ", "FAST": "БЫСТРО",
     # the beats
     "DANCE": "ТАНЕЦ", "MARCH": "МАРШ", "SPOOKY": "ПРИВИДЕНИЕ", "TRAIN": "ПОЕЗД", "LULLABY": "КОЛЫБЕЛЬНАЯ",
     "HOEDOWN": "КАНТРИ", "POLKA": "ПОЛЬКА", "NO BEAT": "БЕЗ БИТА",
@@ -75,11 +76,11 @@ WORDS = {
     # the drums' names
     "KICK": "БОЧКА", "SNARE": "РАБОЧИЙ", "CLAP": "ХЛОПОК", "HI-HAT": "ХАЙ-ХЭТ", "OPEN HAT": "ОТКРЫТЫЙ ХЭТ", "RIM": "ОБОД",
     "COWBELL": "КОВБЕЛЛ", "CYMBAL": "ТАРЕЛКА",
-    # the friends' families (OCT- / OCT+; MAGIC, among the tricks, is one too), and the packs'
+    # the friends' families (OCT held, PRESETS; MAGIC, among the tricks, is one too), and the packs'
     "DUCKS": "УТКИ", "PETS": "ПИТОМЦЫ", "FARM": "ФЕРМА", "ZOO": "ЗООПАРК", "BIRDS": "ПТИЦЫ", "POND": "ПРУД",
     "OCEAN": "МОРЕ", "DINOS": "ДИНОЗАВРЫ", "GARDEN": "САД", "FOOD": "ЕДА", "MONSTERS": "МОНСТРЫ", "HEROES": "ГЕРОИ",
     "SPACE": "КОСМОС", "THINGS THAT GO": "ТРАНСПОРТ", "THE BAND": "ГРУППА", "DANCE SQUAD": "ТАНЦЫ",
-    "CHRISTMAS": "РОЖДЕСТВО", "STORYBOOK": "СКАЗКИ",
+    "CHRISTMAS": "РОЖДЕСТВО", "STORYBOOK": "СКАЗКИ", "PRAIRIE": "ПРЕРИЯ",
 }
 
 NAMES = {   # the friends (and the look-alikes' stand-ins): one line of 13, or two words of 13 and 15 in all
@@ -106,7 +107,7 @@ NAMES = {   # the friends (and the look-alikes' stand-ins): one line of 13, or t
     "DONUT": "ПОНЧИК", "BANANA": "БАНАН", "TRAIN": "ПОЕЗД", "FIRE TRUCK": "ПОЖАРНАЯ МАШИНА", "SCHOOL BUS": "АВТОБУС",
     "HELICOPTER": "ВЕРТОЛЁТ", "GOLD DUCKY": "ЗОЛОТОЙ УТЁНОК", "PEACOCK": "ПАВЛИН",
     "WOBBLE": "ЖЕЛЕЙКА", "QUEEN BUTTERFLY": "КОРОЛЕВА БАБОЧЕК", "BOOMBOX": "МАГНИТОФОН", "POM-POM": "ПОМПОН",
-    "STRETCH": "ПРУЖИНКА", "HOT DOG": "ХОТ-ДОГ", "NOODLE": "НУДЛ", "MANGO": "МАНГО",
+    "STRETCH": "ПРУЖИНКА", "HOT DOG": "ХОТ-ДОГ", "NOODLE": "НУДЛ", "MANGO": "МАНГО", "PIXEL": "ПИКСЕЛЬ",
     "SPOTTY PUP": "ПЯТНИСТЫЙ ЩЕНОК", "FOX": "ЛИСА", "FUZZY": "ПУШИСТИК", "BIG BLUE": "БОЛЬШОЙ СИНИЙ", "SPIDER": "ПАУК",
     "PUMPKIN": "ТЫКВА", "CHICK": "ЦЫПЛЁНОК", "BAT": "ЛЕТУЧАЯ МЫШЬ", "HORSE": "ЛОШАДЬ", "CACTUS": "КАКТУС",
     "ALIEN": "ИНОПЛАНЕТЯНИН", "RAINBOW MOM": "МАМА-РАДУГА", "GREEN GRANNY": "ЗЕЛЁНАЯ БАБУЛЯ", "PIXIE": "ФЕЯ",

@@ -20,6 +20,14 @@ def main():
     vdir = sys.argv[1]
     game, rate = read("audio.wav")
     said = json.load(open("captions.json"))["said"]
+    try:                                                     # (a sound played on a filmed page: capture_pages.js)
+        s = json.load(open("pages.json")).get("sound")
+    except FileNotFoundError:
+        s = None
+    if s:
+        x, a = np.fromfile(s["file"], dtype=np.float32), int(s["t"] * rate)
+        n = min(len(x), len(game) - a)
+        game = game.copy(); game[a:a + n] += x[:n, None]
     voice = np.zeros(len(game), dtype=np.float32)
     talking = np.zeros(len(game), dtype=np.float32)
     for at_ms, i in said:
@@ -35,7 +43,8 @@ def main():
         voice[a:a + n] += v[:n]
         talking[a:a + n] = 1
     k = int(FADE * rate)                                     # the ducking, smoothed both ways
-    env = np.convolve(talking, np.ones(k) / k, mode="same")
+    c = np.concatenate([np.zeros(k // 2 + 1), np.cumsum(talking, dtype=np.float64), np.full(k - k // 2 - 1, talking.sum())])
+    env = ((c[k:] - c[:-k]) / k).astype(np.float32)          # (a moving average; np.convolve takes minutes)
     env = np.clip(env * 2, 0, 1)
     gain = GAME - (GAME - GAME_UNDER) * env
     mix = game * gain[:, None] + voice[:, None]
