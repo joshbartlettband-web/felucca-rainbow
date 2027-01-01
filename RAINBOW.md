@@ -152,6 +152,28 @@ The song is kept when the FM-1 is switched off: in 58 bytes of the settings that
 stopped) and when WRITE is left. A column is a beat (a quarter note); each friend plays on its own track (tracks 1 to 3, the
 drums on 4), through Felucca's own sequencer.
 
+## THE LIBRARY: eight songs, and a train of them
+
+Hold **SAVE for 2 seconds** (the band counts down): the librarian, a mouse in glasses, shows eight books, one for each white
+key from C4 to C5. From WRITE the song goes into a book first. The librarian is not a friend: PRESETS never meets it.
+
+| In the library | What happens |
+| --- | --- |
+| White keys C4 to C5 | The book of that color: a wagon for it joins the train (12 at most), and the train starts if it was stopped. |
+| PLAY | The train from its first wagon, over and over. PLAY again stops. |
+| HOME | Takes the last wagon off. |
+| OCT- / OCT+ | Another book, without a wagon. |
+| SAVE | Opens the chosen book in WRITE. Every change there is kept in the book. |
+| REC held 2 s | Empties the chosen book, and takes its wagons off. |
+| SAVE held 2 s, or PRESETS | Back to playing. |
+
+In WRITE, REC held 2 s still starts a new song; the old one stays in its book. A song that has no book goes into a free one
+when another book is opened; with the shelf full, the book doesn't open.
+
+The books and the train are one storage object (`OBJ_KIDLIB`, 488 bytes) in the two sectors of project 4, told apart by its
+type. So project 4 of the full Felucca is lost when the first book is kept, and saving project 4 there can take the books'
+place. `web/emu/kid_library_test.mjs` checks it all.
+
 ## Low battery
 
 When the battery runs low, a little battery shows at the top right of the band, so a grown-up knows to charge it: one

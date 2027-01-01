@@ -89,6 +89,7 @@ static volatile uint8_t kb_strum_root, kb_strum_minor;   /* the chord picked (a 
 /* Rainbow mode's sub octave (kid.c kid_sub): a key also plays, quietly, an octave under its lowest note on track 3
  * (KB_SUB_TRK), so the small speaker and children's headphones get some warmth under the friend */
 #define KB_SUB_TRK 2u
+static volatile uint8_t kb_mute;      /* (Rainbow mode's library, kid.c kl_*: the keys pick books, no notes) */
 static volatile uint8_t kb_sub_on;
 static uint8_t kb_sub[27];                        /* the sub note key k started, 0 none */
 /* Rainbow mode's BUDDY (kid.c, KNOB 1): a second friend sings along above track 1's key: 1 a third, 2 a fifth, 3 an
@@ -760,7 +761,7 @@ static void keyboard_block(void)
             continue;
         if ((cur >> k) & 1u) {                    /* the selected track; the key-up goes to the same one */
             kb_trk[k] = kb_accord && kb_accord_trk && ((0x54Au >> ((53u + k) % 12u)) & 1u) ? kb_accord_trk : song.sel;
-            if (kb_asleep) {                      /* (SCREEN OFF: the wake press is swallowed) */
+            if (kb_asleep || kb_mute) {                      /* (SCREEN OFF: the wake press is swallowed) */
                 kb_note[k] = KB_SILENT;
                 continue;
             }
