@@ -1329,9 +1329,10 @@ static uint32_t kid_vol_level(void)
     return l >= 1u && l <= 8u ? l : KID_VOL_DEF;
 }
 
-/* every main-loop pass (main.c, web_frame), after master_poll: MASTER at most the VOLUME's level, and the limiter's
- * ceiling a little over what a plain note makes at that MASTER: an effect that raises the volume (an octave down, a
- * frozen or repeated chord) is held to it. Out of Rainbow mode it is the full Felucca's again */
+/* every main-loop pass (main.c, web_frame), after master_poll: MASTER at most the VOLUME's level (master.c maps the
+ * whole knob to it), and the limiter's ceiling a little over what a plain note makes at that MASTER: an effect that
+ * raises the volume (an octave down, a frozen or repeated chord) is held to it. Out of Rainbow mode it is the full
+ * Felucca's again */
 static void kid_master(void)
 {
     int32_t c;
@@ -1340,9 +1341,6 @@ static void kid_master(void)
         return;
     }
     c = KID_VOL_CAP[kid_vol_level() - 1u];
-#if BOARD_SMK37
-    kid_smk_master_cap(c);
-#endif
     if (song.master_q12 > (uint32_t)c)
         song.master_q12 = (uint32_t)c;
     c = (int32_t)song.master_q12 * (int32_t)KID_LIM_X2 / 2;
