@@ -1052,6 +1052,25 @@ static void settings_poll(void)
 #endif
 }
 
+/* Rainbow mode's song books (kid.c kl_*), OBJ_KIDLIB: nothing to do without flash */
+static int kidlib_load(void *dst, uint32_t n)
+{
+#if FELUCCA_FLASH
+    return flash_ok ? st_load(OBJ_KIDLIB, dst, n) : -1;
+#else
+    return -1;
+#endif
+}
+
+static int kidlib_save(const void *src, uint32_t n)
+{
+#if FELUCCA_FLASH
+    return flash_ok ? st_save(OBJ_KIDLIB, src, n) : 0;
+#else
+    return 0;
+#endif
+}
+
 static void settings_save(void)
 {
 #if FELUCCA_FLASH

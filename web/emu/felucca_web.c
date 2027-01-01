@@ -522,6 +522,9 @@ EXPORT uint32_t web_kid_beat(void) { return kid.beat; }
 EXPORT uint32_t web_kid_wat(void) { return (uint32_t)kw_at(); }
 EXPORT uint32_t web_kid_wlen(void) { return kw_len(); }                               /* (kid_test.mjs: WRITE's loop, in columns) */
 EXPORT uint32_t web_kid_wnote(uint32_t c, uint32_t j) { return kw.note[c % KW_COLS][j & 1u]; }
+EXPORT uint32_t web_kid_lib(void) { return kl.on | (uint32_t)kl.sel << 4 | (uint32_t)lib.n << 8 | (uint32_t)kl.pos << 16 | (uint32_t)lib.cur << 24; }   /* (kid_test.mjs: the library) */
+EXPORT uint32_t web_kid_book(uint32_t i) { return (uint32_t)kl_full(i % KL_N); }
+EXPORT uint32_t web_kid_cover(uint32_t i) { return kl_fr(i % KL_N); }
 EXPORT uint32_t web_kid_wbeat(void) { return kw.beat; }                             /* (kid_test.mjs: WRITE's beat) */
 EXPORT void web_kid_win(void) { kid_win(0); }                                         /* (kid_test.mjs: a game won) */
 EXPORT uint32_t web_kid_hat(void) { return KID_HAT; }

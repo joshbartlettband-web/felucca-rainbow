@@ -29,6 +29,7 @@
  *   REC         the next sky (rainbow, stars, hearts, bubbles, flowers, confetti, clouds, snow, leaves, desert), with
  *               confetti
  *   HOME        a surprise friend
+ *   SAVE 2 s    THE LIBRARY: eight song books and a train to play them one after another (kl_*, below)
  *   SAVE        WRITE: the child writes a song on a big staff, each note a friend (kw_*, below); SAVE again, back
  *   THE STAFF   a treble clef drops in at the top when the child plays, and writes the notes as coloured noteheads, up to 8,
  *               chords stacked, black keys with a # or a b as the band spells them, ledger lines, 8VA / 8VB over the
@@ -508,7 +509,8 @@ static const int8_t KID_SIN[32] = {0, 25, 49, 71, 90, 106, 117, 125, 127, 125, 1
                                    0, -25, -49, -71, -90, -106, -117, -125, -127, -125, -117, -106, -90, -71, -49, -25};
 
 enum { KH_NONE, KH_BUDDY, KH_NIGHT, KH_ECHO, KH_WIGGLE, KH_SPEED, KH_CHORD, KH_SPARKLE, KH_BEAT, KH_VOLUME, KH_NEWSONG, KH_SONG,
-       KH_LOOK, KH_HAT, KH_STARS, KH_NEWHAT, KH_NEWFRIEND, KH_NEWSKY, KH_NOTES, KH_STAFF, KH_KEY, KH_ABOUT, KH_FAMILY, KH_SIZE };
+       KH_LOOK, KH_HAT, KH_STARS, KH_NEWHAT, KH_NEWFRIEND, KH_NEWSKY, KH_NOTES, KH_STAFF, KH_KEY, KH_ABOUT, KH_FAMILY, KH_SIZE,
+       KH_KEPT, KH_FULL, KH_LONG, KH_EMPTY, KH_ERASED };
 enum { KB_NAME, KB_NOTE, KB_HINT, KB_CHORD };
 /* ALGORITHM: how the keys play (kid_mode_set). CHOIR: three friends sing a chord; STRUM: an Omnichord (seq.c
  * kb_strum_map); GUESS: an ear game; FOLLOW: songs to learn, the next key lit */
@@ -648,6 +650,32 @@ static struct {
     int16_t col, hx, hy;                /* the playing column drawn last (-1 none); where the hopping friend was */
     uint8_t hop_fr;                     /* the friend hopping along (the playing column's) */
 } kw = {.col = -1};
+
+/* THE LIBRARY: eight song books on the librarian's shelf, a white key each (C4 .. C5), and a train of them to play one
+ * after another. SAVE held 2 s opens it, counting down in the band; from WRITE the song goes into a book first. Held again: out. The librarian is a picture, not a friend: PRESETS never meets it. Kept in flash as OBJ_KIDLIB (storage.c) */
+#define KL_N 8u
+#define KL_TRAIN 12u
+#define KL_SONG 58u                     /* a song's bytes (kw_pack) */
+#define KL_MAGIC 0x31424C4Bu            /* "KLB1" */
+#define KL_TAP_MS 700u                  /* SAVE let go before this: a tap; after it the band counts down */
+#define KL_HOLD_MS 2000u                /* SAVE held: to the library, from playing and from WRITE, and out of it */
+static struct {
+    uint32_t magic;
+    uint8_t cur;                        /* the book WRITE's song is in, + 1; 0: in none yet */
+    uint8_t n;                          /* the train's wagons */
+    uint8_t rsv[2];
+    uint8_t train[KL_TRAIN];            /* .. a book each */
+    uint8_t book[KL_N][KL_SONG];
+} lib;
+static struct {
+    uint8_t on, sel, pos, load;         /* the shelf is up; the book chosen; the wagon playing; 1: load it, 2: start it */
+    uint8_t dirty, sv, rec, last;       /* lib to be written; SAVE, REC are down; the last column was playing */
+    uint8_t hop;                        /* the book playing is up */
+    char txt[16];                       /* the countdown's word */
+    uint8_t cover[KL_N];                /* a friend on each book (kl_draw) */
+    uint32_t sv_ms, rec_ms, try_ms, sig;
+    const uint8_t *src;                 /* kw_bits_get reads this song (0: WRITE's own) */
+} kl;
 
 /* ---------------------------------------------------------------- expansion packs
  * A pack is more friends for those who want them (Christmas ..): tools/make_pack.py makes one from tools/packs/NAME.py,
@@ -1349,6 +1377,9 @@ static void kid_master(void)
     lim_t = c < 400 ? 400 : c > LIM_T ? LIM_T : c;
 }
 
+static void kl_boot(void);
+static void kl_leave(void);
+static void kl_write(void);
 static void kid_enter(void)
 {
     fx_warm = 1;                                  /* (fx.c: the highs softened while Rainbow mode plays) */
@@ -1363,6 +1394,7 @@ static void kid_enter(void)
     kid_friend(kid.fr);
     kid_key_apply();
     kid.hello_ms = fm1_ms | 1u;
+    kl_boot();
 }
 
 static int autosave_boot(int allowed);           /* (project.c) */
@@ -1380,8 +1412,11 @@ static void kid_leave(void)
         kid.star_dirty = 0;
         settings_save();
     }
+    if (kl.on)
+        kl_leave();
     if (kw.on)
         kw_leave();
+    kl_write();
     kid.bud = 0;
     kid_mode_set(KM_ONE);                         /* (the keys back to their own notes: STRUM and BUDDY off) */
     kid.on = 0;
@@ -1732,7 +1767,7 @@ static uint32_t kw_bits_get(uint32_t *at, uint32_t n)
 {
     uint32_t v = 0, i;
     for (i = 0; i < n; i++, (*at)++)
-        v |= ((*kw_byte(*at >> 3) >> (*at & 7u)) & 1u) << i;
+        v |= (((kl.src ? kl.src[*at >> 3] : *kw_byte(*at >> 3)) >> (*at & 7u)) & 1u) << i;
     return v;
 }
 
@@ -1863,6 +1898,12 @@ static void kw_save(void)
         return;
     kw.dirty = 0;
     kw_pack();
+    if (lib.cur) {                                                /* (its book too) */
+        uint32_t i;
+        for (i = 0; i < KL_SONG; i++)
+            lib.book[lib.cur - 1u][i] = kw_empty() ? 0u : *kw_byte(i);
+        kl.dirty = 1;
+    }
     settings_save();                                             /* (written now, or once the transport stops) */
 }
 
@@ -2015,6 +2056,328 @@ static void kw_clear(void)
     kw.cur = 0;
     kw.floor = 0;
     kw_changed();
+}
+
+/* ---------------------------------------------------------------- THE LIBRARY: the songs, in books */
+static int kidlib_load(void *dst, uint32_t n);                    /* (project.c) */
+static int kidlib_save(const void *src, uint32_t n);
+static void kid_cheer(uint32_t big);
+static const uint8_t KL_KEY[KL_N] = {7, 9, 11, 12, 14, 16, 18, 19};   /* a book's key: C4 D4 E4 F4 G4 A4 B4 C5 */
+
+static int kl_full(uint32_t i) { return lib.book[i][0] != 0u; }      /* (the version is in a song's first 4 bits) */
+
+static uint32_t kl_notes_at(uint32_t ver) { return ver >= 4u ? 38u : ver == 3u ? 35u : ver == 2u ? 34u : 31u; }   /* (kw_pack:
+                                                                   * past the band, the tempo and the beat) */
+
+static uint32_t kl_fr(uint32_t i)                                /* the friend on a book's cover: its first note's */
+{
+    uint32_t at, c, v = 0, ver = lib.book[i][0] & 15u, w = ver >= 4u ? 8u : ver >= 2u ? 7u : 6u;
+    kl.src = lib.book[i];
+    at = kl_notes_at(ver);
+    for (c = 0; c < KW_COLS; c++) {
+        uint32_t x = kw_bits_get(&at, 13);
+        if (x / 28u % 28u) {
+            at = 4u + x / 784u / 3u % 3u * w;
+            v = kw_bits_get(&at, w);
+            break;
+        }
+    }
+    kl.src = 0;
+    return v ? kid_of_save_id(v) : 0u;
+}
+
+static void kl_boot(void)                                         /* the books from flash; damaged or none: an empty shelf */
+{
+    uint32_t i;
+    if (kidlib_load(&lib, sizeof lib) != (int)sizeof lib || lib.magic != KL_MAGIC)
+        memset(&lib, 0, sizeof lib);
+    lib.magic = KL_MAGIC;
+    if (lib.cur > KL_N)
+        lib.cur = 0;
+    if (lib.n > KL_TRAIN)
+        lib.n = 0;
+    for (i = 0; i < lib.n; i++)
+        if (lib.train[i] >= KL_N)
+            lib.n = 0;
+    for (i = 0; i < KL_N; i++)
+        if ((lib.book[i][0] & 15u) < 1u || (lib.book[i][0] & 15u) > 4u)
+            lib.book[i][0] = 0;
+}
+
+static void kl_write(void)                                        /* to flash, never while it plays (as settings_poll) */
+{
+    if (!kl.dirty || song.playing || chain_busy() || transport_req || (kl.try_ms && fm1_ms - kl.try_ms < 1000u))
+        return;
+    kl.try_ms = 0;
+    if (kidlib_save(&lib, sizeof lib) == 0)
+        kl.dirty = 0;
+    else
+        kl.try_ms = fm1_ms | 1u;                                  /* (again in a second) */
+}
+
+static int kl_own(void)                                           /* WRITE's song has notes (as it was last packed) */
+{
+    uint32_t at = 0, c, ver = kw_bits_get(&at, 4);
+    if (ver < 1u || ver > 4u)
+        return 0;
+    at = kl_notes_at(ver);
+    for (c = 0; c < KW_COLS; c++) {
+        uint32_t x = kw_bits_get(&at, 13);
+        if (x % 28u || x / 28u % 28u)
+            return 1;
+    }
+    return 0;
+}
+
+static int kl_keep(uint32_t not)                                  /* WRITE's song into a free book (never `not`): 1 kept */
+{
+    uint32_t i, k;
+    for (i = 0; i < KL_N && (kl_full(i) || i == not); i++)
+        ;
+    if (i == KL_N)
+        return 0;
+    for (k = 0; k < KL_SONG; k++)
+        lib.book[i][k] = *kw_byte(k);
+    lib.cur = (uint8_t)(i + 1u);
+    kl.dirty = 1;
+    return 1;
+}
+
+static void kl_enter(void)                                        /* the shelf: WRITE's band and sequencer, its own screen */
+{
+    uint32_t i;
+    kw_enter();
+    for (i = 0; i < KW_COLS; i++)
+        kw.note[i][0] = kw.note[i][1] = 0;
+    kw_commit();
+    kw.dirty = 0;
+    kw.loaded = 0;                                                /* (WRITE reads its own song again) */
+    kl.on = 1;
+    kb_mute = 1;                                                  /* (the keys pick books: no notes) */
+    kl.load = kl.last = kl.rec = 0;
+    kl.pos = 0;
+    kl.sel = lib.cur ? (uint8_t)(lib.cur - 1u) : 0u;
+    kl.sig = 0;
+    kid.full = 1;
+    kid.party_ms = fm1_ms | 1u;
+}
+
+static void kl_leave(void)
+{
+    kl.on = kl.load = 0;
+    kb_mute = 0;
+    kw.dirty = 0;                                                 /* (a book that played is not WRITE's song) */
+    kw_leave();
+    kw.loaded = 0;
+}
+
+static void kl_open(void)                                         /* the chosen book, in WRITE */
+{
+    uint32_t i, f = kid.fr;
+    if (lib.cur != kl.sel + 1u && !lib.cur && kl_own() && !kl_keep(kl.sel)) {
+        kid_hint(KH_FULL);                                        /* (the song in WRITE has no book and no room for one) */
+        return;
+    }
+    if (lib.cur != kl.sel + 1u) {
+        for (i = 0; i < KL_SONG; i++)
+            *kw_byte(i) = lib.book[kl.sel][i];
+        lib.cur = (uint8_t)(kl.sel + 1u);
+        kl.dirty = 1;
+    }
+    if (kl_full(kl.sel))
+        f = kl_fr(kl.sel);
+    kl_leave();
+    settings_save();                                              /* (WRITE's own copy) */
+    if (f != kid.fr)
+        kid_friend(f);
+    kw_enter();
+    kid.party_ms = fm1_ms | 1u;
+}
+
+static void kl_hold(void)                                         /* SAVE held: WRITE's song into its book, and the shelf; there, out */
+{
+    uint32_t h = KH_NONE;
+    if (kl.on) {
+        kl_leave();
+        return;
+    }
+    if (kw.on) {
+        if (!kw_empty()) {
+            kw.dirty = 1;
+            h = KH_KEPT;
+        }
+        kw_leave();                                               /* (kw_save: its bytes, and its book if it has one) */
+        if (h == KH_KEPT && !lib.cur && !kl_keep(KL_N))
+            h = KH_FULL;
+    }
+    kl_enter();
+    if (h != KH_NONE)
+        kid_hint(h);
+    if (h == KH_KEPT)
+        kid_cheer(0);
+}
+
+static void kl_go(uint32_t pos)                                   /* the train from wagon pos */
+{
+    if (!lib.n)
+        return;
+    kl.pos = (uint8_t)(pos % lib.n);
+    kl.load = 1;
+    kl.last = 0;
+    if (song.playing)
+        transport_req = 2;
+}
+
+static void kl_stop(void)
+{
+    kl.load = 0;
+    if (song.playing || transport_req)
+        transport_req = 2;
+}
+
+static void kl_uncouple(void)                                     /* the last wagon off */
+{
+    if (!lib.n)
+        return;
+    lib.n--;
+    kl.dirty = 1;
+    if (!lib.n)
+        kl_stop();
+    else if (kl.pos >= lib.n && (song.playing || kl.load))
+        kl_go(0);
+    else if (kl.pos >= lib.n)
+        kl.pos = 0;
+}
+
+static void kl_erase(uint32_t b)                                  /* a book emptied, and its wagons off the train */
+{
+    uint32_t i, n = 0;
+    kl_stop();
+    for (i = 0; i < KL_SONG; i++)
+        lib.book[b][i] = 0;
+    for (i = 0; i < lib.n; i++)
+        if (lib.train[i] != b)
+            lib.train[n++] = lib.train[i];
+    lib.n = (uint8_t)n;
+    kl.pos = 0;
+    if (lib.cur == b + 1u) {                                      /* (WRITE had it open: an empty song there too) */
+        for (i = 0; i < KL_SONG; i++)
+            *kw_byte(i) = 0;
+        lib.cur = 0;
+        settings_save();
+    }
+    kl.dirty = 1;
+    kid_hint(KH_ERASED);
+}
+
+static uint32_t kl_lit(uint32_t now)                              /* the keys: a full book's is lit, the one playing blinks */
+{
+    uint32_t i, m = 0;
+    for (i = 0; i < KL_N; i++)
+        if (kl_full(i) && !(song.playing && lib.n && lib.train[kl.pos] == i && (now / 200u) & 1u))
+            m |= 1u << KL_KEY[i];
+    return m;
+}
+
+static int kl_button(uint32_t b)                                  /* the shelf's buttons: 1 if it took it */
+{
+    switch (b) {
+    case B_PLAY:                                                  /* the train, from its first wagon; again, stop */
+        if (song.playing || kl.load)
+            kl_stop();
+        else if (lib.n)
+            kl_go(0);
+        else
+            kid_hint(KH_EMPTY);
+        return 1;
+    case B_OCTDN:
+    case B_OCTUP:                                                 /* another book, with no wagon for it */
+        if (kid.vol_open)
+            return 0;
+        kl.sel = (uint8_t)((kl.sel + (b == B_OCTUP ? 1u : KL_N - 1u)) % KL_N);
+        return 1;
+    case B_REC:                                                   /* held 2 s: the chosen book emptied */
+        kl.rec = 1;
+        kl.rec_ms = fm1_ms;
+        return 1;
+    case B_SEQ:
+    case B_ARP:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+static void kl_poll(uint32_t held, uint32_t home, uint32_t notes)
+{
+    uint32_t i, sv = (held >> panel.btn[B_SAVE]) & 1u;
+    if (kl.sv && (held & home)) {                                 /* (HOME + SAVE: the way out, not this) */
+        kl.sv = 0;
+    } else if (kl.sv && sv && fm1_ms - kl.sv_ms >= KL_HOLD_MS) {
+        kl.sv = 0;
+        kl_hold();
+    } else if (kl.sv && !sv) {                                    /* a tap (let go while it counts down: nothing) */
+        kl.sv = 0;
+        if (fm1_ms - kl.sv_ms >= KL_TAP_MS)
+            kid.full = 1;
+        else if (kl.on)
+            kl_open();
+        else if (kw.on)
+            kw_leave();
+        else
+            kw_enter();
+        kid.party_ms = fm1_ms | 1u;
+    }
+    kl_write();
+    if (!kl.on)
+        return;
+    if (kl.rec && !((held >> panel.btn[B_REC]) & 1u))
+        kl.rec = 0;
+    if (kl.rec && fm1_ms - kl.rec_ms > 2000u) {
+        kl.rec = 0;
+        kl_erase(kl.sel);
+    }
+    for (i = 0; i < KL_N; i++) {                                  /* a key: its book, and a wagon for it */
+        if (!((notes >> KL_KEY[i]) & 1u))
+            continue;
+        kl.sel = (uint8_t)i;
+        if (!kl_full(i)) {
+            kid_hint(KH_EMPTY);
+        } else if (lib.n == KL_TRAIN) {
+            kid_hint(KH_LONG);
+        } else {
+            lib.train[lib.n++] = (uint8_t)i;
+            kl.dirty = 1;
+            if (!song.playing && !kl.load)
+                kl_go(lib.n - 1u);
+        }
+    }
+    if (kl.load == 1u && !song.playing && !transport_req) {       /* stopped: the wagon's song in, and go */
+        uint32_t s;
+        kl.src = lib.book[lib.train[kl.pos]];
+        kw_unpack();
+        kl.src = 0;
+        song.g[G_BPM] = kw.bpm;
+        for (s = 0; s < 3u; s++)
+            kw_track_sound(s);
+        if (kw.beat)
+            kid.beat = (uint8_t)(kw.beat - 1u);
+        kid_beat_load();
+        kw_commit();
+        kw.dirty = 0;
+        kl.load = 2;
+        transport_req = 1;
+    } else if (kl.load == 2u && song.playing) {
+        kl.load = 0;
+    } else if (!kl.load && song.playing && !transport_req && lib.n > 1u) {   /* a song's end: the next wagon. Stopped in the
+                                                                   * last beat's last moments, so its first note isn't heard again */
+        uint32_t len = trk[0].p[P_SLEN] > 0 ? (uint32_t)trk[0].p[P_SLEN] : 1u, idx = trk[0].seq_idx, pos = trk[0].seq_pos;
+        uint32_t beat = 44100u * 60u / (uint32_t)(song.g[G_BPM] > 0 ? song.g[G_BPM] : 120);
+        if (idx + 1u == len && pos < 0x7FFFFFFFu)
+            kl.last = 1;
+        if (kl.last && (idx + 1u != len || (pos < 0x7FFFFFFFu && pos + 1800u >= beat)))
+            kl_go(kl.pos + 1u);
+    }
 }
 
 /* ---------------------------------------------------------------- ALGORITHM: how the keys play */
@@ -2826,6 +3189,8 @@ static int32_t kid_lit_key(uint32_t now)                         /* the key to l
 static uint32_t kid_lit_mask(uint32_t now)
 {
     int32_t k;
+    if (kl.on)                                                    /* the library: the full books' keys */
+        return kl_lit(now);
     if (kw.on) {
         uint32_t mask = 0, j, column = (uint32_t)kw_at();
         for (j = 0; j < 2u; j++) {
@@ -2876,6 +3241,8 @@ static void kid_input(void)
         if (!((pressed >> id) & 1u))
             continue;
         b = panel_btn_of(id);
+        if (kl.on && kl_button(b))
+            continue;
         for (k = 0; k < KX_BTNS; k++)             /* the top row: a tap, the button's first effect (another's off); */
             if (b == KID_FX_BTN[k]) {             /* the next tap, its second; the next, off: little hands need not hold */
                 uint32_t e = (kid.fx >> k) & 1u ? k + KX_BTNS : (kid.fx >> (k + KX_BTNS)) & 1u ? KX_COUNT : k;
@@ -2978,14 +3345,11 @@ static void kid_input(void)
             kid.hop_ms = fm1_ms;
             kid_cheer(0);
             break;
-        case B_SAVE:                              /* WRITE: the child's song, and back (not with HOME: that leaves) */
+        case B_SAVE:                              /* WRITE and back, as it is let go; held: the library (kl_poll; not with HOME: that leaves) */
             if (held & home)
                 break;
-            if (kw.on)
-                kw_leave();
-            else
-                kw_enter();
-            kid.party_ms = fm1_ms | 1u;
+            kl.sv = 1;
+            kl.sv_ms = fm1_ms;
             break;
         case B_HOME:
             kid.home_down = 1;
@@ -3011,6 +3375,7 @@ static void kid_input(void)
             break;
         }
     }
+    kl_poll(held, home, notes);
     if (!(held & (1u << panel.btn[B_OCTDN] | 1u << panel.btn[B_OCTUP])))
         kid.oct_held = 0;
     if (kid.star_dirty && (fm1_ms | 1u) - kid.star_ms > 30000u) {           /* the stars, kept after a quiet half minute */
@@ -3049,7 +3414,9 @@ static void kid_input(void)
     }
     if (kid.home_down && !(held & home)) {        /* HOME let go: a surprise friend (WRITE: the column wiped) */
         kid.home_down = 0;
-        if (kw.on) {                              /* (playing: the column being played) */
+        if (kl.on) {                              /* (the library: the last wagon off) */
+            kl_uncouple();
+        } else if (kw.on) {                              /* (playing: the column being played) */
             uint32_t c = song.playing ? (uint32_t)kw_at() % KW_COLS : kw.cur;
             kw.note[c][0] = kw.note[c][1] = 0;
             kw_changed();
@@ -3059,11 +3426,15 @@ static void kid_input(void)
             kid_cheer(0);
         }
     }
-    if (kw.on) {
+    if (kw.on && !kl.on) {
         if (kw.clear_on && !((held >> panel.btn[B_REC]) & 1u))
             kw.clear_on = 0;
         if (kw.clear_on && (fm1_ms | 1u) - kw.clear_ms > 2000u) {  /* REC held 2 s: a new song */
             kw.clear_on = 0;
+            if (lib.cur) {                        /* (the old one stays in its book) */
+                lib.cur = 0;
+                kl.dirty = 1;
+            }
             kw_clear();
             kid_hint(KH_NEWSONG);
             kid.party_ms = fm1_ms | 1u;
@@ -3071,7 +3442,7 @@ static void kid_input(void)
         if (kw.dirty && !song.playing && fm1_ms - kw.edit_ms > KW_SAVE_MS)
             kw_save();
     }
-    if (kw.on) {                                  /* WRITE: a key writes (kw_notes), the column is left when all are up */
+    if (kw.on && !kl.on) {                        /* WRITE: a key writes (kw_notes), the column is left when all are up */
         if (notes)
             kw_notes(notes);
         if (kw.adv && !fm1_in.notes) {
@@ -3121,7 +3492,10 @@ static void kid_input(void)
         kid_look_set(s < 0);
     } else if (s != 0) {
         any = 1u;
-        if (kw.on) {                              /* WRITE: the friend to write with */
+        if (kl.on) {                              /* the library: on to another friend */
+            kl_leave();
+            kid_arrive(kid_next_friend(s), s);
+        } else if (kw.on) {                       /* WRITE: the friend to write with */
             kid.fr = (uint8_t)kid_next_friend(s);
             kw_stamp(kid.fr);
         } else if (kid.oct_held) {                /* OCT- or OCT+ held: the family before / after, the octave as it was */
@@ -3153,7 +3527,7 @@ static void kid_input(void)
         kid_hint(KH_KEY);
     } else
 #endif
-    if (s != 0) {
+    if (s != 0 && !kl.on) {                       /* (a book keeps its own tempo) */
         any = 1u;
         song.g[G_BPM] = (int16_t)clamp(song.g[G_BPM] + s * 5, 60, 180);
         if (kw.on && kw.bpm != song.g[G_BPM]) {
@@ -3941,18 +4315,34 @@ static uint32_t kid_band_setup(uint32_t now)
     int vol = (kid.hint == KH_VOLUME || kid.hint == KH_LOOK || kid.hint == KH_NOTES || kid.hint == KH_STAFF || kid.hint == KH_KEY || kid.hint == KH_HAT || kid.hint == KH_STARS || kid.hint == KH_NEWHAT ||
                kid.hint == KH_NEWFRIEND || kid.hint == KH_NEWSKY || kid.hint == KH_ABOUT) && now - kid.hint_ms < 1500u;     /* (the grown-ups' VOLUME comes before all) */
     int hint = kid.hint != KH_NONE && now - kid.hint_ms < 1500u;
+    uint32_t count = 0;
     kf.meter = -1;
     kf.ol = 2;
+    if (kl.sv && !kl.on && fm1_ms - kl.sv_ms >= KL_TAP_MS) {      /* SAVE held: 2 1, and the library opens */
+        uint32_t left = (KL_HOLD_MS + 999u - (fm1_ms - kl.sv_ms)) / 1000u, i;
+        const char *t = "SONGS";
+        for (i = 0; t[i] && i < sizeof kl.txt - 3u; i++)
+            kl.txt[i] = t[i];
+        kl.txt[i++] = ' ';
+        kl.txt[i++] = (char)('0' + clamp((int32_t)left, 1, 9));
+        kl.txt[i] = 0;
+        if (!kw.on)
+            return kid_band_word(kl.txt, 4, RGB(150, 110, 230), 0xB00u + left);
+        count = left;                                             /* (WRITE: beside its friend, below) */
+    }
     if (kw.on && !(hint && (kid.hint == KH_SPEED || kid.hint == KH_NIGHT || kid.hint == KH_VOLUME || kid.hint == KH_LOOK || kid.hint == KH_HAT || kid.hint == KH_KEY))) {
         /* WRITE: the friend to write with, and a word */
         kf.band = KB_NAME;
-        kf.txt = hint && kid.hint == KH_BEAT ? (kw.beat ? KID_BEATS[(kw.beat - 1u) % KB_COUNT].name : "NO BEAT") :
+        kf.txt = count ? kl.txt : kl.on ? (hint && kid.hint == KH_KEPT ? "SAVED!" : hint && kid.hint == KH_FULL ? "SHELF FULL" :
+                          hint && kid.hint == KH_LONG ? "TRAIN FULL" :
+                          hint && kid.hint == KH_EMPTY ? "EMPTY" : hint && kid.hint == KH_ERASED ? "ERASED" : "MY SONGS") :
+                 hint && kid.hint == KH_BEAT ? (kw.beat ? KID_BEATS[(kw.beat - 1u) % KB_COUNT].name : "NO BEAT") :
                  hint && kid.hint == KH_NEWSONG ? "NEW SONG" : song.playing ? "LOOP" : "WRITE";
         kf.bt.sc = str_len(kf.txt) * (4u * KID_ADV) - 4u <= 176u ? 4 : str_len(kf.txt) * (3u * KID_ADV) - 3u <= 176u ? 3 : 2;   /* (2: a translation) */
         kf.ink = KID_WHITE;
         kf.bg = RGB(150, 110, 230);
         kf.bg2 = RGB(120, 84, 200);
-        sig = 0x500u ^ (uint32_t)(uintptr_t)kf.txt * 7u ^ (uint32_t)kw.band[kw.stamp % 3u] << 24;
+        sig = 0x500u ^ count << 12 ^ (uint32_t)(uintptr_t)kf.txt * 7u ^ (kl.on ? (uint32_t)KID_PIC_LIBRARIAN : (uint32_t)kw.band[kw.stamp % 3u]) << 24;
     } else if (!vol && !kw.on && (sig = kid_play_band(now)) != 0) {   /* (ALGORITHM's modes, a chord: all set) */
         return sig;
     } else if (!vol && kid.key >= 0 && now - kid.key_ms < 900u && drum_track(&trk[0]) && !kid.fx) {   /* a drum friend: */
@@ -4124,6 +4514,11 @@ static int kid_text_at(const kid_txt_t *t, int32_t x, int32_t y, int32_t o)
 }
 
 static int32_t kw_sprite(uint32_t fr, int32_t x, int32_t y, int32_t sz);
+static int32_t kl_mouse(int32_t x, int32_t y)                     /* the librarian, 48 x 48, (x, y) inside; -1 clear */
+{
+    uint32_t b = x < 0 || y < 0 || x >= (int32_t)KID_PW || y >= (int32_t)KID_PW ? 0u : kid_row(KID_PIC_LIBRARIAN, (uint32_t)y)[x];
+    return b ? (int32_t)kid_pal(KID_PIC_LIBRARIAN)[b] : -1;
+}
 
 /* ALGORITHM's mode as a picture for children who do not read yet: beside its name when the knob turns, and at the band's
  * left while a mode other than 1 FRIEND is on, the words moved over beside it (none when they would not fit) */
@@ -4353,7 +4748,7 @@ static uint16_t kid_band_px(int32_t x, int32_t y)
             return kid_pal(kf.pic)[b];
     }
     if (kw.on && kf.band == KB_NAME && x < 56 && y >= (int32_t)KID_BAND_Y + 5) {    /* WRITE: the stamp friend */
-        int32_t p = kw_sprite(kw.band[kw.stamp % 3u], x - 4, y - ((int32_t)KID_BAND_Y + 6), 48);
+        int32_t p = kl.on ? kl_mouse(x - 4, y - ((int32_t)KID_BAND_Y + 6)) : kw_sprite(kw.band[kw.stamp % 3u], x - 4, y - ((int32_t)KID_BAND_Y + 6), 48);
         if (p >= 0)
             return (uint16_t)p;
     }
@@ -5358,6 +5753,72 @@ static uint16_t kw_px(int32_t x, int32_t y)
     return kid_mix(kf.sky[y], KID_WHITE, 224u);
 }
 
+/* ---------------------------------------------------------------- THE LIBRARY's screen: the shelf over the train */
+#define KL_X0 8                         /* the first book's left edge; a book every 28 px, 25 wide */
+#define KL_TOP 20
+#define KL_PLANK 104
+#define KL_WX 10                        /* the train: two rows of six wagons */
+#define KL_WY 120
+
+static int32_t kl_up(uint32_t i)                                  /* how far a book stands out: chosen, or playing */
+{
+    return song.playing && lib.n && lib.train[kl.pos] == i ? (int32_t)((kf.t / 180u) & 1u) * 6 + 2 : i == kl.sel ? 6 : 0;
+}
+
+static uint16_t kl_px(int32_t x, int32_t y)
+{
+    static const uint8_t PC[KL_N] = {0, 2, 4, 5, 7, 9, 11, 0}, TALL[KL_N] = {66, 72, 62, 70, 64, 74, 66, 72};
+    int32_t i, bx, top, d;
+    uint16_t c;
+    if (y >= KL_PLANK && y < KL_PLANK + 8)                        /* the plank */
+        return y == KL_PLANK || y == KL_PLANK + 7 ? KID_INK : y < KL_PLANK + 3 ? RGB(206, 140, 80) : RGB(168, 104, 56);
+    if (y < KL_PLANK && x >= KL_X0 && x < KL_X0 + 28 * (int32_t)KL_N) {
+        i = (x - KL_X0) / 28;
+        bx = (x - KL_X0) % 28;
+        top = KL_PLANK - TALL[i] - kl_up((uint32_t)i);
+        if (i == (int32_t)kl.sel && y >= top - 12 && y < top - 4 && bx >= 12 - (top - 4 - y) && bx <= 12 + (top - 4 - y))
+            return RGB(255, 216, 46);                             /* an arrow over the chosen one */
+        if (bx < 25 && y >= top) {
+            int edge = bx == 0 || bx == 24 || y == top;
+            if (!kl_full((uint32_t)i))                            /* empty: a pale place, its color at the foot */
+                return edge ? (((x + y) >> 2) & 1 ? KID_NOTE_COL[PC[i]] : KID_WHITE)
+                            : y >= KL_PLANK - 8 ? KID_NOTE_COL[PC[i]] : kid_mix(KID_WHITE, KID_NOTE_COL[PC[i]], 40u);
+            c = KID_NOTE_COL[PC[i]];
+            if (edge)
+                return KID_INK;
+            d = kw_sprite(kl.cover[i], bx - 1, y - top - 16, 23); /* its friend on the cover */
+            if (d >= 0)
+                return (uint16_t)d;
+            if (y >= top + 14 && y < top + 41)
+                return KID_WHITE;
+            if (y == top + 6 || y == top + 9 || y == KL_PLANK - 8 || y == KL_PLANK - 5)   /* gold bands */
+                return RGB(255, 226, 120);
+            return bx < 4 ? kid_mix(c, KID_WHITE, 90u) : bx > 20 ? kid_mix(c, RGB(0, 0, 0), 50u) : c;
+        }
+    }
+    if (y >= KL_WY && y < KL_WY + 60 && x >= KL_WX && x < KL_WX + 6 * 37) {
+        int32_t wx = (x - KL_WX) % 37, wy = (y - KL_WY) % 30;
+        i = (y - KL_WY) / 30 * 6 + (x - KL_WX) / 37;
+        if (i < (int32_t)lib.n) {
+            uint32_t b = lib.train[i];
+            int32_t w0 = (wx - 8) * (wx - 8) + (wy - 24) * (wy - 24), w1 = (wx - 25) * (wx - 25) + (wy - 24) * (wy - 24);
+            d = kw_sprite(kl.cover[b], wx - 6, wy, 22);
+            if (d >= 0)
+                return (uint16_t)d;
+            if (w0 <= 12 || w1 <= 12)                             /* wheels */
+                return w0 <= 2 || w1 <= 2 ? KID_WHITE : KID_INK;
+            if (wx < 34 && wy >= 11 && wy < 24)
+                return wx == 0 || wx == 33 || wy == 11 || wy == 23 ? KID_INK :
+                       i == (int32_t)kl.pos && song.playing ? RGB(255, 236, 120) : KID_NOTE_COL[PC[b]];
+            if (wx >= 34 && wy >= 18 && wy < 21 && i + 1 < (int32_t)lib.n)
+                return KID_INK;                                   /* the coupling */
+        } else if (wx >= 14 && wx < 20 && wy >= 18 && wy < 21) {
+            return kid_mix(kf.sky[y], KID_WHITE, 120u);           /* a wagon to come: a tie on the track */
+        }
+    }
+    return kf.sky[y];
+}
+
 /* the grown-ups' NAME: the name in rainbow letters on ten places, the one being changed lit (blinking), and how */
 static uint16_t kid_name_px(int32_t x, int32_t y)
 {
@@ -5464,10 +5925,38 @@ static void kid_paint(int32_t x0, int32_t y0, int32_t x1, int32_t y1)
             for (x = x0; x < x1; x++)
                 *p++ = swap16(kid.name_on ? kid_name_px(x, yy)
                               : kid.code_on ? kid_code_px(x, yy)
-                              : yy < (int32_t)KID_BAND_Y ? (kw.on ? kw_px(x, yy) : kid_view_px(x, yy)) : kid_band_px(x, yy));
+                              : yy < (int32_t)KID_BAND_Y ? (kl.on ? kl_px(x, yy) : kw.on ? kw_px(x, yy) : kid_view_px(x, yy)) : kid_band_px(x, yy));
         }
         lcd_blit((uint32_t)x0, (uint32_t)y, w, (uint32_t)n, px);
         buf ^= 1u;
+    }
+}
+
+/* the library's frame: all of it when something changed (a book bounces as it plays: the shelf alone) */
+static void kl_draw(uint32_t now, uint32_t band)
+{
+    uint32_t i, sig = 0x7F4A7C15u ^ kl.sel ^ (uint32_t)lib.n << 8 ^ (uint32_t)kl.pos << 16 ^ (uint32_t)song.playing << 24 ^
+                       (uint32_t)kid.night << 26, hop = song.playing ? (now / 180u) & 1u : 0u;
+    for (i = 0; i < KL_N; i++) {
+        kl.cover[i] = (uint8_t)(kl_full(i) ? kl_fr(i) : 0u);
+        sig = sig * 31u + kl.cover[i] + (kl_full(i) ? 1u : 0u) * 256u;
+    }
+    for (i = 0; i < lib.n; i++)
+        sig = sig * 31u + lib.train[i];
+    if (sig != kl.sig || kid.full) {
+        kid_paint(0, 0, 240, kid.full ? 240 : (int32_t)KID_BAND_Y);
+        if (kid.full)
+            kid.band_sig = band;
+        kl.sig = sig;
+        kid.full = 0;
+    } else if (hop != kl.hop && lib.n) {
+        int32_t x = KL_X0 + 28 * (int32_t)lib.train[kl.pos];
+        kid_paint(x, 0, x + 28, KL_PLANK);
+    }
+    kl.hop = (uint8_t)hop;
+    if (band != kid.band_sig) {
+        kid_paint(0, KID_BAND_Y, 240, 240);
+        kid.band_sig = band;
     }
 }
 
@@ -5563,6 +6052,10 @@ static void kid_draw(void)
     if (kid.code_on) {
         kid.code_on = 0;
         kid.full = 1;
+    }
+    if (kl.on) {
+        kl_draw(now, band);
+        return;
     }
     if (kw.on) {
         kw_draw(now, band);
