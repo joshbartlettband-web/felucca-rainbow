@@ -28,6 +28,10 @@ static void uac_render_start(void) {}
 enum { FM1_ADC_BATT = 3, FM1_ADC_MASTER = 4 };
 static int32_t host_pot = 1023;                        /* the MASTER pot as the ADC reads it (-1: timeout) */
 static int32_t fm1_adc_read(uint32_t ch) { return ch == FM1_ADC_MASTER ? host_pot : 620; }
+/* Rainbow mode's state, as kid.c has it (master.c maps the knob to the grown-ups' VOLUME when it is on) */
+static struct { uint8_t on; } kid;
+static const uint16_t KID_VOL_CAP[8] = {362, 512, 724, 1024, 1448, 2048, 2896, 4096};
+static uint32_t kid_vol_level(void) { return 8u; }
 #include "../firmware/src/master.c"
 
 static int bad;
