@@ -959,9 +959,9 @@ static void kid_knobs(void)                       /* the knobs' state into the f
     t->p[P_DLY] = (int16_t)clamp(kid.dly0 + kid.echo * 14, 0, 127);
     t->p[P_REV] = (int16_t)clamp(kid.rev0 + kid.echo * 6, 0, 127);
     {   /* WIGGLE's curve, by step 0 .. 8 (the pitch depth in the LFO's units, the rate in RATE): the depth is 2 for
-         * steps 1 and 2 and rises gently to 35 at 8. The rate starts at 6.3 Hz (92) and slows to the friend's own
+         * steps 1 to 3 and rises to 30 at 8. The rate starts at 6.3 Hz (92) and slows to the friend's own
          * 2.5 Hz (74) by step 5, then holds. */
-        static const int8_t WIG_DEPTH[9] = {0, 2, 2, 3, 5, 8, 11, 18, 35};
+        static const int8_t WIG_DEPTH[9] = {0, 2, 2, 2, 3, 5, 7, 13, 30};
         static const uint8_t WIG_RATE[9] = {74, 92, 88, 83, 79, 74, 74, 74, 74};
         uint32_t w = KID_WIG > 8u ? 8u : KID_WIG;
         t->p[P_LD_PIT] = (int16_t)clamp(kid_snd(kid.fr)->vib + WIG_DEPTH[w], -64, 63);
