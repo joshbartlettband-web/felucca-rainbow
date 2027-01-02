@@ -21,7 +21,8 @@ website, the installer and the browser version, and makes a GitHub release with 
 - KNOB 2 at night: the filter has a little resonance from its first step, so night sounds a touch more like a radio. At zero
   nothing changes.
 - WIGGLE (KNOB 4) starts faster: the first step wobbles at 6.3 Hz, up from about 2.5 Hz, and with about half the pitch.
-  It holds near that through the lower steps and fades out toward the top, where it is as before.
+  Through steps 1 to 5 the pitch stays at that half and the wobble slows down to its old speed. From step 6 the pitch
+  comes back up, and at the top it is as before.
 
 ## 23.2 · Whale · January 1, 2027
 
