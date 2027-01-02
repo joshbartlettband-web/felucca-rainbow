@@ -155,7 +155,7 @@ drums on 4), through Felucca's own sequencer.
 ## THE LIBRARY: eight songs, and a train of them
 
 Hold **SAVE for 2 seconds** (the band counts down): the librarian, a mouse in glasses, shows eight books, one for each white
-key from C4 to C5. From WRITE the song goes into a book first. The librarian is not a friend: PRESETS never meets it.
+key from C4 to C5. From WRITE the song goes into a free book first, and WRITE is a clean page for the next one. The librarian is not a friend: PRESETS never meets it.
 
 | In the library | What happens |
 | --- | --- |
@@ -167,8 +167,11 @@ key from C4 to C5. From WRITE the song goes into a book first. The librarian is 
 | REC held 2 s | Empties the chosen book, and takes its wagons off. |
 | SAVE held 2 s, or PRESETS | Back to playing. |
 
-In WRITE, REC held 2 s still starts a new song; the old one stays in its book. A song that has no book goes into a free one
-when another book is opened; with the shelf full, the book doesn't open.
+A song opened from its book goes back into that book, never into a second one. Once WRITE is left it is put away, and the
+next song gets a free book of its own. A song that has no book yet goes into a free one when another book is opened.
+
+With no book free, the band says SHELF FULL and HOLD REC in turn, and the song waits in WRITE: choose a book with OCT- or
+OCT+ (its key plays it first), hold REC for 2 seconds to empty it, and the song that waited takes its place.
 
 The books and the train are one storage object (`OBJ_KIDLIB`, 488 bytes) in the two sectors of project 4, told apart by its
 type. So project 4 of the full Felucca is lost when the first book is kept, and saving project 4 there can take the books'

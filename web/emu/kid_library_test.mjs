@@ -41,14 +41,14 @@ a.peak = 0; a.key(7); check("the keys sound again", a.peak > 0.02); a.run(1500);
 for (let i = 0; i < 3; i++) {
   a.e.web_kid_friend_set([0, 6, 16][i]); a.run(200);
   a.tap(B.SAVE); check(`SAVE tapped: WRITE (song ${i + 1})`, a.lib().on === 0 && (a.e.web_lit_buttons() >> B.SAVE & 1) === 1);
-  a.tap(B.REC, 2300);
+  check("..a clean page", a.notes() === "");                       // (no REC needed: the last song is in its book)
   for (const k of SONGS[i]) a.key(k);
   if (i === 0) { a.e.web_buttons(1 << B.SAVE); a.run(1300); a.shot("countw"); const t = a.txt(); a.e.web_buttons(0); a.run(300);
     check(`..let go while it counts down (${t}): still in WRITE, nothing kept`, / 1$/.test(t) && a.lib().on === 0 && a.books() === "00000000" && (a.e.web_lit_buttons() >> B.SAVE & 1) === 1); }
   if (i === 1) a.tap(B.SEQ);
   a.e.web_enc(EN.SELECT, i === 1 ? 24 : 6); a.run(100);
   a.tap(B.SAVE, 2200);
-  check(`SAVE held in WRITE: song ${i + 1} is in book ${i + 1} (${a.txt()})`, a.lib().on === 1 && a.lib().cur === i + 1 && a.books() === "11100000".slice(0, i + 1).padEnd(8, "0"));
+  check(`SAVE held in WRITE: song ${i + 1} is in book ${i + 1} (${a.txt()})`, a.lib().on === 1 && a.lib().sel === i && a.lib().cur === 0 && a.books() === "11100000".slice(0, i + 1).padEnd(8, "0"));
   if (i === 0) a.shot("saved");
   a.tap(B.SAVE, 2200);
 }
@@ -85,22 +85,38 @@ shelf(b); while (b.lib().sel !== 0) b.tap(B.OCTDN);
 b.tap(B.SAVE); check("another book opens: its own song", b.notes() === SONGS[0].map((k) => k + 1).join());
 b.tap(B.SAVE, 2200); while (b.lib().sel !== 1) b.tap(B.OCTUP);
 b.tap(B.SAVE); check("..and the changed one kept its change", b.notes() === [...SONGS[1], 7].map((k) => k + 1).join());
-// a new song leaves the book alone; and is never lost when a book is opened
-b.tap(B.REC, 2300); b.key(18); b.tap(B.SAVE); b.run(300);
-check("REC held in WRITE: a new song, the book keeps its own", b.books() === "11100000" && b.lib().cur === 0);
+b.tap(B.SAVE); b.run(300); b.tap(B.SAVE);
+check("a book's song left with a tap is put away: WRITE is a clean page", b.notes() === "" && b.lib().cur === 0);
+b.key(18); shelf(b);
+check("..and the next song takes a free book, not the one that was open", b.books() === "11110000" && b.lib().sel === 3);
+while (b.lib().sel !== 1) b.tap(B.OCTUP);
+b.tap(B.SAVE); shelf(b);
+check("a book's song put away again: the same book, no copy", b.books() === "11110000" && b.lib().sel === 1);
+b.tap(B.SAVE); b.tap(B.REC, 2300); b.key(16); shelf(b);
+check("REC held in WRITE: a new song, in a free book; the open one keeps its own", b.books() === "11111000" && b.lib().sel === 4);
+while (b.lib().sel !== 1) b.tap(B.OCTUP);
+b.tap(B.SAVE); check("..", b.notes() === [...SONGS[1], 7].map((k) => k + 1).join()); b.tap(B.SAVE); b.run(200);
+// a song with no book yet: kept in WRITE, and never lost when a book is opened
+b.tap(B.SAVE); b.key(9); b.tap(B.SAVE); b.run(200); b.tap(B.SAVE); check("a song with no book yet stays in WRITE", b.notes() === "10"); b.tap(B.SAVE);
 shelf(b); while (b.lib().sel !== 0) b.tap(B.OCTDN); b.tap(B.SAVE);
-check("a song with no book goes into a free one when another opens", b.books() === "11110000" && b.notes() === SONGS[0].map((k) => k + 1).join());
-// all eight, then no room
-for (let i = 4; i < 8; i++) { b.tap(B.REC, 2300); b.key(7 + i); b.tap(B.SAVE, 2200); b.tap(B.SAVE, 2200); b.tap(B.SAVE); if (b.lib().on) { b.tap(B.SAVE, 2200); b.e.web_kid_friend_set(0); b.tap(B.SAVE); } }
+check("..and goes into a free book when another opens", b.books() === "11111100" && b.notes() === SONGS[0].map((k) => k + 1).join());
+b.tap(B.SAVE); b.run(200);
+for (const k of [14, 16]) { b.tap(B.SAVE); b.key(k); shelf(b); shelf(b); }
+check("eight books, in order", b.books() === "11111111");
 check("..the friend on a book is the one that plays it", b.e.web_kid_cover(0) === 0 && b.e.web_kid_cover(1) === 6 && b.e.web_kid_cover(2) === 16);
-check("eight books", b.books() === "11111111");
-b.tap(B.REC, 2300); b.key(12); const mine = b.notes(); b.tap(B.SAVE, 2200);
-check(`a ninth: the shelf is full (${b.txt()}), nothing lost`, b.books() === "11111111" && b.lib().cur === 0); b.shot("full");
+// no room
+b.tap(B.SAVE); b.key(12); b.key(19); const mine = b.notes(); shelf(b);
+const said = new Set(); for (let i = 0; i < 90; i++) { b.run(100); said.add(b.txt()); if (i === 5) b.shot("full"); if (i === 30) b.shot("full2"); }
+check(`a ninth: the band says so for as long as it waits (${[...said].join(" / ")})`, said.size === 2 && b.books() === "11111111");
 b.tap(B.SAVE); check("..a book doesn't open over it", b.lib().on === 1);
-b.tap(B.REC, 2300); check("REC held: the chosen book emptied, its wagons gone", b.books() === "01111111" && b.lib().n === 2);
-b.tap(B.SAVE); check("..an empty book, and the ninth song: no room yet", b.lib().on === 1);
-b.tap(B.SAVE, 2200); b.e.web_kid_friend_set(0); b.tap(B.SAVE); check("..the ninth song is still in WRITE", b.notes() === mine);
-b.tap(B.SAVE, 2200); check("..and now has its book", b.books() === "11111111" && b.lib().cur === 1);
+shelf(b); b.tap(B.SAVE); check("..left: the song is still in WRITE", b.notes() === mine); shelf(b);
+while (b.lib().sel !== 3) b.tap(B.OCTUP);
+b.tap(B.REC, 2300); check(`REC held: that book emptied, and the song that waited takes its place (${b.txt()})`, b.books() === "11111111" && b.lib().sel === 3 && b.lib().on === 1);
+b.run(1600); check("..the band is itself again", !said.has(b.txt()));
+b.tap(B.SAVE); check("..it is that song", b.notes() === mine); shelf(b);
+while (b.lib().sel !== 0) b.tap(B.OCTUP);
+b.tap(B.REC, 2300); check("REC held, nothing waiting: the chosen book emptied, its wagons gone", b.books() === "01111111" && b.lib().n === 2);
+shelf(b); b.tap(B.SAVE); b.key(7); shelf(b); check("..the next song takes that place", b.books() === "11111111" && b.lib().sel === 0);
 for (let i = 0; i < 14; i++) b.key([7, 9, 11, 12][i % 4], 30);
 check(`the train: 12 wagons at most (${b.txt()})`, b.lib().n === 12); b.shot("train12");
 b.run(2000); b.e.web_enc(EN.PRESETS, 1); b.run(400); check("PRESETS: out of the library, to another friend, stopped", b.lib().on === 0 && b.e.web_playing() === 0);
