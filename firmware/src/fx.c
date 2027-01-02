@@ -451,6 +451,21 @@ static __attribute__((noinline)) void fr_mix(uint32_t n)
 /* Rainbow mode's night (kid.c sets fx_dark 0 .. 100, KNOB 2): the whole mix low-passed, the filter and its glide the
  * FX layer's LPF (perform.c), which night used to borrow; on the master now, so the top row's effects (on the
  * friend's sound alone: fx_fr) and night can both be on */
+/* the night's filter: PF_SVF's cutoffs at k = 0.6 (a Q of about 1.7, a peak of about 4 dB), so night has a little
+ * resonance from its first step on. Made the same way as PF_SVF (perform.c): g = tan(pi fc / fs), a1 = 1 / (1 + g (g + k)),
+ * a2 = g a1, a3 = g a2, Q14, fs 44.1 kHz. Lower k is more resonance; k = 1 is PF_SVF's (none) */
+static const int16_t DK_SVF[64][3] = {
+    {16363, 35, 0}, {16361, 39, 0}, {16358, 43, 0}, {16356, 47, 0}, {16353, 52, 0}, {16349, 57, 0}, {16346, 63, 0},
+    {16342, 70, 0}, {16337, 77, 0}, {16332, 85, 0}, {16327, 94, 1}, {16321, 104, 1}, {16315, 114, 1}, {16307, 126, 1},
+    {16299, 139, 1}, {16290, 154, 1}, {16280, 170, 2}, {16270, 187, 2}, {16257, 207, 3}, {16244, 228, 3}, {16229, 251, 4},
+    {16213, 277, 5}, {16195, 306, 6}, {16175, 337, 7}, {16152, 372, 9}, {16128, 410, 10}, {16100, 452, 13}, {16070, 498, 15},
+    {16036, 549, 19}, {15999, 604, 23}, {15957, 666, 28}, {15911, 733, 34}, {15859, 807, 41}, {15802, 887, 50}, {15738, 976, 61},
+    {15667, 1073, 74}, {15587, 1179, 89}, {15499, 1295, 108}, {15400, 1421, 131}, {15290, 1559, 159}, {15166, 1709, 193}, {15028, 1871, 233},
+    {14874, 2047, 282}, {14701, 2237, 340}, {14508, 2442, 411}, {14292, 2661, 495}, {14050, 2896, 597}, {13779, 3145, 718}, {13476, 3409, 862},
+    {13138, 3686, 1034}, {12760, 3976, 1239}, {12339, 4274, 1481}, {11870, 4579, 1766}, {11349, 4886, 2103}, {10773, 5188, 2498}, {10136, 5478, 2961},
+    {9435, 5747, 3501}, {8667, 5981, 4128}, {7831, 6165, 4854}, {6926, 6278, 5691}, {5956, 6294, 6652}, {4928, 6179, 7749}, {3856, 5889, 8994},
+    {2770, 5366, 10394},
+};
 static volatile uint8_t fx_dark;
 static struct {
     int32_t c, a, z[4];                                  /* the cutoff (Q8 index), its share (Q15), the states */
@@ -465,7 +480,7 @@ static __attribute__((noinline)) void dark_block(int32_t *bl, int32_t *br, uint3
     j = dk.c >> 8;
     f = dk.c & 255;
     for (k = 0; k < 3u; k++)
-        dk.k[k] = (int16_t)(PF_SVF[j][k] + (((PF_SVF[j < 63 ? j + 1 : 63][k] - PF_SVF[j][k]) * f) >> 8));
+        dk.k[k] = (int16_t)(DK_SVF[j][k] + (((DK_SVF[j < 63 ? j + 1 : 63][k] - DK_SVF[j][k]) * f) >> 8));
     for (i = 0; i < n; i++) {
         int32_t l = bl[i], r = br[i], g = fx_dark || dk.c < PF_TOP ? 32768 : 0;
         dk.a += clamp(g - dk.a, -SL_SLOPE, SL_SLOPE);

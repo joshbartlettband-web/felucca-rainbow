@@ -958,8 +958,15 @@ static void kid_knobs(void)                       /* the knobs' state into the f
     }
     t->p[P_DLY] = (int16_t)clamp(kid.dly0 + kid.echo * 14, 0, 127);
     t->p[P_REV] = (int16_t)clamp(kid.rev0 + kid.echo * 6, 0, 127);
-    t->p[P_LD_PIT] = (int16_t)clamp(kid_snd(kid.fr)->vib + KID_WIG * 5, -64, 63);
-    t->p[P_LRATE] = 74;
+    {   /* WIGGLE's curve, by step 0 .. 8 (the pitch depth in the LFO's units, the rate in RATE): the depth is 2 for
+         * steps 1 to 3 and rises to 30 at 8. The rate starts at 6.3 Hz (92) and slows to the friend's own
+         * 2.5 Hz (74) by step 5, then holds. */
+        static const int8_t WIG_DEPTH[9] = {0, 2, 2, 2, 3, 5, 7, 13, 30};
+        static const uint8_t WIG_RATE[9] = {74, 92, 88, 83, 79, 74, 74, 74, 74};
+        uint32_t w = KID_WIG > 8u ? 8u : KID_WIG;
+        t->p[P_LD_PIT] = (int16_t)clamp(kid_snd(kid.fr)->vib + WIG_DEPTH[w], -64, 63);
+        t->p[P_LRATE] = WIG_RATE[w];
+    }
     t->p[P_CHRD] = kid.chord && !drum_track(t) ? CH_MAJ : CH_OFF;    /* 3 FRIENDS: a major chord on any key, white or
                                                                    * black, to find the magic ones (a drum friend: one drum a key) */
     t->p[P_VOICE] = kid.chord || kid.mode == KM_STRUM || kid.mode == KM_ACCORD || kid.mode == KM_CHORDS || kb_bud ? V_POLY :
@@ -1329,9 +1336,10 @@ static uint32_t kid_vol_level(void)
     return l >= 1u && l <= 8u ? l : KID_VOL_DEF;
 }
 
-/* every main-loop pass (main.c, web_frame), after master_poll: MASTER at most the VOLUME's level, and the limiter's
- * ceiling a little over what a plain note makes at that MASTER: an effect that raises the volume (an octave down, a
- * frozen or repeated chord) is held to it. Out of Rainbow mode it is the full Felucca's again */
+/* every main-loop pass (main.c, web_frame), after master_poll: MASTER at most the VOLUME's level (master.c maps the
+ * whole knob to it), and the limiter's ceiling a little over what a plain note makes at that MASTER: an effect that
+ * raises the volume (an octave down, a frozen or repeated chord) is held to it. Out of Rainbow mode it is the full
+ * Felucca's again */
 static void kid_master(void)
 {
     int32_t c;
@@ -1340,9 +1348,6 @@ static void kid_master(void)
         return;
     }
     c = KID_VOL_CAP[kid_vol_level() - 1u];
-#if BOARD_SMK37
-    kid_smk_master_cap(c);
-#endif
     if (song.master_q12 > (uint32_t)c)
         song.master_q12 = (uint32_t)c;
     c = (int32_t)song.master_q12 * (int32_t)KID_LIM_X2 / 2;
