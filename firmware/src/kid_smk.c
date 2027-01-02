@@ -30,14 +30,6 @@ static void kid_knobs(void);
 static void kid_friend(uint32_t f);
 static void kw_stamp(uint32_t fr);
 
-/* K1 is a virtual MASTER pot (smk_input.h smk_master, 24 a detent): kept at the VOLUME's cap, so turning down acts at
- * once (master.c: master = pot^2 / 256) */
-static void kid_smk_master_cap(int32_t cap)
-{
-    while (smk_master > 0 && (smk_master * smk_master) >> 8 > cap)
-        smk_master--;
-}
-
 /* the spare buttons, the faders, the mod wheel and the outer keys; pressed: this frame's button edges. 1 if the child
  * touched something (the hello makes way) */
 static int kid_smk_input(uint32_t pressed)

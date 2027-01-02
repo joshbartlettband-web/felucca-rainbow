@@ -16,6 +16,20 @@ sure the number comes next, the name starts with the right letter and is one of 
 look-alike), and the date is in order. The workflow then puts the number and the friend on the toy (hold HOME), the
 website, the installer and the browser version, and makes a GitHub release with the FM-1 packages.
 
+## 23.3 · Whale · January 1, 2027
+
+- KNOB 2 at night: the filter has a little resonance from its first step, so night sounds a touch more like a radio. At zero
+  nothing changes.
+- WIGGLE (KNOB 4) starts faster: the first step wobbles at 6.3 Hz, up from about 2.5 Hz, and with about half the pitch.
+  The wobble slows down to its old speed by step 5. The pitch grows back gently from step 3, and at the top it is
+  a little under what it was.
+
+## 23.2 · Whale · January 1, 2027
+
+- The MASTER knob goes all the way up to the grown-ups' VOLUME. Before, the top of the knob could stop short of it, or
+  run past it with nothing to show. Now the grown-ups' level is full clockwise and zero is zero, with the same feel
+  across the turn.
+
 ## 23.1 · Whale · December 25, 2026
 
 - OCT- and OCT+ move the keys an octave down and up again, two each way, and the friend grows and shrinks with them. The
